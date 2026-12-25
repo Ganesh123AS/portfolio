@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   Decal,
@@ -37,14 +37,17 @@ const Ball = (props) => {
 
 const BallCanvas = ({ icon }) => {
   return (
-    <Canvas frameloop="demand" gl={{ preserveDrawingBuffer: true }}>
-      <Suspense fallback={<Loader />}>
-        <OrbitControls />
-        <Ball imgUrl={icon} />
-      </Suspense>
+    <div className="relative w-full h-full">
+      <Canvas frameloop="demand" gl={{ preserveDrawingBuffer: true }}>
+        <Suspense fallback={null}>
+          <OrbitControls />
+          <Ball imgUrl={icon} />
+        </Suspense>
 
-      <Preload all />
-    </Canvas>
+        <Preload all />
+      </Canvas>
+      <Loader />
+    </div>
   );
 };
 
