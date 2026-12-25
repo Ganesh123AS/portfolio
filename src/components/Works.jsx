@@ -11,7 +11,6 @@ const ProjectCard = ({
   name,
   description,
   tags,
-  image,
   source_code_link,
 }) => {
   return (
@@ -23,22 +22,23 @@ const ProjectCard = ({
         className="bg-tertiary p-5 rounded-2xl sm:w-[360px] w-full"
       >
         <div className="relative w-full h-[230px]">
-          <img
-            src={image}
-            alt={name}
-            className="w-full h-full object-cover rounded-2xl"
-          />
-          <div className="absolute inset-0 flex justify-end m-1 card-img_hover">
-            <div 
-                onClick={() => window.open(source_code_link, "_blank")}
-                className="black-gradient w-12 h-12 rounded-full flex justify-center items-center cursor-pointer"
-            >
-                <img
-                    src={github}
-                    alt="github"
-                    className="w-1/2 h-1/2 object-contain" />
-                </div>
+          <div
+            aria-hidden="true"
+            className="violet-gradient w-full h-full rounded-2xl flex justify-center items-center p-6"
+          >
+            <span className="text-white font-black text-[32px] text-center leading-tight">
+              {name}
+            </span>
           </div>
+          <a
+            href={source_code_link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${name} source code on GitHub`}
+            className="absolute top-2 right-2 black-gradient w-12 h-12 rounded-full flex justify-center items-center"
+          >
+            <img src={github} alt="" className="w-1/2 h-1/2 object-contain" />
+          </a>
         </div>
 
         <div className="mt-5">
@@ -73,11 +73,9 @@ const Works = () => {
           variants={fadeIn("", "", 0.1, 1)}
           className="mt-3 text-secondary text-[17px] max-w-3xl leading-[30px]"
         >
-          Lorem ipsum dolor sit amet, consectetur adipisicing elit. Commodi ex
-          nesciunt ab quis eum quisquam fugiat pariatur, numquam deleniti,
-          dolorum minima rem quae, assumenda architecto explicabo cum eos
-          suscipit. Distinctio sit corrupti sapiente quaerat laboriosam
-          aspernatur nihil et nesciunt praesentium.
+          A selection of what I have built with React, Next.js, Node.js and
+          TypeScript, from a full commerce platform to open-source npm packages.
+          Each project links to its source code on GitHub.
         </motion.p>
       </div>
 
