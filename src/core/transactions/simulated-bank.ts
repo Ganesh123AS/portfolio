@@ -1,13 +1,6 @@
 import type { Transaction, TransactionEvent } from "./transactions";
 
-const receivers = [
-  "Sample Receiver A",
-  "Sample Receiver B",
-  "Sample Receiver C",
-  "Sample Receiver D",
-  "Sample Receiver E",
-  "Sample Receiver F",
-] as const;
+const receivers = ["A", "B", "C", "D", "E", "F"] as const;
 
 interface Currency {
   readonly code: string;

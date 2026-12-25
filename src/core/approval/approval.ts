@@ -105,3 +105,8 @@ export function decide(state: ApprovalState, action: ApprovalAction): ApprovalRe
     { proposal: undefined, current: { ...current, ...approved } },
   );
 }
+
+export function whyNotDecide(state: ApprovalState, by: Person): ApprovalProblem | undefined {
+  if (state.proposal === undefined) return "nothing-waiting";
+  return state.proposal.by === by ? "own-change" : undefined;
+}

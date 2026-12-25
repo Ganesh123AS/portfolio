@@ -6,6 +6,7 @@ import {
   formDefinitionSchema,
   type FormField,
 } from "@/core/kyc/form-definition";
+import type { Transaction } from "@/core/transactions/transactions";
 
 export const bankProject: CaseStudyProject = {
   tier: "case-study",
@@ -118,3 +119,33 @@ export function sampleField<K extends FieldKind>(kind: K): FieldOfKind<K> {
   if (field === undefined) throw new Error(`No sample field of kind ${kind}`);
   return field;
 }
+
+export const transfers: readonly Transaction[] = [
+  {
+    id: "HDB-1001",
+    receiver: "Receiver A",
+    currency: "USD",
+    sent: 100,
+    rate: 133.6,
+    status: "paid",
+    minute: 0,
+  },
+  {
+    id: "HDB-1002",
+    receiver: "Receiver B",
+    currency: "JPY",
+    sent: 150000,
+    rate: 0.89,
+    status: "processing",
+    minute: 1,
+  },
+  {
+    id: "HDB-1003",
+    receiver: "Receiver C",
+    currency: "AUD",
+    sent: 50,
+    rate: 88.4,
+    status: "paid",
+    minute: 2,
+  },
+];
