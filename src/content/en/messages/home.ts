@@ -4,6 +4,8 @@ export const home = {
     contact: "Contact me",
     downloadCv: "Download CV",
     computer: "A 3D model of a desktop computer with two screens. Drag to turn it.",
+    pauseCode: "Stop the moving code",
+    playCode: "Start the moving code",
   },
   work: {
     role: "Role",

@@ -8,6 +8,8 @@ export const home: TranslationOf<typeof english> = {
     contact: "सम्पर्क गर्नुहोस्",
     downloadCv: "CV डाउनलोड गर्नुहोस्",
     computer: "दुई स्क्रिन भएको डेस्कटप कम्प्युटरको थ्रीडी मोडेल। घुमाउन तान्नुहोस्।",
+    pauseCode: "चलिरहेको कोड रोक्नुहोस्",
+    playCode: "कोड फेरि चलाउनुहोस्",
   },
   work: {
     role: "भूमिका",

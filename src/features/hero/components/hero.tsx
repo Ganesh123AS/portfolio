@@ -8,6 +8,7 @@ import { ModelFrame } from "@/shared/three";
 import { ArrowLink } from "@/shared/ui/arrow-link";
 import { Button } from "@/shared/ui/button";
 
+import { CodeRain } from "./code-rain";
 import { IntroCurtain } from "./intro-curtain";
 import { LivingHeadline } from "./living-headline";
 import { ToolRows } from "./tool-rows";
@@ -46,12 +47,13 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
                   </a>
                 </Button>
               </div>
-              <div className="plate blueprint rounded-xl">
+              <div className="code-stage relative overflow-hidden rounded-xl">
+                <CodeRain />
                 <ModelFrame
                   model="computer"
                   label={t("hero.computer")}
                   isEager
-                  className="mx-auto w-full max-w-lg"
+                  className="relative mx-auto w-full max-w-lg"
                 />
               </div>
             </div>
