@@ -1,7 +1,7 @@
-import { useLocation } from "react-router";
+import type { Locale } from "@/core/locale";
 
-import { type Locale, localeFromPathname } from "@/core/locale";
+import { useLanguage } from "./language-context";
 
 export function useLocale(): Locale {
-  return localeFromPathname(useLocation().pathname);
+  return useLanguage().locale;
 }

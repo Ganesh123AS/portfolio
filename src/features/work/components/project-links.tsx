@@ -1,10 +1,10 @@
+import { Link } from "react-router";
 import { ArrowRight, ExternalLink, FlaskConical } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ProjectSummary } from "@/core/content/types";
 import { isDemoId } from "@/core/lab/demos";
-import { LocalLink } from "@/i18n/local-link";
 import { Button } from "@/shared/ui/button";
 
 export interface ProjectLinksProps {
@@ -21,20 +21,20 @@ export function ProjectLinks({ project }: ProjectLinksProps): ReactElement | nul
     <div className="-ml-3 flex flex-wrap gap-x-1">
       {isCaseStudy && (
         <Button asChild variant="link" className="px-3">
-          <LocalLink to={`/work/${project.slug}`}>
+          <Link to={`/work/${project.slug}`}>
             {t("work.readCase")}
             <span className="sr-only">: {project.name}</span>
             <ArrowRight aria-hidden="true" />
-          </LocalLink>
+          </Link>
         </Button>
       )}
       {demo !== undefined && (
         <Button asChild variant="link" className="px-3">
-          <LocalLink to={`/lab/${demo}`}>
+          <Link to={`/lab/${demo}`}>
             <FlaskConical aria-hidden="true" />
             {t("work.tryDemo")}
             <span className="sr-only">: {project.name}</span>
-          </LocalLink>
+          </Link>
         </Button>
       )}
       {project.links.map((link) => (

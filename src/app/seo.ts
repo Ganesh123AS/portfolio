@@ -1,6 +1,6 @@
 import type { MetaDescriptor } from "react-router";
 
-import { type Locale, locales, localizePath } from "@/core/locale";
+import { defaultLocale, locales } from "@/core/locale";
 import { defaultTheme, themes } from "@/shared/theme";
 
 export const siteUrl = "https://bhattganesh.com.np";
@@ -13,7 +13,6 @@ export const hiddenPageMeta: MetaDescriptor[] = [
 ];
 
 export interface PageSeo {
-  readonly locale: Locale;
   readonly path: string;
   readonly title: string;
   readonly description: string;
@@ -52,7 +51,7 @@ function describePerson(): JsonLd {
 }
 
 function describePage(page: PageSeo): JsonLd {
-  const url = absoluteUrl(localizePath(page.path, page.locale));
+  const url = absoluteUrl(page.path);
   const website: JsonLd = {
     "@type": "WebSite",
     "@id": websiteId,
@@ -79,7 +78,7 @@ function describePage(page: PageSeo): JsonLd {
         name: page.title,
         headline: page.title,
         description: page.description,
-        inLanguage: page.locale,
+        inLanguage: defaultLocale,
         isPartOf: { "@id": websiteId },
       },
     ],
@@ -87,8 +86,8 @@ function describePage(page: PageSeo): JsonLd {
 }
 
 export function buildMeta(page: PageSeo): MetaDescriptor[] {
-  const url = absoluteUrl(localizePath(page.path, page.locale));
-  const image = absoluteUrl(`/social-${page.locale}.jpg`);
+  const url = absoluteUrl(page.path);
+  const image = absoluteUrl("/social.jpg");
   return [
     { title: page.title },
     { name: "description", content: page.description },
@@ -96,24 +95,12 @@ export function buildMeta(page: PageSeo): MetaDescriptor[] {
     { name: "robots", content: "index, follow, max-image-preview:large" },
     { name: "theme-color", content: themes[defaultTheme].paper },
     { tagName: "link", rel: "canonical", href: url },
-    ...locales.map((locale) => ({
-      tagName: "link",
-      rel: "alternate",
-      hrefLang: locale,
-      href: absoluteUrl(localizePath(page.path, locale)),
-    })),
-    {
-      tagName: "link",
-      rel: "alternate",
-      hrefLang: "x-default",
-      href: absoluteUrl(page.path),
-    },
     { property: "og:type", content: page.kind === "article" ? "article" : "website" },
     { property: "og:site_name", content: "Ganesh Bhatt" },
     { property: "og:title", content: page.title },
     { property: "og:description", content: page.description },
     { property: "og:url", content: url },
-    { property: "og:locale", content: page.locale === "ne" ? "ne_NP" : "en_US" },
+    { property: "og:locale", content: "en_US" },
     { property: "og:image", content: image },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },

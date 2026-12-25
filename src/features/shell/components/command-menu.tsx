@@ -1,12 +1,12 @@
 import { Search } from "lucide-react";
 import { type KeyboardEvent, type ReactElement, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { pageNames } from "@/core/content/pages";
-import { localizePath, nextLocale } from "@/core/locale";
+import { nextLocale } from "@/core/locale";
 import { cvFile, email, github } from "@/core/profile";
-import { useLocale } from "@/i18n/use-locale";
+import { useLanguage } from "@/i18n/language-context";
 import { useTheme } from "@/shared/theme";
 
 import { type Command, filterCommands } from "../commands";
@@ -24,8 +24,7 @@ function openLink(href: string, download?: string): void {
 
 export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
   const { t } = useTranslation();
-  const locale = useLocale();
-  const { pathname } = useLocation();
+  const { locale, setLocale } = useLanguage();
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -37,15 +36,12 @@ export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
     dialog.current?.showModal();
   }, []);
 
-  const go = (path: string): void => {
-    void navigate(path);
-  };
   const commands: readonly Command[] = [
     ...(["home", ...pageNames] as const).map((name) => ({
       id: name,
       label: t(`nav.${name}`),
       run: () => {
-        go(localizePath(name === "home" ? "/" : `/${name}`, locale));
+        void navigate(name === "home" ? "/" : `/${name}`);
       },
     })),
     {
@@ -80,7 +76,7 @@ export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
       id: "language",
       label: t("language.switch"),
       run: () => {
-        go(localizePath(pathname, nextLocale(locale)));
+        setLocale(nextLocale(locale));
       },
     },
   ];

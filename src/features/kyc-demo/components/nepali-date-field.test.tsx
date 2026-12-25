@@ -2,13 +2,17 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
+import type { Locale } from "@/core/locale";
 import { Controlled } from "@tests/support/controlled";
 import { sampleField } from "@tests/support/fixtures";
 import { renderOnSite } from "@tests/support/render-on-site";
 
 import { NepaliDateField } from "./nepali-date-field";
 
-function renderDate(start: string, path = "/"): ReturnType<typeof vi.fn<(value: string) => void>> {
+function renderDate(
+  start: string,
+  locale: Locale = "en",
+): ReturnType<typeof vi.fn<(value: string) => void>> {
   const onChange = vi.fn<(value: string) => void>();
   renderOnSite(
     <Controlled start={start}>
@@ -26,7 +30,7 @@ function renderDate(start: string, path = "/"): ReturnType<typeof vi.fn<(value: 
         />
       )}
     </Controlled>,
-    path,
+    { locale },
   );
   return onChange;
 }
@@ -53,7 +57,7 @@ test("drops a day that the new month does not have", async () => {
 });
 
 test("writes months and digits in Nepali", () => {
-  renderDate("2083-09-10", "/ne");
+  renderDate("2083-09-10", "ne");
   expect(screen.getByRole("combobox", { name: "महिना" })).toHaveDisplayValue("पुस");
   expect(screen.getByText(/२५ डिसेम्बर २०२६/)).toBeVisible();
 });

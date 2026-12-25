@@ -26,6 +26,6 @@ test("leads to the work, the contact page and the CV", () => {
 });
 
 test("keeps the reader in Nepali", () => {
-  renderOnSite(hero, "/ne");
-  expect(screen.getByRole("link", { name: "मेरो काम हेर्नुहोस्" })).toHaveAttribute("href", "/ne/work");
+  renderOnSite(hero, { locale: "ne" });
+  expect(screen.getByRole("link", { name: "मेरो काम हेर्नुहोस्" })).toHaveAttribute("href", "/work");
 });

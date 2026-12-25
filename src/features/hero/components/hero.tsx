@@ -1,11 +1,11 @@
+import { Link } from "react-router";
 import { Download } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SectionProps } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
 import { ModelFrame } from "@/shared/three";
-import { ArrowLink } from "@/i18n/arrow-link";
+import { ArrowLink } from "@/shared/ui/arrow-link";
 import { Button } from "@/shared/ui/button";
 
 import { IntroCurtain } from "./intro-curtain";
@@ -37,7 +37,7 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
               <div className="flex flex-wrap items-center gap-3">
                 <ArrowLink to="/work">{t("hero.seeWork")}</ArrowLink>
                 <Button asChild variant="outline" size="lg">
-                  <LocalLink to="/contact">{t("hero.contact")}</LocalLink>
+                  <Link to="/contact">{t("hero.contact")}</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
                   <a href={content.cv} download>

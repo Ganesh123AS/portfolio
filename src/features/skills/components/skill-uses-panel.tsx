@@ -1,9 +1,9 @@
+import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SkillUse } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
 
 export interface SkillUsesPanelProps {
   readonly skill: string;
@@ -31,7 +31,7 @@ export function SkillUsesPanel({ skill, uses }: SkillUsesPanelProps): ReactEleme
             <ul className="flex flex-wrap gap-x-5 lg:block">
               {matches.map((use) => (
                 <li key={use.name} className="lg:border-b lg:last:border-0">
-                  <LocalLink
+                  <Link
                     to={use.to}
                     className="group flex min-h-11 items-center justify-between gap-3 text-lg underline-offset-4 hover:underline"
                   >
@@ -40,7 +40,7 @@ export function SkillUsesPanel({ skill, uses }: SkillUsesPanelProps): ReactEleme
                       aria-hidden="true"
                       className="size-5 group-hover:translate-x-1 motion-safe:transition-transform max-lg:hidden"
                     />
-                  </LocalLink>
+                  </Link>
                 </li>
               ))}
             </ul>

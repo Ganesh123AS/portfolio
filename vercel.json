@@ -5,6 +5,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "build/client",
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/ne", "destination": "/", "permanent": true },
+    { "source": "/ne/:path*", "destination": "/:path*", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

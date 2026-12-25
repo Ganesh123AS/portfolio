@@ -1,9 +1,9 @@
+import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SectionProps } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
 import { Section } from "@/shared/ui/section";
 
 export function Lab({ id, content }: SectionProps<"lab">): ReactElement {
@@ -13,7 +13,7 @@ export function Lab({ id, content }: SectionProps<"lab">): ReactElement {
       <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         {content.demos.map((demo) => (
           <li key={demo.slug} className="rise">
-            <LocalLink
+            <Link
               to={`/lab/${demo.slug}`}
               className="invert-card group flex min-h-72 flex-col justify-between rounded-xl border bg-surface p-6 md:p-7"
             >
@@ -30,7 +30,7 @@ export function Lab({ id, content }: SectionProps<"lab">): ReactElement {
                   className="size-9 group-hover:translate-x-1.5 motion-safe:transition-transform motion-safe:duration-300"
                 />
               </span>
-            </LocalLink>
+            </Link>
           </li>
         ))}
       </ul>

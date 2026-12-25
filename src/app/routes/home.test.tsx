@@ -11,8 +11,8 @@ test("the home page shows the first screen and the highlights only", async () =>
   expect(document.title).toBe("Ganesh Bhatt, Frontend Developer in Kathmandu");
 });
 
-test("the home page is in Nepali at /ne, but the name stays", async () => {
-  renderSite("/ne");
+test("the home page is in Nepali on request, but the name stays", async () => {
+  renderSite("/", "ne");
   expect(await screen.findByRole("heading", { level: 2, name: "मुख्य काम" })).toBeVisible();
   expect(document.title).toContain("Ganesh Bhatt");
 });

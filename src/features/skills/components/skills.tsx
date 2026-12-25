@@ -1,9 +1,9 @@
+import { Link } from "react-router";
 import { cn } from "cn";
 import { type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SectionProps } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
 import { Section } from "@/shared/ui/section";
 
 import { SkillUsesPanel } from "./skill-uses-panel";
@@ -50,12 +50,12 @@ export function Skills({ id, content }: SectionProps<"skills">): ReactElement {
               {group.proof !== undefined && (
                 <p className="mt-2 text-ink-soft">
                   {t("skills.proof")}{" "}
-                  <LocalLink
+                  <Link
                     to={group.proof.to}
                     className="inline-flex min-h-11 items-center font-semibold text-engrave underline underline-offset-4"
                   >
                     {group.proof.label}
-                  </LocalLink>
+                  </Link>
                 </p>
               )}
             </div>

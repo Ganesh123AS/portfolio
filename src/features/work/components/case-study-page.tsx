@@ -1,9 +1,9 @@
+import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, ExternalLink, Lock } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CaseStudyProject, CaseStudySummary } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
 import { Button } from "@/shared/ui/button";
 import { TagList } from "@/shared/ui/tag-list";
 
@@ -43,10 +43,10 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
       <header className="group">
         <div className="page pt-6 pb-14">
           <Button asChild variant="link" className="-ml-3 px-3">
-            <LocalLink to="/work">
+            <Link to="/work">
               <ArrowLeft aria-hidden="true" />
               {t("back")}
-            </LocalLink>
+            </Link>
           </Button>
           <div className="mt-6 grid items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <div>
@@ -122,13 +122,13 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
         </CaseStudyPart>
         <nav aria-label={t("next")} className="border-t pt-8">
           <p className="text-ink-soft">{t("next")}</p>
-          <LocalLink
+          <Link
             to={`/work/${next.slug}`}
             className="mt-1 inline-flex min-h-11 items-center gap-3 font-display text-2xl font-bold hover:text-engrave md:text-4xl"
           >
             {next.name}
             <ArrowRight aria-hidden="true" className="size-6 shrink-0" />
-          </LocalLink>
+          </Link>
         </nav>
       </div>
     </article>

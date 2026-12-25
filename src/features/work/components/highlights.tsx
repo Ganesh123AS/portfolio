@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { SectionProps } from "@/core/content/types";
 import { ArcBand } from "@/shared/ui/arc-band";
-import { ArrowLink } from "@/i18n/arrow-link";
+import { ArrowLink } from "@/shared/ui/arrow-link";
 import { Section } from "@/shared/ui/section";
 
 import { ProjectTile } from "./project-tile";

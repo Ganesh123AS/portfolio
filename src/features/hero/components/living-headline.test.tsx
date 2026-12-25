@@ -27,6 +27,8 @@ test("stays still with reduced motion", () => {
 });
 
 test("keeps Nepali words whole, because their letters join", () => {
-  const { container } = renderOnSite(<LivingHeadline id="title" text="म बनाउँछु" />, "/ne");
+  const { container } = renderOnSite(<LivingHeadline id="title" text="म बनाउँछु" />, {
+    locale: "ne",
+  });
   expect(letters(container)).toHaveLength(0);
 });

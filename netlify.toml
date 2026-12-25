@@ -4,3 +4,9 @@ publish = "build/client"
 
 [build.environment]
 NODE_VERSION = "24"
+
+[[redirects]]
+from = "/ne/*"
+to = "/:splat"
+status = 301
+force = true

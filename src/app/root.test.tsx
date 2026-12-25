@@ -3,17 +3,15 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { expect, test } from "vitest";
 
+import { useLocale } from "@/i18n/use-locale";
 import { useTheme } from "@/shared/theme";
 
 import App, { Layout } from "./root";
 
-test.each([
-  ["/", "en"],
-  ["/ne", "ne"],
-])("the document at %s is marked as %s and carries the colours", (path, language) => {
+test("the document starts in English and carries the colours", () => {
   const Site = createRoutesStub([
     {
-      path,
+      path: "/",
       Component: () => (
         <Layout>
           <p>Hello</p>
@@ -21,20 +19,29 @@ test.each([
       ),
     },
   ]);
-  const html = renderToString(<Site initialEntries={[path]} />);
-  expect(html).toContain(`<html lang="${language}"`);
+  const html = renderToString(<Site />);
+  expect(html).toContain('<html lang="en"');
   expect(html).toContain("--paper:");
   expect(html).toContain("<p>Hello</p>");
 });
 
-test("every page can read the theme", () => {
+test("every page can read the theme and the language", () => {
   const Site = createRoutesStub([
     {
       path: "/",
       Component: App,
-      children: [{ index: true, Component: () => <p>Theme: {useTheme().theme}</p> }],
+      children: [
+        {
+          index: true,
+          Component: () => (
+            <p>
+              {useTheme().theme} {useLocale()}
+            </p>
+          ),
+        },
+      ],
     },
   ]);
   render(<Site />);
-  expect(screen.getByText("Theme: dark")).toBeVisible();
+  expect(screen.getByText("dark en")).toBeVisible();
 });

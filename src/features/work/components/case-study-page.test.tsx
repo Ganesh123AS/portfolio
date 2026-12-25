@@ -47,10 +47,10 @@ test("leaves out the parts that have no content and shows public links", () => {
 });
 
 test("leads back to all work and on to the next case study", () => {
-  renderOnSite(<CaseStudyPage project={bankProject} next={next} />, "/ne/work/sample-bank");
+  renderOnSite(<CaseStudyPage project={bankProject} next={next} />, { locale: "ne" });
   expect(screen.getByRole("link", { name: /Next project/ })).toHaveAttribute(
     "href",
-    "/ne/work/next-project",
+    "/work/next-project",
   );
-  expect(screen.getAllByRole("link")[0]).toHaveAttribute("href", "/ne/work");
+  expect(screen.getAllByRole("link")[0]).toHaveAttribute("href", "/work");
 });

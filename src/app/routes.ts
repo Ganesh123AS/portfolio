@@ -1,9 +1,9 @@
-import { index, route, type RouteConfig } from "@react-router/dev/routes";
+import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
 
 import { pageNames } from "../core/content/pages";
 
 export default [
-  route("ne?", "routes/locale-layout.tsx", [
+  layout("routes/site-layout.tsx", [
     index("routes/home.tsx"),
     ...pageNames.map((name) => route(name, "routes/site-page.tsx", { id: `page-${name}` })),
     route("work/:slug", "routes/case-study.tsx"),

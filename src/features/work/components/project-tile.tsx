@@ -1,8 +1,8 @@
+import { Link } from "react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactElement } from "react";
 
 import type { ProjectSummary } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
 import { TagList } from "@/shared/ui/tag-list";
 
 import { ProjectDrawing } from "./project-drawing";
@@ -23,9 +23,9 @@ export function ProjectTile({ project }: ProjectTileProps): ReactElement {
   function renderName(): ReactElement | string {
     if (isCaseStudy) {
       return (
-        <LocalLink to={`/work/${slug}`} className={coverTile}>
+        <Link to={`/work/${slug}`} className={coverTile}>
           {name}
-        </LocalLink>
+        </Link>
       );
     }
     if (site === undefined) return name;

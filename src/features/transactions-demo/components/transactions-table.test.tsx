@@ -34,7 +34,7 @@ test("shows the chosen columns and tells how they are sorted", async () => {
 test("writes amounts with Nepali digits", () => {
   renderOnSite(
     <TransactionsTable rows={transfers} columns={["sent"]} view={view} onSort={onSort} />,
-    "/ne",
+    { locale: "ne" },
   );
   expect(screen.getByRole("cell", { name: "JPY १,५०,०००" })).toBeVisible();
 });

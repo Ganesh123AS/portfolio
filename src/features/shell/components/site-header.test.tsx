@@ -23,7 +23,7 @@ test("each menu item leads to its own page", () => {
 });
 
 test("marks the current page only", () => {
-  renderOnSite(<SiteHeader />, "/skills");
+  renderOnSite(<SiteHeader />, { path: "/skills" });
   const current = screen
     .getAllByRole("link")
     .filter((link) => link.getAttribute("aria-current") === "page");
@@ -31,7 +31,7 @@ test("marks the current page only", () => {
 });
 
 test("translates the menu but not the name", () => {
-  renderOnSite(<SiteHeader />, "/ne/work");
-  expect(readMenu("मुख्य मेनु")[1]).toEqual(["काम", "/ne/work"]);
-  expect(screen.getByRole("link", { name: "Ganesh Bhatt" })).toHaveAttribute("href", "/ne");
+  renderOnSite(<SiteHeader />, { path: "/work", locale: "ne" });
+  expect(readMenu("मुख्य मेनु")[1]).toEqual(["काम", "/work"]);
+  expect(screen.getByRole("link", { name: "Ganesh Bhatt" })).toHaveAttribute("href", "/");
 });

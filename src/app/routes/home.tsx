@@ -2,31 +2,30 @@ import type { ReactElement } from "react";
 
 import { homePageReader } from "@/composition/content";
 import type { HomePage } from "@/core/content/types";
-import { type Locale, localeFromPathname } from "@/core/locale";
+import { defaultLocale, type InEveryLocale, inEveryLocale } from "@/core/locale";
+import { useLocale } from "@/i18n/use-locale";
 
 import { createHomeSection } from "../home-sections";
 import { buildMeta, hiddenPageMeta } from "../seo";
+import { usePageTitle } from "../use-page-title";
 import type { Route } from "./+types/home";
 
-export { reloadOnLanguageChange as shouldRevalidate } from "../reload-on-language-change";
+export { neverReload as shouldRevalidate } from "../never-reload";
 
 interface HomeData {
-  readonly locale: Locale;
-  readonly page: HomePage;
+  readonly page: InEveryLocale<HomePage>;
 }
 
 export { RouteError as ErrorBoundary } from "@/features/shell";
 
-export function loader({ url }: Route.LoaderArgs): HomeData {
-  const locale = localeFromPathname(url.pathname);
-  return { locale, page: homePageReader.getHomePage(locale) };
+export function loader(): HomeData {
+  return { page: inEveryLocale((locale) => homePageReader.getHomePage(locale)) };
 }
 
 export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
   if (loaderData === undefined) return hiddenPageMeta;
-  const { locale, page } = loaderData;
+  const page = loaderData.page[defaultLocale];
   return buildMeta({
-    locale,
     path: "/",
     title: page.title,
     description: page.description,
@@ -35,5 +34,7 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps): ReactElement {
-  return <>{loaderData.page.sections.map((section) => createHomeSection(section))}</>;
+  const page = loaderData.page[useLocale()];
+  usePageTitle(page.title);
+  return <>{page.sections.map((section) => createHomeSection(section))}</>;
 }

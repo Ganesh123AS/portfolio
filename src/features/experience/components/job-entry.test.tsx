@@ -15,6 +15,6 @@ test("shows the dates, every point and the tools", () => {
 });
 
 test("writes dates in Nepali", () => {
-  renderOnSite(<JobEntry job={currentJob} />, "/ne");
+  renderOnSite(<JobEntry job={currentJob} />, { locale: "ne" });
   expect(screen.getByText(/२०२५/)).toBeVisible();
 });

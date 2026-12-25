@@ -8,9 +8,9 @@ import { CommandMenu } from "./command-menu";
 
 test("finds a page by typing and opens it with Enter", async () => {
   const onClose = vi.fn();
-  renderOnSite(<CommandMenu onClose={onClose} />, "/ne");
+  renderOnSite(<CommandMenu onClose={onClose} />, { locale: "ne" });
   await userEvent.type(screen.getByRole("combobox"), "सीप{Enter}");
-  expect(screen.getByTestId("path")).toHaveTextContent("/ne/skills");
+  expect(screen.getByTestId("path")).toHaveTextContent("/skills");
   expect(onClose).toHaveBeenCalledOnce();
 });
 
@@ -26,6 +26,13 @@ test("changes the theme", async () => {
   renderOnSite(<CommandMenu onClose={vi.fn()} />);
   await userEvent.click(screen.getByRole("option", { name: "Switch to light theme" }));
   expect(document.documentElement).toHaveAttribute("data-theme", "light");
+});
+
+test("changes the language and stays on the page", async () => {
+  renderOnSite(<CommandMenu onClose={vi.fn()} />, { path: "/work" });
+  await userEvent.click(screen.getByRole("option", { name: "Switch to Nepali" }));
+  expect(document.documentElement).toHaveAttribute("lang", "ne");
+  expect(screen.getByTestId("path")).toHaveTextContent("/work");
 });
 
 test("says so when nothing matches", async () => {

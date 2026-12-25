@@ -480,3 +480,7 @@
     }
   }
 }
+
+html[data-translating] body {
+  visibility: hidden;
+}

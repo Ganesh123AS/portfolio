@@ -1,28 +1,22 @@
 export const locales = ["en", "ne"] as const;
 export type Locale = (typeof locales)[number];
+export type InEveryLocale<T> = Readonly<Record<Locale, T>>;
 
 export const defaultLocale: Locale = "en";
 
-export const localeNames: Readonly<Record<Locale, string>> = {
+export const localeNames: InEveryLocale<string> = {
   en: "English",
   ne: "नेपाली",
 };
+
+export function isLocale(value: unknown): value is Locale {
+  return locales.some((locale) => locale === value);
+}
 
 export function nextLocale(current: Locale): Locale {
   return locales[(locales.indexOf(current) + 1) % locales.length] ?? defaultLocale;
 }
 
-export function localeFromPathname(pathname: string): Locale {
-  return pathname === "/ne" || pathname.startsWith("/ne/") ? "ne" : defaultLocale;
-}
-
-function stripLocale(pathname: string): string {
-  if (localeFromPathname(pathname) === defaultLocale) return pathname;
-  return pathname.slice("/ne".length) || "/";
-}
-
-export function localizePath(pathname: string, locale: Locale): string {
-  const path = stripLocale(pathname);
-  if (locale === defaultLocale) return path;
-  return path === "/" ? `/${locale}` : `/${locale}${path}`;
+export function inEveryLocale<T>(build: (locale: Locale) => T): InEveryLocale<T> {
+  return { en: build("en"), ne: build("ne") };
 }

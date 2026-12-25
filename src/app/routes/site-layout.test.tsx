@@ -17,7 +17,8 @@ test("every page has a skip link, a header, a main part and a footer", async () 
 
 test("the language button translates the page the visitor is on", async () => {
   renderSite("/experience");
-  await userEvent.click(await screen.findByRole("link", { name: /Switch to Nepali/ }));
+  await userEvent.click(await screen.findByRole("button", { name: /Switch to Nepali/ }));
   expect(await screen.findByRole("heading", { level: 1, name: "अनुभव" })).toBeVisible();
   expect(screen.getByRole("navigation", { name: "मुख्य मेनु" })).toBeVisible();
+  expect(document.title).toBe("अनुभव | Ganesh Bhatt");
 });

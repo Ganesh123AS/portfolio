@@ -13,10 +13,12 @@ import {
 import * as caseStudy from "@/app/routes/case-study";
 import * as demo from "@/app/routes/demo";
 import * as home from "@/app/routes/home";
-import * as layout from "@/app/routes/locale-layout";
 import * as notFound from "@/app/routes/not-found";
+import * as layout from "@/app/routes/site-layout";
 import * as sitePage from "@/app/routes/site-page";
 import { pageNames } from "@/core/content/pages";
+import { defaultLocale, type Locale } from "@/core/locale";
+import { LanguageProvider } from "@/i18n/language-provider";
 import { ThemeProvider } from "@/shared/theme";
 
 type StubRoute = Parameters<typeof createRoutesStub>[0][number];
@@ -40,8 +42,10 @@ function toStub({ default: Component, ...module }: RouteModule, place: StubRoute
 function Root(): ReactElement {
   return (
     <ThemeProvider>
-      <Meta />
-      <Outlet />
+      <LanguageProvider>
+        <Meta />
+        <Outlet />
+      </LanguageProvider>
     </ThemeProvider>
   );
 }
@@ -54,7 +58,6 @@ const Site = createRoutesStub([
     children: [
       toStub(layout, {
         id: "layout",
-        path: "ne?",
         children: [
           toStub(home, { id: "home", index: true }),
           ...pageNames.map((name) => toStub(sitePage, { id: `page-${name}`, path: name })),
@@ -67,6 +70,7 @@ const Site = createRoutesStub([
   },
 ]);
 
-export function renderSite(path: string): RenderResult {
+export function renderSite(path: string, locale: Locale = defaultLocale): RenderResult {
+  document.documentElement.lang = locale;
   return render(<Site initialEntries={[path]} />);
 }

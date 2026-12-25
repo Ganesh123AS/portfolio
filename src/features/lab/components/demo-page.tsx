@@ -1,9 +1,9 @@
+import { Link } from "react-router";
 import { ArrowLeft, Code, FlaskConical, RotateCcw } from "lucide-react";
 import { Fragment, type ReactElement, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Demo } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
 import { Button } from "@/shared/ui/button";
 
 import { demoSources } from "../demo-sources";
@@ -22,10 +22,10 @@ export function DemoPage({ demo, children }: DemoPageProps): ReactElement {
       <header className="border-b">
         <div className="page pt-6 pb-8">
           <Button asChild variant="link" className="-ml-3 px-3">
-            <LocalLink to="/lab">
+            <Link to="/lab">
               <ArrowLeft aria-hidden="true" />
               {t("back")}
-            </LocalLink>
+            </Link>
           </Button>
           <h1 className="section-title mt-4">{demo.name}</h1>
           <p className="prose-width mt-3 text-xl">{demo.proves}</p>

@@ -3,7 +3,9 @@ import "@/styles/app.css";
 import type { ReactElement, ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
-import { useLocale } from "@/i18n/use-locale";
+import { defaultLocale } from "@/core/locale";
+import { LanguageProvider } from "@/i18n/language-provider";
+import { languageScript } from "@/i18n/language-store";
 import { buildThemeCss, introScript, ThemeProvider, themeScript } from "@/shared/theme";
 
 import type { Route } from "./+types/root";
@@ -17,14 +19,13 @@ export interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps): ReactElement {
-  const locale = useLocale();
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={defaultLocale} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style dangerouslySetInnerHTML={{ __html: buildThemeCss() }} />
-        <script dangerouslySetInnerHTML={{ __html: themeScript + introScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + languageScript + introScript }} />
         <Meta />
         <Links />
       </head>
@@ -40,7 +41,9 @@ export function Layout({ children }: LayoutProps): ReactElement {
 export default function App(): ReactElement {
   return (
     <ThemeProvider>
-      <Outlet />
+      <LanguageProvider>
+        <Outlet />
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

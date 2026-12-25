@@ -15,7 +15,7 @@ test("each menu item opens its own page with a title and a description", async (
   }
 });
 
-test("a page can be opened directly in Nepali", async () => {
-  renderSite("/ne/skills");
+test("a page opens in the remembered language", async () => {
+  renderSite("/skills", "ne");
   expect(await screen.findByRole("heading", { level: 1, name: "सीप" })).toBeVisible();
 });
