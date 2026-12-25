@@ -1,4 +1,3 @@
-import React from 'react';
 import { BallCanvas } from "./index";
 import { SectionWrapper } from "../hoc/index";
 import { technologies } from '../constants/index';

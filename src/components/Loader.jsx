@@ -1,11 +1,15 @@
-import { Html, useProgress } from "@react-three/drei";
+import { useProgress } from "@react-three/drei";
 
+// Rendered next to the <Canvas>, not inside it: drei's <Html> unmounts its own
+// React root during a render, which throws in React 19.
 const Loader = () => {
-    const { progress } = useProgress();
+    const { active, progress } = useProgress();
+
+    if (!active) return null;
 
     return (
-        <Html>
-            <span className="canvas-load"></span>
+        <div className="absolute inset-0 flex flex-col justify-center items-center pointer-events-none">
+            <span className="canvas-loader block"></span>
             <p style={{
                 fontSize: 14,
                 color: "#f1f1f1",
@@ -14,7 +18,7 @@ const Loader = () => {
             }}>
                 {progress.toFixed(2)}%
             </p>
-        </Html>
+        </div>
     );
 };
 
