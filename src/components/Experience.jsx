@@ -12,11 +12,10 @@ const ExperienceCard = ({ experience }) => {
         contentStyle={{ background: "#1d1836", color: "#fff" }}
         contentArrowStyle={{ borderRight: "7px solid #232621" }}
         date={experience.date}
-        iconStyle={{ background: experience.iconbg }}
+        iconStyle={{ background: "#804dee" }}
         icon={
             <div className='flex justify-center items-center w-full h-full'>
-                <img src={experience.icon} alt={experience.company_name}
-                className='w-[60%] h-[60%] object-contain' />
+                <span className='text-white text-[24px] font-bold'>{experience.company_name[0]}</span>
             </div>
         }
     >
@@ -43,7 +42,7 @@ const Experience = () => {
         <>
             <motion.div variants={textVariant()}>
         <p className={styles.sectionSubText}>What I have done So far...</p>
-        <h2 className={styles.sectionHeadText}>Work Experince</h2>
+        <h2 className={styles.sectionHeadText}>Work Experience</h2>
       </motion.div>
 
       <div className="mt-20 flex flex-col">
