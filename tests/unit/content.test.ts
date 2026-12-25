@@ -8,6 +8,7 @@ import { site as english } from "@/content/en/site";
 import { site as nepali } from "@/content/ne/site";
 import { pagePaths } from "@/content/page-paths";
 import { pageNameFromPathname, pageNames } from "@/core/content/pages";
+import { demoIds } from "@/core/lab/demos";
 import { LocalContentRepository } from "@/infrastructure/content/local-content-repository";
 
 const repository = new LocalContentRepository();
@@ -54,6 +55,24 @@ describe("content", () => {
     for (const locale of ["en", "ne"] as const) {
       expect(repository.getPage(locale, name).intro).not.toBe("");
     }
+  });
+
+  test.each(demoIds)("the %s demo has its own address and a description", (id) => {
+    expect(pagePaths).toContainEqual({ en: `/lab/${id}`, ne: `/ne/lab/${id}` });
+    for (const locale of ["en", "ne"] as const) {
+      expect(repository.getDemo(locale, id)?.proves).not.toBe("");
+    }
+  });
+
+  test("a demo that does not exist is undefined", () => {
+    expect(repository.getDemo("en", "nothing")).toBeUndefined();
+  });
+
+  test("every link inside the content leads to a page that exists", () => {
+    const known = new Set(pagePaths.map((page) => page.en));
+    const links = [...JSON.stringify(english).matchAll(/"to":"([^"]+)"/g)].map(([, to]) => to);
+    expect(links.length).toBeGreaterThan(3);
+    expect(links.filter((to) => to === undefined || !known.has(to))).toEqual([]);
   });
 
   test.each(["/", "/ne", "/nothing", "/work/ordermesh"])("%s is not a main page", (path) => {

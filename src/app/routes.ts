@@ -7,6 +7,7 @@ export default [
     index("routes/home.tsx"),
     ...pageNames.map((name) => route(name, "routes/site-page.tsx", { id: `page-${name}` })),
     route("work/:slug", "routes/case-study.tsx"),
+    route("lab/:slug", "routes/demo.tsx"),
     route("*", "routes/not-found.tsx"),
   ]),
 ] satisfies RouteConfig;

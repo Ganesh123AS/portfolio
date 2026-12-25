@@ -9,7 +9,7 @@ export const common: TranslationOf<typeof english> = {
     label: "मुख्य मेनु",
     home: "गृहपृष्ठ",
     work: "काम",
-    lab: "प्रयोगशाला",
+    lab: "ल्याब",
     experience: "अनुभव",
     skills: "सीप",
     contact: "सम्पर्क",

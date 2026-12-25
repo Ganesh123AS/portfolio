@@ -1,5 +1,6 @@
 import type {
   CaseStudyReader,
+  DemoReader,
   HomePageReader,
   SitePageReader,
 } from "@/core/content/content-repository";
@@ -9,4 +10,5 @@ const repository = new LocalContentRepository();
 
 export const homePageReader: HomePageReader = repository;
 export const sitePageReader: SitePageReader = repository;
+export const demoReader: DemoReader = repository;
 export const caseStudyReader: CaseStudyReader = repository;

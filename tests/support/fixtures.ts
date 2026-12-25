@@ -1,4 +1,11 @@
 import type { CaseStudyProject, Job, OpenSourceProject, ShortProject } from "@/core/content/types";
+import {
+  type FieldKind,
+  type FieldOfKind,
+  type FormDefinition,
+  formDefinitionSchema,
+  type FormField,
+} from "@/core/kyc/form-definition";
 
 export const bankProject: CaseStudyProject = {
   tier: "case-study",
@@ -80,3 +87,34 @@ export const currentJob: Job = {
   points: ["First point", "Second point", "Third point", "Fourth point", "Fifth point"],
   stack: ["React", "Zod"],
 };
+
+export const sampleForm: FormDefinition = formDefinitionSchema.parse({
+  title: "Sample form",
+  fields: [
+    { kind: "text", name: "fullName", label: "Full name", required: true },
+    { kind: "select", name: "work", label: "Work", options: ["Employed", "Student"] },
+    {
+      kind: "text",
+      name: "employer",
+      label: "Employer",
+      required: true,
+      showWhen: { field: "work", equals: "Employed" },
+    },
+    { kind: "nepali-date", name: "born", label: "Born" },
+    { kind: "file", name: "photo", label: "Photo" },
+    {
+      kind: "group",
+      name: "nominees",
+      label: "Nominees",
+      most: 2,
+      fields: [{ kind: "text", name: "name", label: "Nominee name", required: true }],
+    },
+  ],
+});
+
+export function sampleField<K extends FieldKind>(kind: K): FieldOfKind<K> {
+  const isKind = (field: FormField): field is FieldOfKind<K> => field.kind === kind;
+  const field = sampleForm.fields.find(isKind);
+  if (field === undefined) throw new Error(`No sample field of kind ${kind}`);
+  return field;
+}

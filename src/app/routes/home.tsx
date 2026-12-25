@@ -4,7 +4,7 @@ import { homePageReader } from "@/composition/content";
 import type { HomePage } from "@/core/content/types";
 import { type Locale, localeFromPathname } from "@/core/locale";
 
-import { createSection } from "../sections";
+import { createHomeSection } from "../home-sections";
 import { buildMeta, hiddenPageMeta } from "../seo";
 import type { Route } from "./+types/home";
 
@@ -35,5 +35,5 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps): ReactElement {
-  return <>{loaderData.page.sections.map((section) => createSection(section))}</>;
+  return <>{loaderData.page.sections.map((section) => createHomeSection(section))}</>;
 }

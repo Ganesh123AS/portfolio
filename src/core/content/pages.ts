@@ -1,6 +1,6 @@
 import { defaultLocale, localizePath } from "../locale";
 
-export const pageNames = ["work", "experience", "skills", "contact"] as const;
+export const pageNames = ["work", "lab", "experience", "skills", "contact"] as const;
 export type PageName = (typeof pageNames)[number];
 
 export function pageNameFromPathname(pathname: string): PageName | undefined {

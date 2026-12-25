@@ -11,6 +11,7 @@ import {
 } from "react-router";
 
 import * as caseStudy from "@/app/routes/case-study";
+import * as demo from "@/app/routes/demo";
 import * as home from "@/app/routes/home";
 import * as layout from "@/app/routes/locale-layout";
 import * as notFound from "@/app/routes/not-found";
@@ -58,6 +59,7 @@ const Site = createRoutesStub([
           toStub(home, { id: "home", index: true }),
           ...pageNames.map((name) => toStub(sitePage, { id: `page-${name}`, path: name })),
           toStub(caseStudy, { id: "case-study", path: "work/:slug" }),
+          toStub(demo, { id: "demo", path: "lab/:slug" }),
           toStub(notFound, { id: "not-found", path: "*" }),
         ],
       }),

@@ -26,7 +26,7 @@ export function SiteHeader(): ReactElement {
         </LocalLink>
         <nav
           aria-label={t("nav.label")}
-          className="max-md:order-last max-md:-mx-2 max-md:w-full md:ml-auto"
+          className="max-md:order-last max-md:-mx-1.5 max-md:w-full md:ml-auto"
         >
           <ul className="flex flex-wrap">
             {links.map(({ name, to }) => (
@@ -35,7 +35,7 @@ export function SiteHeader(): ReactElement {
                   to={to}
                   end={to === "/"}
                   prefetch="intent"
-                  className="flex min-h-11 items-center border-b-2 border-transparent px-2 font-medium text-ink-soft hover:text-engrave aria-[current=page]:border-engrave aria-[current=page]:text-ink sm:px-3"
+                  className="flex min-h-11 items-center border-b-2 border-transparent px-1.5 font-medium text-ink-soft hover:text-engrave aria-[current=page]:border-engrave aria-[current=page]:text-ink sm:px-3"
                 >
                   {t(`nav.${name}`)}
                 </LocalNavLink>

@@ -2,6 +2,7 @@ import type { SiteSource } from "@/core/content/types";
 
 import { cvFile } from "../cv";
 import { experience } from "./experience";
+import { lab } from "./lab";
 import { projects } from "./projects";
 
 const repository = "https://github.com/Ganesh123AS/portfolio/blob/main";
@@ -14,6 +15,12 @@ export const pages: SiteSource["pages"] = {
     sections: [
       { kind: "work", id: "projects", content: { heading: "Systems I have worked on", projects } },
     ],
+  },
+  lab: {
+    heading: "Lab",
+    intro:
+      "Most of my work is private, so I rebuilt parts of it as small demos. You can use each one here.",
+    sections: [{ kind: "lab", id: "demos", content: lab }],
   },
   experience: {
     heading: "Experience",
@@ -81,7 +88,7 @@ export const pages: SiteSource["pages"] = {
                 "Multi-stage approvals",
                 "Role-based access",
               ],
-              proof: { label: "Kamana vKYC", to: "/work/account-opening-video-kyc" },
+              proof: { label: "KYC form demo", to: "/lab/kyc-form" },
             },
             {
               name: "Real time",

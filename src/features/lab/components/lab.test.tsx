@@ -12,11 +12,11 @@ test("links each demo and says what it proves", () => {
       content={{
         heading: "Try it yourself",
         intro: "Small demos.",
-        demos: [{ slug: "sample-demo", name: "Sample demo", proves: "That it works." }],
+        demos: [{ slug: "kyc-form", name: "Sample demo", proves: "That it works." }],
       }}
     />,
   );
   const link = screen.getByRole("link", { name: /Sample demo/ });
-  expect(link).toHaveAttribute("href", "/lab/sample-demo");
+  expect(link).toHaveAttribute("href", "/lab/kyc-form");
   expect(link).toHaveTextContent("That it works.");
 });

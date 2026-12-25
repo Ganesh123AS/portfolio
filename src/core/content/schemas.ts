@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { demoIds } from "../lab/demos";
 import { pageNames } from "./pages";
 
 const text = z.string().trim().min(1);
@@ -85,7 +86,7 @@ export const projectSchema = z.discriminatedUnion("tier", [
     problem: text,
     caseStudy: caseStudySchema,
   }),
-  z.strictObject({ ...projectBase, tier: z.literal("open-source"), problem: text, demo: slug }),
+  z.strictObject({ ...projectBase, tier: z.literal("open-source"), problem: text }),
   z.strictObject({ ...projectBase, tier: z.literal("short") }),
 ]);
 
@@ -128,13 +129,20 @@ export const workSourceSchema = z
 
 export const highlightsSourceSchema = z.strictObject({ heading: text, intro: text }).readonly();
 
+export const demoSchema = z
+  .strictObject({ slug: z.enum(demoIds), name: text, proves: text.max(170) })
+  .readonly();
+
 export const labContentSchema = z
   .strictObject({
     heading: text,
     intro: text,
     demos: z
-      .array(z.strictObject({ slug, name: text, proves: text }).readonly())
-      .min(1)
+      .array(demoSchema)
+      .refine(
+        (demos) => new Set(demos.map((demo) => demo.slug)).size === demoIds.length,
+        "Every demo needs a description",
+      )
       .readonly(),
   })
   .readonly();
@@ -165,9 +173,12 @@ export const contactContentSchema = z
 
 const id = slug;
 
-export const sectionSchema = z.discriminatedUnion("kind", [
+const homeSectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("hero"), id, content: heroContentSchema }),
   z.strictObject({ kind: z.literal("highlights"), id, content: highlightsSourceSchema }),
+]);
+
+const pageSectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("work"), id, content: workSourceSchema }),
   z.strictObject({ kind: z.literal("lab"), id, content: labContentSchema }),
   z.strictObject({ kind: z.literal("experience"), id, content: experienceContentSchema }),
@@ -176,13 +187,22 @@ export const sectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("contact"), id, content: contactContentSchema }),
 ]);
 
-const sections = z.array(sectionSchema).min(1).readonly();
 const description = text.max(170);
 
-export const homeSourceSchema = z.strictObject({ title: text, description, sections }).readonly();
+export const homeSourceSchema = z
+  .strictObject({
+    title: text,
+    description,
+    sections: z.array(homeSectionSchema).min(1).readonly(),
+  })
+  .readonly();
 
 export const pageSourceSchema = z
-  .strictObject({ heading: text, intro: description, sections })
+  .strictObject({
+    heading: text,
+    intro: description,
+    sections: z.array(pageSectionSchema).min(1).readonly(),
+  })
   .readonly();
 
 export const siteSourceSchema = z

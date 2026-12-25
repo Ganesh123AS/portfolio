@@ -14,6 +14,19 @@ test("names the project in the link to its case study", () => {
   );
 });
 
+test("offers a demo only when it exists", () => {
+  const { rerender } = renderOnSite(
+    <ProjectLinks project={{ ...officeProject, demo: "kyc-form" }} />,
+  );
+  expect(screen.getByRole("link", { name: "Try the demo: Sample office" })).toHaveAttribute(
+    "href",
+    "/lab/kyc-form",
+  );
+  rerender(<p>Next</p>);
+  renderOnSite(<ProjectLinks project={{ ...officeProject, demo: "not-built" }} />);
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+});
+
 test("links to the public package", () => {
   renderOnSite(<ProjectLinks project={libraryProject} />);
   expect(screen.getByRole("link", { name: /npm package/ })).toHaveAttribute(

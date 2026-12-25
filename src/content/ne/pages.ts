@@ -2,6 +2,7 @@ import type { SiteSource } from "@/core/content/types";
 
 import { cvFile } from "../cv";
 import { experience } from "./experience";
+import { lab } from "./lab";
 import { projects } from "./projects";
 
 const repository = "https://github.com/Ganesh123AS/portfolio/blob/main";
@@ -14,6 +15,12 @@ export const pages: SiteSource["pages"] = {
     sections: [
       { kind: "work", id: "projects", content: { heading: "मैले काम गरेका प्रणाली", projects } },
     ],
+  },
+  lab: {
+    heading: "ल्याब",
+    intro:
+      "मेरो धेरैजसो काम निजी छ, त्यसैले त्यसका केही भाग साना डेमोका रूपमा फेरि बनाएको छु। सबै यहीँ चलाउन सकिन्छ।",
+    sections: [{ kind: "lab", id: "demos", content: lab }],
   },
   experience: {
     heading: "अनुभव",
@@ -79,7 +86,7 @@ export const pages: SiteSource["pages"] = {
                 "धेरै चरणको स्वीकृति",
                 "भूमिका अनुसार पहुँच",
               ],
-              proof: { label: "कामना vKYC", to: "/work/account-opening-video-kyc" },
+              proof: { label: "KYC फारम डेमो", to: "/lab/kyc-form" },
             },
             {
               name: "तत्काल सञ्चार",

@@ -9,7 +9,7 @@ import { type Locale, localeFromPathname } from "@/core/locale";
 import { ContactSenderContext } from "@/features/contact";
 import { PageIntro } from "@/shared/ui/page-intro";
 
-import { createSection } from "../sections";
+import { createPageSection } from "../page-sections";
 import { buildMeta, hiddenPageMeta } from "../seo";
 import type { Route } from "./+types/site-page";
 
@@ -46,7 +46,7 @@ export default function SitePage({ loaderData }: Route.ComponentProps): ReactEle
   return (
     <ContactSenderContext value={contactSender}>
       <PageIntro seed={name} heading={heading} intro={intro} />
-      {sections.map((section) => createSection(section))}
+      {sections.map((section) => createPageSection(section))}
     </ContactSenderContext>
   );
 }

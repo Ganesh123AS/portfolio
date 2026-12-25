@@ -1,3 +1,4 @@
+import type { CalendarDate } from "@/core/calendar/nepali-calendar";
 import type { Locale } from "@/core/locale";
 
 const months: Readonly<Record<Locale, readonly string[]>> = {
@@ -18,6 +19,24 @@ const months: Readonly<Record<Locale, readonly string[]>> = {
   ],
 };
 
+export const nepaliMonths: Readonly<Record<Locale, readonly string[]>> = {
+  en: [
+    "Baishakh",
+    "Jestha",
+    "Ashadh",
+    "Shrawan",
+    "Bhadra",
+    "Ashwin",
+    "Kartik",
+    "Mangsir",
+    "Poush",
+    "Magh",
+    "Falgun",
+    "Chaitra",
+  ],
+  ne: ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"],
+};
+
 const nepaliZero = 0x0966;
 
 export function localizeDigits(text: string | number, locale: Locale): string {
@@ -28,4 +47,18 @@ export function localizeDigits(text: string | number, locale: Locale): string {
 export function formatYearMonth(value: string, locale: Locale): string {
   const [year = "", month = ""] = value.split("-");
   return `${months[locale][Number(month) - 1] ?? month} ${localizeDigits(year, locale)}`;
+}
+
+function formatDate(date: CalendarDate, names: readonly string[], locale: Locale): string {
+  const day = localizeDigits(date.day, locale);
+  const year = localizeDigits(date.year, locale);
+  return `${day} ${names[date.month - 1] ?? ""} ${year}`;
+}
+
+export function formatGregorianDate(date: CalendarDate, locale: Locale): string {
+  return formatDate(date, months[locale], locale);
+}
+
+export function formatNepaliDate(date: CalendarDate, locale: Locale): string {
+  return formatDate(date, nepaliMonths[locale], locale);
 }

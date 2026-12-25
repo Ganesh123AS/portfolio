@@ -15,6 +15,7 @@ test("each menu item leads to its own page", () => {
   expect(readMenu("Main")).toEqual([
     ["Home", "/"],
     ["Work", "/work"],
+    ["Lab", "/lab"],
     ["Experience", "/experience"],
     ["Skills", "/skills"],
     ["Contact", "/contact"],

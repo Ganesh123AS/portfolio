@@ -8,7 +8,7 @@ import { loadMessages } from "@/i18n/load-messages";
 import { ThemeProvider } from "@/shared/theme";
 
 function CurrentPath(): ReactElement {
-  return <output data-testid="path">{useLocation().pathname}</output>;
+  return <span data-testid="path">{useLocation().pathname}</span>;
 }
 
 export function renderOnSite(component: ReactElement, path = "/"): RenderResult {
@@ -18,7 +18,7 @@ export function renderOnSite(component: ReactElement, path = "/"): RenderResult 
       <ThemeProvider>
         <I18nProvider
           locale={locale}
-          messages={loadMessages(locale, ["common", "home", "caseStudy"])}
+          messages={loadMessages(locale, ["common", "home", "caseStudy", "lab"])}
         >
           {component}
           <CurrentPath />

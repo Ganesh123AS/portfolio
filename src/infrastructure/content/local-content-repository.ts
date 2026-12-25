@@ -2,6 +2,7 @@ import { site as en } from "@/content/en/site";
 import { site as ne } from "@/content/ne/site";
 import type {
   CaseStudyReader,
+  DemoReader,
   HomePageReader,
   SitePageReader,
 } from "@/core/content/content-repository";
@@ -11,11 +12,10 @@ import { siteSourceSchema } from "@/core/content/schemas";
 import type {
   CaseStudyProject,
   CaseStudySummary,
+  Demo,
   HomePage,
   Project,
   ProjectSummary,
-  SectionConfig,
-  SectionSource,
   SitePage,
   SiteSource,
 } from "@/core/content/types";
@@ -42,7 +42,9 @@ function listProjects({ pages }: SiteSource): readonly Project[] {
   );
 }
 
-export class LocalContentRepository implements HomePageReader, SitePageReader, CaseStudyReader {
+export class LocalContentRepository
+  implements HomePageReader, SitePageReader, DemoReader, CaseStudyReader
+{
   readonly #sites: Readonly<Record<Locale, SiteSource>>;
 
   constructor(content: ContentByLocale = { en, ne }) {
@@ -54,12 +56,35 @@ export class LocalContentRepository implements HomePageReader, SitePageReader, C
 
   getHomePage(locale: Locale): HomePage {
     const { home } = this.#sites[locale];
-    return { ...home, sections: this.#fillSections(locale, home.sections) };
+    const projects = this.#summaries(locale).filter((project) => !isPersonalProject(project));
+    return {
+      ...home,
+      sections: home.sections.map((section) =>
+        section.kind === "highlights"
+          ? { ...section, content: { ...section.content, projects } }
+          : section,
+      ),
+    };
   }
 
   getPage(locale: Locale, name: PageName): SitePage {
     const page = this.#sites[locale].pages[name];
-    return { ...page, name, sections: this.#fillSections(locale, page.sections) };
+    const projects = this.#summaries(locale);
+    return {
+      ...page,
+      name,
+      sections: page.sections.map((section) =>
+        section.kind === "work"
+          ? { ...section, content: { ...section.content, projects } }
+          : section,
+      ),
+    };
+  }
+
+  getDemo(locale: Locale, slug: string): Demo | undefined {
+    return this.#sites[locale].pages.lab.sections
+      .flatMap((section) => (section.kind === "lab" ? section.content.demos : []))
+      .find((demo) => demo.slug === slug);
   }
 
   getCaseStudy(locale: Locale, slug: string): CaseStudyProject | undefined {
@@ -81,17 +106,7 @@ export class LocalContentRepository implements HomePageReader, SitePageReader, C
     return listProjects(this.#sites[locale]).filter(isCaseStudy);
   }
 
-  #fillSections(locale: Locale, sections: readonly SectionSource[]): readonly SectionConfig[] {
-    const projects = listProjects(this.#sites[locale]).map(summarize);
-    return sections.map((section): SectionConfig => {
-      if (section.kind === "work") {
-        return { ...section, content: { ...section.content, projects } };
-      }
-      if (section.kind === "highlights") {
-        const highlighted = projects.filter((project) => !isPersonalProject(project));
-        return { ...section, content: { ...section.content, projects: highlighted } };
-      }
-      return section;
-    });
+  #summaries(locale: Locale): readonly ProjectSummary[] {
+    return listProjects(this.#sites[locale]).map(summarize);
   }
 }

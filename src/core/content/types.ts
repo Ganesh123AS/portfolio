@@ -5,6 +5,7 @@ import type {
   approachContentSchema,
   caseStudySchema,
   contactContentSchema,
+  demoSchema,
   diagramSchema,
   educationSchema,
   experienceContentSchema,
@@ -39,6 +40,7 @@ export type SkillGroup = z.infer<typeof skillGroupSchema>;
 
 export type HeroContent = z.infer<typeof heroContentSchema>;
 export type LabContent = z.infer<typeof labContentSchema>;
+export type Demo = z.infer<typeof demoSchema>;
 export type ExperienceContent = z.infer<typeof experienceContentSchema>;
 export type ApproachContent = z.infer<typeof approachContentSchema>;
 export type SkillsContent = z.infer<typeof skillsContentSchema>;
@@ -47,7 +49,8 @@ export type HighlightsSource = z.infer<typeof highlightsSourceSchema>;
 export type HomeSource = z.infer<typeof homeSourceSchema>;
 export type PageSource = z.infer<typeof pageSourceSchema>;
 export type SiteSource = z.infer<typeof siteSourceSchema>;
-export type SectionSource = HomeSource["sections"][number];
+export type HomeSectionKind = HomeSource["sections"][number]["kind"];
+export type PageSectionKind = PageSource["sections"][number]["kind"];
 export type WorkSource = z.infer<typeof workSourceSchema>;
 
 export interface WorkContent extends Omit<WorkSource, "projects"> {
@@ -76,15 +79,15 @@ export interface SectionProps<K extends SectionKind> {
   readonly content: SectionContentMap[K];
 }
 
-export type SectionConfig = {
-  [K in SectionKind]: { readonly kind: K } & SectionProps<K>;
-}[SectionKind];
+export type SectionConfig<Kinds extends SectionKind = SectionKind> = {
+  [K in Kinds]: { readonly kind: K } & SectionProps<K>;
+}[Kinds];
 
 export interface HomePage extends Omit<HomeSource, "sections"> {
-  readonly sections: readonly SectionConfig[];
+  readonly sections: readonly SectionConfig<HomeSectionKind>[];
 }
 
 export interface SitePage extends Omit<PageSource, "sections"> {
   readonly name: PageName;
-  readonly sections: readonly SectionConfig[];
+  readonly sections: readonly SectionConfig<PageSectionKind>[];
 }

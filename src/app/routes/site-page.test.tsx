@@ -6,7 +6,7 @@ import { renderSite } from "@tests/support/render-site";
 
 test("each menu item opens its own page with a title and a description", async () => {
   renderSite("/");
-  for (const name of ["Work", "Experience", "Skills", "Contact"]) {
+  for (const name of ["Work", "Lab", "Experience", "Skills", "Contact"]) {
     const menu = await screen.findByRole("navigation", { name: "Main" });
     await userEvent.click(within(menu).getByRole("link", { name }));
     const title = await screen.findByRole("heading", { level: 1, name });

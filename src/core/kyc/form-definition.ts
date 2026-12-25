@@ -60,6 +60,15 @@ export type FormField = z.infer<typeof fieldSchema>;
 export type FieldKind = FormField["kind"];
 export type FieldOfKind<K extends FieldKind> = Extract<FormField, { kind: K }>;
 
+const editableDefinition = z.looseObject({ fields: z.array(z.unknown()) });
+
+export function addField(json: string, field: z.input<typeof fieldSchema>): string {
+  const definition = editableDefinition.parse(JSON.parse(json));
+  return JSON.stringify({ ...definition, fields: [...definition.fields, field] }, null, 2);
+}
+
+export type FormSource = z.input<typeof formDefinitionSchema>;
+
 export type DefinitionCheck =
   | { readonly ok: true; readonly definition: FormDefinition }
   | { readonly ok: false; readonly problem: string };
