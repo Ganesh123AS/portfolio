@@ -27,11 +27,13 @@ export const common = {
       "public-code": "Public code",
       "in-development": "Public code, in development",
       "private-work": "Private work",
+      "live-site": "Live website",
     },
     links: {
       source: "Source code",
       npm: "npm package",
       decisions: "Decision records",
+      site: "Visit the site",
     },
   },
   notFound: {

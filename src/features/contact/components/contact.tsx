@@ -1,8 +1,10 @@
+import { Download } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SectionProps } from "@/core/content/types";
 import { ModelFrame } from "@/shared/three";
+import { Button } from "@/shared/ui/button";
 import { Section } from "@/shared/ui/section";
 
 import { ContactForm } from "./contact-form";
@@ -43,6 +45,14 @@ export function Contact({ id, content }: SectionProps<"contact">): ReactElement 
               </div>
             ))}
           </dl>
+          <div className="mt-4 flex justify-center">
+            <Button asChild variant="outline" size="lg">
+              <a href={content.cv} download>
+                <Download aria-hidden="true" />
+                {t("hero.downloadCv")}
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
     </Section>

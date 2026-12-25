@@ -1,4 +1,4 @@
-import { CodeXml, Hammer, Lock, type LucideIcon } from "lucide-react";
+import { CodeXml, Globe, Hammer, Lock, type LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +9,7 @@ const icons: Readonly<Record<Status, LucideIcon>> = {
   "public-code": CodeXml,
   "in-development": Hammer,
   "private-work": Lock,
+  "live-site": Globe,
 };
 
 export interface ProjectStatusProps {

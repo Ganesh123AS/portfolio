@@ -4,7 +4,7 @@ import { videoKyc as english } from "../../en/projects/video-kyc";
 
 export const videoKyc: CaseStudyProject = {
   ...english,
-  name: "डिजिटल खाता खोल्ने र भिडियो KYC",
+  name: "कामना vKYC",
   summary:
     "ग्राहकले घरैबाट खाता खोल्छन्: डाइनामिक फारम, कागजात अपलोड, कर्मचारीसँग भिडियो कल, त्यसपछि जाँच र स्वीकृति।",
   problem: "ग्राहक शाखामा नआए पनि खाता खोल्नुअघि बैंकले ऊ को हो भन्ने जान्नुपर्छ।",

@@ -31,11 +31,13 @@ export const common: TranslationOf<typeof english> = {
       "public-code": "सार्वजनिक कोड",
       "in-development": "सार्वजनिक कोड, निर्माणाधीन",
       "private-work": "निजी काम",
+      "live-site": "चालु वेबसाइट",
     },
     links: {
       source: "सोर्स कोड",
       npm: "npm प्याकेज",
       decisions: "निर्णयका अभिलेख",
+      site: "वेबसाइट हेर्नुहोस्",
     },
   },
   notFound: {

@@ -6,6 +6,7 @@ export const home: TranslationOf<typeof english> = {
   hero: {
     seeWork: "मेरो काम हेर्नुहोस्",
     contact: "सम्पर्क गर्नुहोस्",
+    downloadCv: "CV डाउनलोड गर्नुहोस्",
     computer: "दुई स्क्रिन भएको डेस्कटप कम्प्युटरको थ्रीडी मोडेल। घुमाउन तान्नुहोस्।",
   },
   workflow: {
@@ -35,7 +36,7 @@ export const home: TranslationOf<typeof english> = {
     stack: "प्रविधि",
     readCase: "केस स्टडी पढ्नुहोस्",
     tryDemo: "डेमो चलाउनुहोस्",
-    otherWork: "अन्य काम",
+    personal: "व्यक्तिगत र ओपन सोर्स",
   },
   lab: {
     open: "डेमो खोल्नुहोस्",

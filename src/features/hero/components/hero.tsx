@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { type ReactElement, useReducer } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -29,6 +30,12 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
             </Button>
             <Button asChild variant="outline" size="lg">
               <LocalLink to="/#contact">{t("hero.contact")}</LocalLink>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <a href={content.cv} download>
+                <Download aria-hidden="true" />
+                {t("hero.downloadCv")}
+              </a>
             </Button>
           </div>
         </div>

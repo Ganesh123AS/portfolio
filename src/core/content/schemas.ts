@@ -7,10 +7,15 @@ const paragraphs = z.array(text).min(1).readonly();
 
 const localPath = z.templateLiteral(["/", z.string()]);
 
-export const projectStatusSchema = z.enum(["public-code", "in-development", "private-work"]);
+export const projectStatusSchema = z.enum([
+  "public-code",
+  "in-development",
+  "private-work",
+  "live-site",
+]);
 
 export const projectLinkSchema = z
-  .strictObject({ kind: z.enum(["source", "npm", "decisions"]), href: webAddress })
+  .strictObject({ kind: z.enum(["source", "npm", "decisions", "site"]), href: webAddress })
   .readonly();
 
 export const diagramSchema = z
@@ -65,7 +70,7 @@ const projectBase = {
   role: text,
   organisation: text.optional(),
   dates: text.optional(),
-  stack: z.array(text).min(1).readonly(),
+  stack: z.array(text).readonly(),
   links: z.array(projectLinkSchema).readonly(),
 
   demo: slug.optional(),
@@ -112,7 +117,7 @@ export const skillGroupSchema = z
   .readonly();
 
 export const heroContentSchema = z
-  .strictObject({ headline: text, role: text, proof: text })
+  .strictObject({ headline: text, role: text, proof: text, cv: localPath })
   .readonly();
 
 export const workSourceSchema = z
@@ -151,7 +156,7 @@ export const skillsContentSchema = z
   .readonly();
 
 export const contactContentSchema = z
-  .strictObject({ heading: text, intro: text, email: z.email(), github: webAddress })
+  .strictObject({ heading: text, intro: text, email: z.email(), github: webAddress, cv: localPath })
   .readonly();
 
 const id = slug;

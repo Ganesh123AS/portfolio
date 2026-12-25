@@ -1,5 +1,6 @@
 import type { HomeSource } from "@/core/content/types";
 
+import { cvFile } from "../cv";
 import { experience } from "./experience";
 import { projects } from "./projects";
 
@@ -18,6 +19,7 @@ export const homePage: HomeSource = {
         role: "Ganesh Bhatt, काठमाडौँका फ्रन्टएन्ड डेभलपर",
         proof:
           "करिब चार वर्षदेखि म React, Next.js र TypeScript मा KYC, रेमिट्यान्स र कोर बैंकिङका इन्टरफेस बनाउँदै आएको छु।",
+        cv: cvFile,
       },
     },
     {
@@ -26,7 +28,7 @@ export const homePage: HomeSource = {
       content: {
         heading: "छानिएका काम",
         intro:
-          "मेरो धेरैजसो काम बैंक र भुक्तानी कम्पनीको हो, त्यसैले त्यसको कोड सार्वजनिक छैन। OrderMesh र दुईवटा लाइब्रेरीको कोड भने तपाईं पढ्न सक्नुहुन्छ।",
+          "बैंक, रेमिट्यान्स, सेयर ब्रोकर र यात्रासम्बन्धी मैले काम गरेका प्रणाली। धेरैजसो कोड निजी छ, त्यसैले म कोड होइन, काम के थियो भन्ने बताउँछु।",
         projects,
       },
     },
@@ -65,7 +67,7 @@ export const homePage: HomeSource = {
               "CSS3",
               "SCSS",
             ],
-            proof: { label: "OrderMesh", to: "/work/ordermesh" },
+            proof: { label: "कोर बैंकिङ", to: "/work/core-banking-shell" },
           },
           {
             name: "इन्टरफेस",
@@ -89,7 +91,7 @@ export const homePage: HomeSource = {
               "Axios",
               "REST APIs",
             ],
-            proof: { label: "Legal Remit", to: "/work/legal-remit" },
+            proof: { label: "कोर बैंकिङ", to: "/work/core-banking-shell" },
           },
           {
             name: "फारम र कार्यप्रवाह",
@@ -103,12 +105,12 @@ export const homePage: HomeSource = {
               "धेरै चरणको स्वीकृति",
               "भूमिका अनुसार पहुँच",
             ],
-            proof: { label: "भिडियो KYC", to: "/work/account-opening-video-kyc" },
+            proof: { label: "कामना vKYC", to: "/work/account-opening-video-kyc" },
           },
           {
             name: "तत्काल सञ्चार",
             items: ["WebRTC", "Socket.io", "Firebase पुस नोटिफिकेसन"],
-            proof: { label: "भिडियो KYC", to: "/work/account-opening-video-kyc" },
+            proof: { label: "कामना vKYC", to: "/work/account-opening-video-kyc" },
           },
           {
             name: "औजार",
@@ -129,6 +131,7 @@ export const homePage: HomeSource = {
         intro: "तपाईं के बनाउँदै हुनुहुन्छ, भन्नुहोस्। तपाईंको सन्देश सिधै मेरो इनबक्समा आउँछ।",
         email: "ganeshbhatt818@gmail.com",
         github: "https://github.com/Ganesh123AS",
+        cv: cvFile,
       },
     },
   ],

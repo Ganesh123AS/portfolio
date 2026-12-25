@@ -1,5 +1,6 @@
 import type { HomeSource } from "@/core/content/types";
 
+import { cvFile } from "../cv";
 import { experience } from "./experience";
 import { projects } from "./projects";
 
@@ -18,6 +19,7 @@ export const homePage: HomeSource = {
         role: "Ganesh Bhatt, Frontend Developer in Kathmandu",
         proof:
           "For about 4 years I have built KYC, remittance and core banking interfaces in React, Next.js and TypeScript.",
+        cv: cvFile,
       },
     },
     {
@@ -26,7 +28,7 @@ export const homePage: HomeSource = {
       content: {
         heading: "Selected work",
         intro:
-          "Most of my work belongs to banks and payment companies, so the code stays private. OrderMesh and the two libraries are open for you to read.",
+          "Systems I have worked on for banks, remittance, stockbrokers and travel. Most of the code is private, so I describe the work instead of showing it.",
         projects,
       },
     },
@@ -68,7 +70,7 @@ export const homePage: HomeSource = {
               "CSS3",
               "SCSS",
             ],
-            proof: { label: "OrderMesh", to: "/work/ordermesh" },
+            proof: { label: "Core banking", to: "/work/core-banking-shell" },
           },
           {
             name: "Interface",
@@ -92,7 +94,7 @@ export const homePage: HomeSource = {
               "Axios",
               "REST APIs",
             ],
-            proof: { label: "Legal Remit", to: "/work/legal-remit" },
+            proof: { label: "Core banking", to: "/work/core-banking-shell" },
           },
           {
             name: "Forms and workflows",
@@ -106,12 +108,12 @@ export const homePage: HomeSource = {
               "Multi-stage approvals",
               "Role-based access",
             ],
-            proof: { label: "Video KYC", to: "/work/account-opening-video-kyc" },
+            proof: { label: "Kamana vKYC", to: "/work/account-opening-video-kyc" },
           },
           {
             name: "Real time",
             items: ["WebRTC", "Socket.io", "Firebase push notifications"],
-            proof: { label: "Video KYC", to: "/work/account-opening-video-kyc" },
+            proof: { label: "Kamana vKYC", to: "/work/account-opening-video-kyc" },
           },
           {
             name: "Tooling",
@@ -132,6 +134,7 @@ export const homePage: HomeSource = {
         intro: "Tell me what you are building. Your message comes straight to my inbox.",
         email: "ganeshbhatt818@gmail.com",
         github: "https://github.com/Ganesh123AS",
+        cv: cvFile,
       },
     },
   ],

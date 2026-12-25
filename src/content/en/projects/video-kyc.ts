@@ -3,7 +3,7 @@ import type { CaseStudyProject } from "@/core/content/types";
 export const videoKyc: CaseStudyProject = {
   tier: "case-study",
   slug: "account-opening-video-kyc",
-  name: "Digital account opening and video KYC",
+  name: "Kamana vKYC",
   summary:
     "Customers open an account from home: a dynamic form, document uploads, a video call with staff, then review and approval.",
   problem:

@@ -16,6 +16,7 @@ const neverShownAsText = new Set([
   "demo",
   "email",
   "github",
+  "cv",
   "start",
   "end",
 ]);

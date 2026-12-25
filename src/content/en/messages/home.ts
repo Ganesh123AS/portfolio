@@ -2,6 +2,7 @@ export const home = {
   hero: {
     seeWork: "See my work",
     contact: "Contact me",
+    downloadCv: "Download CV",
     computer: "A 3D model of a desktop computer with two screens. Drag to turn it.",
   },
   workflow: {
@@ -31,7 +32,7 @@ export const home = {
     stack: "Stack",
     readCase: "Read the case study",
     tryDemo: "Try the demo",
-    otherWork: "Other work",
+    personal: "Personal and open source",
   },
   lab: {
     open: "Open the demo",

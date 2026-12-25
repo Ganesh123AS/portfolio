@@ -4,16 +4,19 @@ import { coreBanking } from "./core-banking";
 import { legalRemit } from "./legal-remit";
 import { deliteStringify, nepaliSambat } from "./open-source";
 import { ordermesh } from "./ordermesh";
-import { brokerOffice, projectManagement } from "./short";
+import { brokerOffice, flyLumbini, hrms, portfolioManagement, projectManagement } from "./short";
 import { videoKyc } from "./video-kyc";
 
 export const projects: readonly Project[] = [
-  ordermesh,
   coreBanking,
   videoKyc,
   legalRemit,
+  flyLumbini,
+  brokerOffice,
+  portfolioManagement,
+  hrms,
+  projectManagement,
+  ordermesh,
   nepaliSambat,
   deliteStringify,
-  brokerOffice,
-  projectManagement,
 ];

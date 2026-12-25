@@ -4,7 +4,7 @@ import { coreBanking as english } from "../../en/projects/core-banking";
 
 export const coreBanking: CaseStudyProject = {
   ...english,
-  name: "कोर बैंकिङ शेल र eService",
+  name: "कोर बैंकिङ प्रणाली (CBS)",
   summary: "छुट्टाछुट्टै बैंकिङ मोड्युल लोड गर्ने मुख्य शेल, र कोर बैंकिङ प्रणालीभित्रको eService मोड्युल।",
   problem:
     "बैंकका कर्मचारी धेरै सेटअप स्क्रिनमा काम गर्छन्। ती स्क्रिन फरक मोड्युलबाट आउँछन्, तर एउटै तरिकाले चल्नुपर्छ।",

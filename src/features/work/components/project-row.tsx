@@ -16,9 +16,7 @@ export function ProjectRow({ project }: ProjectRowProps): ReactElement {
       <Guilloche seed={project.slug} className="size-16 md:size-24" />
       <div>
         <h3 className="text-2xl font-bold md:text-3xl">{project.name}</h3>
-        <p className="mt-2 max-w-[60ch]">
-          {"problem" in project ? project.problem : project.summary}
-        </p>
+        <p className="mt-2 max-w-[60ch]">{project.summary}</p>
         <div className="mt-2">
           <ProjectLinks project={project} />
         </div>
@@ -27,7 +25,9 @@ export function ProjectRow({ project }: ProjectRowProps): ReactElement {
         <ProjectStatus status={project.status} />
         <p className="mt-3 font-semibold">{project.role}</p>
         {project.organisation !== undefined && <p>{project.organisation}</p>}
-        <p className="mt-1 text-ink-soft">{project.stack.join(", ")}</p>
+        {project.stack.length > 0 && (
+          <p className="mt-1 text-ink-soft">{project.stack.join(", ")}</p>
+        )}
       </div>
     </article>
   );

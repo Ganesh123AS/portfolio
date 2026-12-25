@@ -31,7 +31,14 @@ const noComments: Rule.RuleModule = {
 };
 
 export default defineConfig(
-  globalIgnores(["build", ".react-router", "playwright-report", "test-results", "coverage"]),
+  globalIgnores([
+    "build",
+    ".react-router",
+    ".wrangler",
+    "playwright-report",
+    "test-results",
+    "coverage",
+  ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   reactHooks.configs.flat.recommended,

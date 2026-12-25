@@ -3,7 +3,7 @@ import type { CaseStudyProject } from "@/core/content/types";
 export const coreBanking: CaseStudyProject = {
   tier: "case-study",
   slug: "core-banking-shell",
-  name: "Core banking shell and eService",
+  name: "Core banking system (CBS)",
   summary:
     "The main shell that loads separate banking modules, and the eService module inside a core banking system.",
   problem:
