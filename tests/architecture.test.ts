@@ -93,7 +93,8 @@ export function findViolations(edges: readonly ImportEdge[]): string[] {
 }
 
 const sources = readSources(root);
-const code = sources.filter((file) => /\.tsx?$/.test(file.path));
+const code = sources.filter((file) => /(?<!\.test)\.tsx?$/.test(file.path));
+const paths = new Set(sources.map((file) => file.path));
 
 describe("architecture", () => {
   test("the source files were found", () => {
@@ -102,6 +103,21 @@ describe("architecture", () => {
 
   test("every import follows the direction of the layers", () => {
     expect(findViolations(code.flatMap(findImports))).toEqual([]);
+  });
+
+  test("every component has a test beside it", () => {
+    const untested = code
+      .filter((file) => file.path.endsWith(".tsx"))
+      .map((file) => file.path.replace(/\.tsx$/, ".test.tsx"))
+      .filter((path) => !paths.has(path));
+    expect(untested).toEqual([]);
+  });
+
+  test("every component test belongs to a component", () => {
+    const orphans = [...paths]
+      .filter((path) => path.endsWith(".test.tsx"))
+      .filter((path) => !paths.has(path.replace(/\.test\.tsx$/, ".tsx")));
+    expect(orphans).toEqual([]);
   });
 
   test("all code is TypeScript", () => {

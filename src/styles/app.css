@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "./fonts.css";
 
+@source not "../**/*.test.tsx";
+
 @custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
 
 @theme inline {

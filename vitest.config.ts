@@ -6,7 +6,10 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@tests": fileURLToPath(new URL("./tests", import.meta.url)),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
   },
   test: {
     projects: [
@@ -23,7 +26,7 @@ export default defineConfig({
         test: {
           name: "component",
           environment: "jsdom",
-          include: ["tests/component/**/*.test.tsx"],
+          include: ["src/**/*.test.tsx"],
           setupFiles: ["tests/setup.ts"],
         },
       },
