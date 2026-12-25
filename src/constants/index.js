@@ -1,5 +1,5 @@
 import { mobile, backend, creator, web, javascript, typescript, html, css, reactjs, redux, tailwind, nodejs } from "../assets";
-import { mongodb, git, figma, starbucks, tesla, shopify, carrent, jobit, tripguide, threejs } from "../assets";
+import { mongodb, git, figma, threejs } from "../assets";
 
 export const navLinks = [
   {
@@ -94,7 +94,6 @@ const experiences = [
   {
     title: "React Js Developer",
     company_name: "Digihub",
-    icon: starbucks,
     iconBg: "#383E56",
     date: "March 2023 - present",
     points: [
@@ -107,7 +106,6 @@ const experiences = [
   {
     title: "Full Stack Developer",
     company_name: "Casper Innovations",
-    icon: tesla,
     iconBg: "#E6DEDD",
     date: "Jan 2021 - Feb 2022",
     points: [
@@ -120,7 +118,6 @@ const experiences = [
   {
     title: "Web Designer",
     company_name: "Broadway Infosys",
-    icon: shopify,
     iconBg: "#383E56",
     date: "Jan 2022 - April 2022",
     points: [
@@ -174,67 +171,37 @@ const testimonials = [
 
 const projects = [
   {
-    name: "CMS Blog",
+    name: "OrderMesh",
     description:
-      "Web-based platform that allows users to search, book, and manage car rentals from various providers, providing a convenient and efficient solution for transportation needs.",
+      "Multi-tenant commerce operations platform covering orders, inventory, payments and shipping. Built from independent services, event-driven workflows and Next.js microfrontends, with an AI assistant whose every change needs human approval.",
     tags: [
-      {
-        name: "react",
-        color: "blue-text-gradient",
-      },
-      {
-        name: "mongodb",
-        color: "green-text-gradient",
-      },
-      {
-        name: "tailwind",
-        color: "pink-text-gradient",
-      },
+      { name: "nextjs", color: "blue-text-gradient" },
+      { name: "kafka", color: "green-text-gradient" },
+      { name: "mysql", color: "pink-text-gradient" },
     ],
-    image: carrent,
-    source_code_link: "https://github.com/",
+    source_code_link: "https://github.com/Ganesh123AS/full_stack",
   },
   {
-    name: "PMS",
+    name: "Nepali Sambat",
     description:
-      "Web application that enables users to search for job openings, view estimated salary ranges for positions, and locate available jobs based on their current location.",
+      "React date picker for the Bikram Sambat (B.S.) and Gregorian (A.D.) calendars. Returns the selected date in both formats and is published on npm for apps that need Nepali dates.",
     tags: [
-      {
-        name: "react",
-        color: "blue-text-gradient",
-      },
-      {
-        name: "restapi",
-        color: "green-text-gradient",
-      },
-      {
-        name: "scss",
-        color: "pink-text-gradient",
-      },
+      { name: "react", color: "blue-text-gradient" },
+      { name: "typescript", color: "green-text-gradient" },
+      { name: "npm", color: "pink-text-gradient" },
     ],
-    image: jobit,
-    source_code_link: "https://github.com/",
+    source_code_link: "https://github.com/Ganesh123AS/nepali-sambat",
   },
   {
-    name: "KYC",
+    name: "Delite Stringify",
     description:
-      "A comprehensive travel booking platform that allows users to book flights, hotels, and rental cars, and offers curated recommendations for popular destinations.",
+      "Zero-dependency JSON serializer that keeps the values JSON.stringify loses or rejects, including Date, Map, Set, BigInt, undefined and circular references. Published on npm.",
     tags: [
-      {
-        name: "nextjs",
-        color: "blue-text-gradient",
-      },
-      {
-        name: "supabase",
-        color: "green-text-gradient",
-      },
-      {
-        name: "css",
-        color: "pink-text-gradient",
-      },
+      { name: "typescript", color: "blue-text-gradient" },
+      { name: "nodejs", color: "green-text-gradient" },
+      { name: "npm", color: "pink-text-gradient" },
     ],
-    image: tripguide,
-    source_code_link: "https://github.com/",
+    source_code_link: "https://github.com/Ganesh123AS/delite",
   },
 ];
 
