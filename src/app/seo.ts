@@ -1,7 +1,7 @@
 import type { MetaDescriptor } from "react-router";
 
 import { type Locale, locales, localizePath } from "@/core/locale";
-import { themes } from "@/shared/theme";
+import { defaultTheme, themes } from "@/shared/theme";
 
 export const siteUrl = "https://bhattganesh.com.np";
 const personId = `${siteUrl}/#person`;
@@ -84,18 +84,13 @@ function describePage(page: PageSeo): JsonLd {
 
 export function buildMeta(page: PageSeo): MetaDescriptor[] {
   const url = absoluteUrl(localizePath(page.path, page.locale));
-  const image = absoluteUrl(`/social-${page.locale}.png`);
+  const image = absoluteUrl(`/social-${page.locale}.jpg`);
   return [
     { title: page.title },
     { name: "description", content: page.description },
     { name: "author", content: "Ganesh Bhatt" },
     { name: "robots", content: "index, follow, max-image-preview:large" },
-    {
-      name: "theme-color",
-      content: themes.light.paper,
-      media: "(prefers-color-scheme: light)",
-    },
-    { name: "theme-color", content: themes.dark.paper, media: "(prefers-color-scheme: dark)" },
+    { name: "theme-color", content: themes[defaultTheme].paper },
     { tagName: "link", rel: "canonical", href: url },
     ...locales.map((locale) => ({
       tagName: "link",

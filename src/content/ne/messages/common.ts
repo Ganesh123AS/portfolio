@@ -10,6 +10,7 @@ export const common: TranslationOf<typeof english> = {
     work: "काम",
     lab: "प्रयोगशाला",
     experience: "अनुभव",
+    skills: "सीप",
     contact: "सम्पर्क",
   },
   language: {

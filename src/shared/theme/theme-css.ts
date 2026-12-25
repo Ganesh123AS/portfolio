@@ -1,4 +1,4 @@
-import { type ThemeColors, type ThemeName, themes } from "./colors";
+import { defaultTheme, type ThemeColors, type ThemeName, themeNames, themes } from "./colors";
 
 export function toCssVariable(token: string): string {
   return `--${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
@@ -13,9 +13,6 @@ function declarations(name: ThemeName): string {
 }
 
 export function buildThemeCss(): string {
-  return [
-    `:root{${declarations("light")}}`,
-    `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${declarations("dark")}}}`,
-    `:root[data-theme="dark"]{${declarations("dark")}}`,
-  ].join("");
+  const chosen = themeNames.map((name) => `:root[data-theme="${name}"]{${declarations(name)}}`);
+  return [`:root{${declarations(defaultTheme)}}`, ...chosen].join("");
 }

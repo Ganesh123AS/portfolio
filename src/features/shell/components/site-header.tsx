@@ -6,7 +6,7 @@ import { LocalLink } from "@/i18n/local-link";
 import { LanguageSwitch } from "./language-switch";
 import { ThemeToggle } from "./theme-toggle";
 
-const links = ["work", "lab", "experience", "contact"] as const;
+const links = ["work", "experience", "skills", "contact"] as const;
 
 export function SiteHeader(): ReactElement {
   const { t } = useTranslation();

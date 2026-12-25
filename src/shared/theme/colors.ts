@@ -14,6 +14,8 @@ export interface ThemeColors {
 export const themeNames = ["light", "dark"] as const;
 export type ThemeName = (typeof themeNames)[number];
 
+export const defaultTheme: ThemeName = "dark";
+
 export const themes: Readonly<Record<ThemeName, ThemeColors>> = {
   light: {
     paper: "#EDF2F0",

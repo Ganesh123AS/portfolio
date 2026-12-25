@@ -8,7 +8,7 @@ const repository = "https://github.com/Ganesh123AS/portfolio/blob/main";
 export const homePage: HomeSource = {
   title: "Ganesh Bhatt, Frontend Developer in Kathmandu",
   description:
-    "I build banking, KYC and remittance screens in React, Next.js and TypeScript. See my work and try the demos.",
+    "I build banking, KYC and remittance screens in React, Next.js and TypeScript. See my work and how I build it.",
   sections: [
     {
       kind: "hero",
@@ -30,47 +30,6 @@ export const homePage: HomeSource = {
         projects,
       },
     },
-    {
-      kind: "lab",
-      id: "lab",
-      content: {
-        heading: "Try it yourself",
-        intro:
-          "Small working versions of problems I solve at work. They run in your browser with made-up data and a made-up bank, Himchuli Demo Bank.",
-        demos: [
-          {
-            slug: "kyc-form",
-            name: "KYC form builder",
-            proves: "Client data fills a form without overwriting what you typed.",
-          },
-          {
-            slug: "maker-checker",
-            name: "Maker and checker approval",
-            proves: "Nobody can approve their own change, and every step is recorded.",
-          },
-          {
-            slug: "live-transactions",
-            name: "Live transactions",
-            proves: "A table that stays correct when the connection drops.",
-          },
-          {
-            slug: "nepali-dates",
-            name: "Nepali date tools",
-            proves: "Two calendars in one picker, in English and Nepali.",
-          },
-          {
-            slug: "serializer",
-            name: "Serializer playground",
-            proves: "What JSON loses, and what comes back.",
-          },
-          {
-            slug: "micro-frontend-shell",
-            name: "Micro-frontend shell",
-            proves: "One module can fail while the others keep working.",
-          },
-        ],
-      },
-    },
     { kind: "experience", id: "experience", content: experience },
     {
       kind: "approach",
@@ -79,7 +38,7 @@ export const homePage: HomeSource = {
         heading: "How I build",
         body: [
           "This site follows the rules I use at work. The core knows nothing about React or the network. Features depend on small contracts, and one folder decides what sits behind them.",
-          "Pages, demos and form fields come from typed factories. If I add a kind of section and forget its component, the build stops.",
+          "Every section on this page comes from a typed factory. If I add a kind of section and forget its component, the type check stops me.",
           "A test reads every import and fails when a layer reaches somewhere it should not.",
         ],
         sources: [
@@ -133,7 +92,7 @@ export const homePage: HomeSource = {
               "Axios",
               "REST APIs",
             ],
-            proof: { label: "Live transactions demo", to: "/lab/live-transactions" },
+            proof: { label: "Legal Remit", to: "/work/legal-remit" },
           },
           {
             name: "Forms and workflows",
@@ -147,7 +106,7 @@ export const homePage: HomeSource = {
               "Multi-stage approvals",
               "Role-based access",
             ],
-            proof: { label: "KYC form demo", to: "/lab/kyc-form" },
+            proof: { label: "Video KYC", to: "/work/account-opening-video-kyc" },
           },
           {
             name: "Real time",

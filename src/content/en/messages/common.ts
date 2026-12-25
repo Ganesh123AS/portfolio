@@ -6,6 +6,7 @@ export const common = {
     work: "Work",
     lab: "Lab",
     experience: "Experience",
+    skills: "Skills",
     contact: "Contact",
   },
   language: {
