@@ -1,12 +1,12 @@
-import type { HomePage } from "@/core/content/types";
+import type { HomeSource } from "@/core/content/types";
 
 import { experience } from "./experience";
 import { projects } from "./projects";
 
 const repository = "https://github.com/Ganesh123AS/portfolio/blob/main";
 
-export const homePage: HomePage = {
-  title: "गणेश भट्ट, काठमाडौँका फ्रन्टएन्ड डेभलपर",
+export const homePage: HomeSource = {
+  title: "Ganesh Bhatt, काठमाडौँका फ्रन्टएन्ड डेभलपर",
   description:
     "म React, Next.js र TypeScript मा बैंकिङ, KYC र रेमिट्यान्सका स्क्रिन बनाउँछु। मेरो काम हेर्नुहोस् र डेमो चलाउनुहोस्।",
   sections: [
@@ -15,7 +15,7 @@ export const homePage: HomePage = {
       id: "top",
       content: {
         headline: "बैंक चल्ने स्क्रिन म बनाउँछु।",
-        role: "गणेश भट्ट, काठमाडौँका फ्रन्टएन्ड डेभलपर",
+        role: "Ganesh Bhatt, काठमाडौँका फ्रन्टएन्ड डेभलपर",
         proof:
           "साढे तीन वर्षदेखि म React, Next.js र TypeScript मा KYC, रेमिट्यान्स र कोर बैंकिङका इन्टरफेस बनाउँदै आएको छु।",
       },

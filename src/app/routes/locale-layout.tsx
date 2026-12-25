@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 
 import { type Locale, localeFromPathname } from "@/core/locale";
-import { SiteHeader } from "@/features/shell";
+import { SiteFooter, SiteHeader } from "@/features/shell";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { loadMessages } from "@/i18n/load-messages";
 
 import type { Route } from "./+types/locale-layout";
+
+export { reloadOnLanguageChange as shouldRevalidate } from "../reload-on-language-change";
 
 interface LocaleLayoutData {
   readonly locale: Locale;
@@ -16,7 +18,7 @@ interface LocaleLayoutData {
 
 export function loader({ url }: Route.LoaderArgs): LocaleLayoutData {
   const locale = localeFromPathname(url.pathname);
-  return { locale, messages: loadMessages(locale, ["common"]) };
+  return { locale, messages: loadMessages(locale, ["common", "home"]) };
 }
 
 function SkipLink(): ReactElement {
@@ -39,6 +41,7 @@ export default function LocaleLayout({ loaderData }: Route.ComponentProps): Reac
       <main id="content" tabIndex={-1} className="outline-none">
         <Outlet />
       </main>
+      <SiteFooter />
     </I18nProvider>
   );
 }

@@ -8,7 +8,7 @@ import type {
   educationSchema,
   experienceContentSchema,
   heroContentSchema,
-  homePageSchema,
+  homeSourceSchema,
   jobSchema,
   labContentSchema,
   projectLinkSchema,
@@ -16,13 +16,15 @@ import type {
   projectStatusSchema,
   skillGroupSchema,
   skillsContentSchema,
-  workContentSchema,
+  workSourceSchema,
 } from "./schemas";
 
 export type Project = Readonly<z.infer<typeof projectSchema>>;
 export type CaseStudyProject = Extract<Project, { tier: "case-study" }>;
 export type OpenSourceProject = Extract<Project, { tier: "open-source" }>;
 export type ShortProject = Extract<Project, { tier: "short" }>;
+export type CaseStudySummary = Omit<CaseStudyProject, "caseStudy">;
+export type ProjectSummary = CaseStudySummary | OpenSourceProject | ShortProject;
 export type ProjectStatus = z.infer<typeof projectStatusSchema>;
 export type ProjectLink = z.infer<typeof projectLinkSchema>;
 export type CaseStudy = z.infer<typeof caseStudySchema>;
@@ -32,13 +34,17 @@ export type Education = z.infer<typeof educationSchema>;
 export type SkillGroup = z.infer<typeof skillGroupSchema>;
 
 export type HeroContent = z.infer<typeof heroContentSchema>;
-export type WorkContent = z.infer<typeof workContentSchema>;
 export type LabContent = z.infer<typeof labContentSchema>;
 export type ExperienceContent = z.infer<typeof experienceContentSchema>;
 export type ApproachContent = z.infer<typeof approachContentSchema>;
 export type SkillsContent = z.infer<typeof skillsContentSchema>;
 export type ContactContent = z.infer<typeof contactContentSchema>;
-export type HomePage = z.infer<typeof homePageSchema>;
+export type HomeSource = z.infer<typeof homeSourceSchema>;
+export type WorkSource = z.infer<typeof workSourceSchema>;
+
+export interface WorkContent extends Omit<WorkSource, "projects"> {
+  readonly projects: readonly ProjectSummary[];
+}
 
 export interface SectionContentMap {
   readonly hero: HeroContent;
@@ -60,3 +66,7 @@ export interface SectionProps<K extends SectionKind> {
 export type SectionConfig = {
   [K in SectionKind]: { readonly kind: K } & SectionProps<K>;
 }[SectionKind];
+
+export interface HomePage extends Omit<HomeSource, "sections"> {
+  readonly sections: readonly SectionConfig[];
+}

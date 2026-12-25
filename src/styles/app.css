@@ -113,3 +113,46 @@
 @utility font-system {
   font-family: system-ui, sans-serif;
 }
+
+@utility hero-title {
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  font-stretch: 112%;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+
+  &:lang(ne) {
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+}
+
+@utility section-title {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  font-stretch: 108%;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+
+  &:lang(ne) {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guilloche-line {
+    stroke-dasharray: 1;
+    animation: draw-guilloche 1.4s cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+
+  @keyframes draw-guilloche {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

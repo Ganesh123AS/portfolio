@@ -53,7 +53,7 @@ export const experience: ExperienceContent = {
   education: english.education.map((item, index) => ({
     ...item,
     ...[
-      { place: "सुदूरपश्चिम विश्वविद्यालय" },
+      { award: "बीएससी सीएसआईटी", place: "सुदूरपश्चिम विश्वविद्यालय" },
       { award: "व्यावसायिक प्रमाणपत्र, वेब डिजाइन र MERN Stack डेभलपमेन्ट" },
     ][index],
   })),

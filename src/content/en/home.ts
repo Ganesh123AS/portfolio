@@ -1,11 +1,11 @@
-import type { HomePage } from "@/core/content/types";
+import type { HomeSource } from "@/core/content/types";
 
 import { experience } from "./experience";
 import { projects } from "./projects";
 
 const repository = "https://github.com/Ganesh123AS/portfolio/blob/main";
 
-export const homePage: HomePage = {
+export const homePage: HomeSource = {
   title: "Ganesh Bhatt, Frontend Developer in Kathmandu",
   description:
     "I build banking, KYC and remittance screens in React, Next.js and TypeScript. See my work and try the demos.",

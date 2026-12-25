@@ -26,7 +26,7 @@ export function LanguageSwitch(): ReactElement {
         hrefLang={next}
         preventScrollReset
       >
-        <Flag className="h-5 w-6" />
+        <Flag className="size-6" />
         <span className="font-system">{localeNames[current]}</span>
         <span className="sr-only">{t("language.switch")}</span>
       </Link>

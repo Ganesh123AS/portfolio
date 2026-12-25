@@ -115,7 +115,7 @@ export const heroContentSchema = z
   .strictObject({ headline: text, role: text, proof: text })
   .readonly();
 
-export const workContentSchema = z
+export const workSourceSchema = z
   .strictObject({ heading: text, intro: text, projects: z.array(projectSchema).min(1).readonly() })
   .readonly();
 
@@ -158,7 +158,7 @@ const id = slug;
 
 export const sectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("hero"), id, content: heroContentSchema }),
-  z.strictObject({ kind: z.literal("work"), id, content: workContentSchema }),
+  z.strictObject({ kind: z.literal("work"), id, content: workSourceSchema }),
   z.strictObject({ kind: z.literal("lab"), id, content: labContentSchema }),
   z.strictObject({ kind: z.literal("experience"), id, content: experienceContentSchema }),
   z.strictObject({ kind: z.literal("approach"), id, content: approachContentSchema }),
@@ -166,7 +166,7 @@ export const sectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("contact"), id, content: contactContentSchema }),
 ]);
 
-export const homePageSchema = z
+export const homeSourceSchema = z
   .strictObject({
     title: text,
     description: text.max(170),

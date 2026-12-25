@@ -3,7 +3,7 @@ import type { TranslationOf } from "@/core/translation";
 import type { common as english } from "../../en/messages/common";
 
 export const common: TranslationOf<typeof english> = {
-  siteName: "गणेश भट्ट",
+  siteName: "Ganesh Bhatt",
   skipToContent: "सीधै मुख्य सामग्रीमा जानुहोस्",
   nav: {
     label: "मुख्य मेनु",

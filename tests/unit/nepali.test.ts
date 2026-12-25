@@ -1,0 +1,80 @@
+import { describe, expect, test } from "vitest";
+
+import { homePage as english } from "@/content/en/home";
+import { messages as englishMessages } from "@/content/en/messages";
+import { homePage as nepali } from "@/content/ne/home";
+import { messages as nepaliMessages } from "@/content/ne/messages";
+
+const neverShownAsText = new Set([
+  "slug",
+  "id",
+  "kind",
+  "tier",
+  "status",
+  "href",
+  "to",
+  "demo",
+  "email",
+  "github",
+  "start",
+  "end",
+]);
+
+const namesThatStay = new Set([
+  "Ganesh Bhatt",
+  "OrderMesh",
+  "Legal Remit",
+  "Ureka Systems",
+  "dghub.io",
+  "Casper Innovations",
+  "Broadway Infosys",
+  "nepali-sambat",
+  "delite-stringify",
+  "GitHub",
+]);
+
+const listsOfTechnology = new Set(["stack", "items"]);
+const diagramNames =
+  /^(platform-shell|order-operations|ai-console|eService|Socket\.io|WebRTC|Next\.js Multi-Zones)$/;
+
+interface Text {
+  readonly path: string;
+  readonly value: string;
+}
+
+function collectTexts(value: unknown, path = ""): Text[] {
+  if (typeof value === "string") return [{ path, value }];
+  if (typeof value !== "object" || value === null) return [];
+  return Object.entries(value).flatMap(([key, child]: [string, unknown]) =>
+    neverShownAsText.has(key) || listsOfTechnology.has(key)
+      ? []
+      : collectTexts(child, path === "" ? key : `${path}.${key}`),
+  );
+}
+
+function isLeftInEnglish({ value }: Text): boolean {
+  if (namesThatStay.has(value) || diagramNames.test(value)) return false;
+  return !/\p{Script=Devanagari}/u.test(value);
+}
+
+describe("Nepali", () => {
+  test("every text on the home page and in the case studies is translated", () => {
+    expect(collectTexts(nepali).filter(isLeftInEnglish)).toEqual([]);
+  });
+
+  test("every label is translated", () => {
+    expect(collectTexts(nepaliMessages).filter(isLeftInEnglish)).toEqual([]);
+  });
+
+  test("the name stays the same in both languages", () => {
+    expect(nepaliMessages.common.siteName).toBe("Ganesh Bhatt");
+    expect(nepali.title).toContain("Ganesh Bhatt");
+    expect(JSON.stringify([nepali, nepaliMessages])).not.toContain("गणेश");
+  });
+
+  test("both languages have the same texts in the same places", () => {
+    const paths = (value: unknown): string[] => collectTexts(value).map((text) => text.path);
+    expect(paths(nepali)).toEqual(paths(english));
+    expect(paths(nepaliMessages)).toEqual(paths(englishMessages));
+  });
+});
