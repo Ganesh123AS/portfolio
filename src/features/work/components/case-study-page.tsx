@@ -1,15 +1,18 @@
+import { cn } from "cn";
 import { ArrowLeft, ArrowRight, ExternalLink, Lock } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CaseStudyProject, CaseStudySummary } from "@/core/content/types";
 import { LocalLink } from "@/i18n/local-link";
-import { Guilloche } from "@/shared/guilloche";
 import { Button } from "@/shared/ui/button";
+import { toneClasses } from "@/shared/ui/tones";
 
+import { lookOf } from "../project-look";
 import { ArchitectureDiagram } from "./architecture-diagram";
 import { CaseStudyPart, Paragraphs } from "./case-study-part";
 import { DecisionOptions } from "./decision-options";
+import { ProjectDrawing } from "./project-drawing";
 import { ProjectStatus } from "./project-status";
 
 interface FactProps {
@@ -39,14 +42,7 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
 
   return (
     <article>
-      <header className="relative isolate overflow-hidden">
-        <Guilloche
-          key={project.slug}
-          seed={project.slug}
-          detail="large"
-          isDrawn
-          className="absolute -top-28 -right-52 -z-10 size-[34rem] opacity-40 md:-right-24 md:size-[44rem]"
-        />
+      <header className={cn("note group", toneClasses[lookOf(project.slug).tone])}>
         <div className="page pt-6 pb-14">
           <Button asChild variant="link" className="-ml-3 px-3">
             <LocalLink to="/work">
@@ -54,8 +50,13 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
               {t("back")}
             </LocalLink>
           </Button>
-          <h1 className="hero-title mt-6 max-w-[16ch]">{project.name}</h1>
-          <p className="mt-6 max-w-[52ch] text-xl">{project.summary}</p>
+          <div className="mt-6 grid items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div>
+              <h1 className="hero-title">{project.name}</h1>
+              <p className="mt-6 max-w-[52ch] text-xl">{project.summary}</p>
+            </div>
+            <ProjectDrawing slug={project.slug} />
+          </div>
           <div className="mt-6">
             <ProjectStatus status={project.status} />
           </div>

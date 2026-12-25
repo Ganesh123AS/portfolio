@@ -38,6 +38,7 @@ export const home: TranslationOf<typeof english> = {
     tryDemo: "डेमो चलाउनुहोस्",
     personal: "व्यक्तिगत र ओपन सोर्स",
     all: "मेरा सबै काम हेर्नुहोस्",
+    drawings: "यी चित्र मैले नमुना डेटासहित कोडमै बनाएको हुँ। यी स्क्रिनसट होइनन्।",
   },
   lab: {
     open: "डेमो खोल्नुहोस्",

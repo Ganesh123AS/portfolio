@@ -17,6 +17,7 @@ export function Work({ id, content }: SectionProps<"work">): ReactElement {
 
   return (
     <Section id={id} heading={content.heading}>
+      <p className="prose-width mt-3 text-ink-soft">{t("work.drawings")}</p>
       <div className="mt-10">
         {lead !== undefined && <LeadProject project={lead} />}
         <div className="mt-6">

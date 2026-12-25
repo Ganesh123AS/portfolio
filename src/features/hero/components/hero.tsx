@@ -1,30 +1,39 @@
+import { cn } from "cn";
 import { Download } from "lucide-react";
 import { type ReactElement, useReducer } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SectionProps } from "@/core/content/types";
-import { firstStep, nextStep } from "@/core/workflow/application-workflow";
+import { type ApplicationStep, firstStep, nextStep } from "@/core/workflow/application-workflow";
 import { LocalLink } from "@/i18n/local-link";
-import { Guilloche } from "@/shared/guilloche";
 import { ModelFrame } from "@/shared/three";
 import { Button } from "@/shared/ui/button";
+import { type Tone, toneClasses } from "@/shared/ui/tones";
 
+import { LivingHeadline } from "./living-headline";
 import { WorkflowCard } from "./workflow-card";
+
+const tones: Readonly<Record<ApplicationStep, Tone>> = {
+  draft: "marigold",
+  submitted: "sky",
+  "video-kyc": "sky",
+  review: "sky",
+  approved: "jade",
+  rejected: "rose",
+};
 
 export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
   const { t } = useTranslation("home");
   const [step, act] = useReducer(nextStep, firstStep);
 
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="overflow-hidden">
-      <div className="page grid items-center gap-x-10 gap-y-8 py-10 md:py-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
-        <div>
-          <h1 id={`${id}-heading`} className="hero-title">
-            {content.headline}
-          </h1>
-          <p className="mt-6 text-xl font-semibold">{content.role}</p>
+    <section id={id} aria-labelledby={`${id}-heading`} className="page pt-8 md:pt-12">
+      <LivingHeadline id={`${id}-heading`} text={content.headline} />
+      <div className="mt-8 grid gap-x-10 gap-y-8 md:mt-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <div className="self-end">
+          <p className="text-xl font-semibold">{content.role}</p>
           <p className="prose-width mt-3 text-lg text-ink-soft">{content.proof}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild variant="main" size="lg">
               <LocalLink to="/work">{t("hero.seeWork")}</LocalLink>
             </Button>
@@ -39,20 +48,19 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
             </Button>
           </div>
         </div>
-        <div className="relative isolate">
-          <Guilloche
-            seed={`application-${step}`}
-            detail="large"
-            isDrawn
-            className="absolute top-[38%] left-1/2 -z-10 w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 opacity-55 lg:top-1/2 lg:w-[122%] lg:max-w-none"
-          />
+        <div
+          className={cn(
+            "grid items-center gap-4 rounded-xl p-4 transition-colors duration-500 md:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] md:p-6",
+            toneClasses[tones[step]],
+          )}
+        >
           <ModelFrame
             model="computer"
             label={t("hero.computer")}
             isEager
-            className="mx-auto w-full max-w-xl"
+            className="w-full md:scale-105"
           />
-          <WorkflowCard step={step} onAction={act} className="relative mx-auto -mt-3 max-w-lg" />
+          <WorkflowCard step={step} onAction={act} />
         </div>
       </div>
     </section>

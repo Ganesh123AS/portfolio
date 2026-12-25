@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,33 +6,41 @@ import { useTranslation } from "react-i18next";
 import type { SectionProps } from "@/core/content/types";
 import { LocalLink } from "@/i18n/local-link";
 import { Section } from "@/shared/ui/section";
+import { type Tone, toneClasses } from "@/shared/ui/tones";
+
+const tones: readonly Tone[] = ["sky", "marigold", "rose", "marigold", "rose", "sky"];
 
 export function Lab({ id, content }: SectionProps<"lab">): ReactElement {
   const { t } = useTranslation("home");
   return (
-    <div className="bg-surface">
-      <Section id={id} heading={content.heading} intro={content.intro}>
-        <ul className="mt-10 border-b">
-          {content.demos.map((demo) => (
-            <li key={demo.slug} className="border-t">
-              <LocalLink
-                to={`/lab/${demo.slug}`}
-                className="group grid items-center gap-x-8 gap-y-1 py-5 hover:text-engrave md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]"
-              >
-                <span className="font-display text-2xl font-bold">{demo.name}</span>
-                <span className="text-ink-soft">{demo.proves}</span>
-                <span className="flex items-center gap-2 font-semibold text-engrave">
-                  {t("lab.open")}
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                  />
+    <Section id={id} heading={content.heading} intro={content.intro}>
+      <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        {content.demos.map((demo, index) => (
+          <li key={demo.slug} className="rise">
+            <LocalLink
+              to={`/lab/${demo.slug}`}
+              className={cn(
+                "note group flex min-h-72 flex-col justify-between rounded-xl p-6 focus-visible:outline-ink md:p-7",
+                toneClasses[tones[index % tones.length] ?? "marigold"],
+              )}
+            >
+              <span>
+                <span className="block font-display text-4xl leading-none font-bold text-balance">
+                  {demo.name}
                 </span>
-              </LocalLink>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    </div>
+                <span className="mt-4 block text-lg leading-snug">{demo.proves}</span>
+              </span>
+              <span className="flex items-center justify-between text-lg font-semibold">
+                {t("lab.open")}
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-9 group-hover:translate-x-1.5 motion-safe:transition-transform motion-safe:duration-300"
+                />
+              </span>
+            </LocalLink>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

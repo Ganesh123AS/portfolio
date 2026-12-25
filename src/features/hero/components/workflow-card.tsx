@@ -67,7 +67,7 @@ export function WorkflowCard({ step, onAction, className }: WorkflowCardProps): 
           <p className="font-semibold">{t("workflow.title")}</p>
           <p className="text-sm text-ink-soft">{t("workflow.bank")}</p>
         </div>
-        <p className="font-mono text-sm text-ink-soft">HDB-2083-0142</p>
+        <p className="font-mono text-sm whitespace-nowrap text-ink-soft">HDB-2083-0142</p>
       </CardHeader>
       <CardContent className="px-5">
         <div className="flex gap-1.5" aria-hidden="true">

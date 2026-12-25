@@ -30,6 +30,11 @@ const textPairs: readonly Pair[] = [
   ["hold", "surface"],
   ["onEngrave", "engrave"],
   ["onStamp", "stamp"],
+  ["noteInk", "marigold"],
+  ["notePaper", "noteInk"],
+  ["noteInk", "rose"],
+  ["noteInk", "sky"],
+  ["noteInk", "jade"],
 ];
 
 describe.each(themeNames)("%s theme", (name) => {

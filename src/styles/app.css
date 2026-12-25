@@ -18,6 +18,12 @@
   --color-stamp: var(--stamp);
   --color-on-stamp: var(--on-stamp);
   --color-hold: var(--hold);
+  --color-note-ink: var(--note-ink);
+  --color-note-paper: var(--note-paper);
+  --color-marigold: var(--marigold);
+  --color-rose: var(--rose);
+  --color-sky: var(--sky);
+  --color-jade: var(--jade);
 
   --color-background: var(--paper);
   --color-foreground: var(--ink);
@@ -92,6 +98,15 @@
   padding-inline: clamp(1rem, 4vw, 3rem);
 }
 
+@utility note {
+  --ink: var(--note-ink);
+  --ink-soft: var(--note-ink);
+  --engrave: var(--note-ink);
+  --line: var(--note-ink);
+  --surface: transparent;
+  color: var(--note-ink);
+}
+
 @utility prose-width {
   max-width: 66ch;
 }
@@ -101,13 +116,14 @@
 }
 
 @utility hero-title {
-  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  font-size: clamp(3rem, 1.4rem + 6.6vw, 7.25rem);
   font-stretch: 112%;
   font-weight: 750;
   letter-spacing: -0.025em;
-  line-height: 0.98;
+  line-height: 0.92;
 
   &:lang(ne) {
+    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5.25rem);
     letter-spacing: 0;
     line-height: 1.25;
   }
@@ -140,5 +156,58 @@
     to {
       stroke-dashoffset: 0;
     }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .living-letter {
+    transition: font-weight 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .drawing :is(g, path, rect, circle) {
+    transition:
+      transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.5s,
+      stroke-dashoffset 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(5rem) scale(0.96);
+    }
+  }
+
+  :root[data-reveal]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-reveal]::view-transition-new(root) {
+    animation: reveal 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes reveal {
+    from {
+      clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+    }
+
+    to {
+      clip-path: circle(150vmax at var(--reveal-x) var(--reveal-y));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

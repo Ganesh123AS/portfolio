@@ -34,6 +34,7 @@ export const home = {
     tryDemo: "Try the demo",
     personal: "Personal and open source",
     all: "See all my work",
+    drawings: "I drew these pictures in code with sample data. They are not screenshots.",
   },
   lab: {
     open: "Open the demo",
