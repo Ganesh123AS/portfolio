@@ -25,6 +25,18 @@ export const common: TranslationOf<typeof english> = {
     models: "थ्रीडी मोडेल",
     modelCredit: "“{{title}}”, निर्माता {{author}}",
   },
+  project: {
+    status: {
+      "public-code": "सार्वजनिक कोड",
+      "in-development": "सार्वजनिक कोड, निर्माणाधीन",
+      "private-work": "निजी काम",
+    },
+    links: {
+      source: "सोर्स कोड",
+      npm: "npm प्याकेज",
+      decisions: "निर्णयका अभिलेख",
+    },
+  },
   notFound: {
     title: "यो पृष्ठ भेटिएन",
     body: "ठेगाना पुरानो वा गलत टाइप भएको हुन सक्छ।",

@@ -21,6 +21,18 @@ export const common = {
     models: "3D models",
     modelCredit: "“{{title}}” by {{author}}",
   },
+  project: {
+    status: {
+      "public-code": "Public code",
+      "in-development": "Public code, in development",
+      "private-work": "Private work",
+    },
+    links: {
+      source: "Source code",
+      npm: "npm package",
+      decisions: "Decision records",
+    },
+  },
   notFound: {
     title: "This page does not exist",
     body: "The address may be old or mistyped.",

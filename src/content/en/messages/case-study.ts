@@ -1,0 +1,16 @@
+export const caseStudy = {
+  back: "All work",
+  role: "Role",
+  dates: "Dates",
+  stack: "Stack",
+  status: "Status",
+  problem: "The problem",
+  hardestPart: "The hardest part",
+  chosen: "What I chose",
+  howItWorks: "How it works",
+  whatIDid: "What I did",
+  whatIWouldChange: "What I would change now",
+  links: "Links",
+  private: "Private client work. Code and screens are not public.",
+  next: "Next case study",
+} as const;

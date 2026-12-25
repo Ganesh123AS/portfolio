@@ -16,12 +16,12 @@ export interface ProjectStatusProps {
 }
 
 export function ProjectStatus({ status }: ProjectStatusProps): ReactElement {
-  const { t } = useTranslation("home");
+  const { t } = useTranslation();
   const Icon = icons[status];
   return (
     <Badge variant="outline">
       <Icon aria-hidden="true" />
-      {t(`work.status.${status}`)}
+      {t(`project.status.${status}`)}
     </Badge>
   );
 }

@@ -11,7 +11,7 @@ export interface ProjectLinksProps {
 }
 
 export function ProjectLinks({ project }: ProjectLinksProps): ReactElement | null {
-  const { t } = useTranslation("home");
+  const { t } = useTranslation(["home", "common"]);
   const isCaseStudy = project.tier === "case-study";
   if (!isCaseStudy && project.links.length === 0) return null;
 
@@ -29,7 +29,7 @@ export function ProjectLinks({ project }: ProjectLinksProps): ReactElement | nul
       {project.links.map((link) => (
         <Button key={link.href} asChild variant="link" className="px-3">
           <a href={link.href}>
-            {t(`work.links.${link.kind}`)}
+            {t(`common:project.links.${link.kind}`)}
             <span className="sr-only">: {project.name}</span>
             <ExternalLink aria-hidden="true" />
           </a>

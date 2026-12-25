@@ -6,12 +6,10 @@ export interface EmailJsSettings {
   readonly templateId: string;
 
   readonly publicKey: string;
-  readonly toName: string;
-  readonly toEmail: string;
 }
 
 export type EmailJsParams = Readonly<
-  Record<"from_name" | "from_email" | "to_name" | "to_email" | "message", string>
+  Record<"from_name" | "user_name" | "user_email" | "reply_to" | "user_msg", string>
 >;
 
 export type EmailJsSend = (settings: EmailJsSettings, params: EmailJsParams) => Promise<number>;
@@ -47,10 +45,10 @@ export class EmailJsContactSender implements ContactSender {
     try {
       const status = await this.#send(this.#settings, {
         from_name: check.message.name,
-        from_email: check.message.email,
-        to_name: this.#settings.toName,
-        to_email: this.#settings.toEmail,
-        message: check.message.message,
+        user_name: check.message.name,
+        user_email: check.message.email,
+        reply_to: check.message.email,
+        user_msg: check.message.message,
       });
       return status === 200 ? { ok: true } : { ok: false, reason: "unavailable" };
     } catch (error) {

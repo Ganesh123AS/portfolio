@@ -32,16 +32,6 @@ export const home = {
     readCase: "Read the case study",
     tryDemo: "Try the demo",
     otherWork: "Other work",
-    status: {
-      "public-code": "Public code",
-      "in-development": "Public code, in development",
-      "private-work": "Private work",
-    },
-    links: {
-      source: "Source code",
-      npm: "npm package",
-      decisions: "Decision records",
-    },
   },
   lab: {
     open: "Open the demo",

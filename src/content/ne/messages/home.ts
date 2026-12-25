@@ -36,16 +36,6 @@ export const home: TranslationOf<typeof english> = {
     readCase: "केस स्टडी पढ्नुहोस्",
     tryDemo: "डेमो चलाउनुहोस्",
     otherWork: "अन्य काम",
-    status: {
-      "public-code": "सार्वजनिक कोड",
-      "in-development": "सार्वजनिक कोड, निर्माणाधीन",
-      "private-work": "निजी काम",
-    },
-    links: {
-      source: "सोर्स कोड",
-      npm: "npm प्याकेज",
-      decisions: "निर्णयका अभिलेख",
-    },
   },
   lab: {
     open: "डेमो खोल्नुहोस्",

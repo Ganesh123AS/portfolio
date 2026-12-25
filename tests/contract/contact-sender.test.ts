@@ -14,8 +14,6 @@ const settings: EmailJsSettings = {
   serviceId: "service",
   templateId: "template",
   publicKey: "key",
-  toName: "Ganesh",
-  toEmail: "owner@example.com",
 };
 
 const message: ContactMessage = {
@@ -48,15 +46,15 @@ describe.each(Object.entries(senders))("%s keeps the ContactSender contract", (_
 });
 
 describe("EmailJsContactSender", () => {
-  test("addresses the message to the owner of the site", async () => {
+  test("fills in the names the EmailJS template expects", async () => {
     const send = vi.fn<EmailJsSend>(() => Promise.resolve(200));
     await new EmailJsContactSender(settings, send).send(message);
     expect(send).toHaveBeenCalledWith(settings, {
       from_name: "Sita Sample",
-      from_email: "sita@example.com",
-      to_name: "Ganesh",
-      to_email: "owner@example.com",
-      message: "I would like to talk about a project.",
+      user_name: "Sita Sample",
+      user_email: "sita@example.com",
+      reply_to: "sita@example.com",
+      user_msg: "I would like to talk about a project.",
     });
   });
 

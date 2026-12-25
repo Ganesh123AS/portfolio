@@ -3,20 +3,22 @@ import {
   type ContactProvider,
   createContactSenderFactory,
 } from "@/factories/contact-sender-factory";
-import { EmailJsContactSender } from "@/infrastructure/contact/emailjs-contact-sender";
+import {
+  EmailJsContactSender,
+  type EmailJsSettings,
+} from "@/infrastructure/contact/emailjs-contact-sender";
 import { MemoryContactSender } from "@/infrastructure/contact/memory-contact-sender";
 
 const env = import.meta.env;
 
+const publicEmailJsSettings: EmailJsSettings = {
+  serviceId: env.VITE_EMAILJS_SERVICE_ID ?? "service_7pg9yuo",
+  templateId: env.VITE_EMAILJS_TEMPLATE_ID ?? "template_8n9bvdz",
+  publicKey: env.VITE_EMAILJS_PUBLIC_KEY ?? "iwD288HB0jQUN5w7c",
+};
+
 const createContactSender = createContactSenderFactory({
-  email: () =>
-    new EmailJsContactSender({
-      serviceId: env.VITE_EMAILJS_SERVICE_ID ?? "",
-      templateId: env.VITE_EMAILJS_TEMPLATE_ID ?? "",
-      publicKey: env.VITE_EMAILJS_PUBLIC_KEY ?? "",
-      toName: "Ganesh",
-      toEmail: env.VITE_CONTACT_TO_EMAIL ?? "",
-    }),
+  email: () => new EmailJsContactSender(publicEmailJsSettings),
   memory: () => new MemoryContactSender(),
 });
 

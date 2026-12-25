@@ -18,7 +18,7 @@ interface LocaleLayoutData {
 
 export function loader({ url }: Route.LoaderArgs): LocaleLayoutData {
   const locale = localeFromPathname(url.pathname);
-  return { locale, messages: loadMessages(locale, ["common", "home"]) };
+  return { locale, messages: loadMessages(locale, ["common", "home", "caseStudy"]) };
 }
 
 function SkipLink(): ReactElement {

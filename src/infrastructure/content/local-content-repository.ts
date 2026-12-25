@@ -4,6 +4,7 @@ import type { CaseStudyReader, HomePageReader } from "@/core/content/content-rep
 import { homeSourceSchema } from "@/core/content/schemas";
 import type {
   CaseStudyProject,
+  CaseStudySummary,
   HomePage,
   HomeSource,
   Project,
@@ -18,10 +19,13 @@ function isCaseStudy(project: Project): project is CaseStudyProject {
   return project.tier === "case-study";
 }
 
-function summarize(project: Project): ProjectSummary {
-  if (!isCaseStudy(project)) return project;
+function summarizeCaseStudy(project: CaseStudyProject): CaseStudySummary {
   const { caseStudy: _caseStudy, ...summary } = project;
   return summary;
+}
+
+function summarize(project: Project): ProjectSummary {
+  return isCaseStudy(project) ? summarizeCaseStudy(project) : project;
 }
 
 function toSection(section: HomeSource["sections"][number]): SectionConfig {
@@ -47,6 +51,13 @@ export class LocalContentRepository implements HomePageReader, CaseStudyReader {
 
   getCaseStudy(locale: Locale, slug: string): CaseStudyProject | undefined {
     return this.#caseStudies(locale).find((project) => project.slug === slug);
+  }
+
+  getNextCaseStudy(locale: Locale, slug: string): CaseStudySummary | undefined {
+    const projects = this.#caseStudies(locale);
+    const index = projects.findIndex((project) => project.slug === slug);
+    const next = index === -1 ? undefined : projects[(index + 1) % projects.length];
+    return next && summarizeCaseStudy(next);
   }
 
   listCaseStudySlugs(): readonly string[] {
