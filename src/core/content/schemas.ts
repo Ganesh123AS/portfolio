@@ -120,7 +120,7 @@ export const skillGroupSchema = z
   .readonly();
 
 export const heroContentSchema = z
-  .strictObject({ headline: text, role: text, proof: text, cv: localPath })
+  .strictObject({ headline: text, role: text, profile: text, cv: localPath })
   .readonly();
 
 export const workSourceSchema = z

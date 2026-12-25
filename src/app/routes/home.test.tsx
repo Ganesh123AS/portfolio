@@ -5,9 +5,7 @@ import { renderSite } from "@tests/support/render-site";
 
 test("the home page shows the first screen and the highlights only", async () => {
   renderSite("/");
-  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
-    "I build the screens banks run on.",
-  );
+  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Ganesh Bhatt");
   const headings = screen.getAllByRole("heading", { level: 2 });
   expect(headings.map((heading) => heading.textContent)).toEqual(["Highlights"]);
   expect(document.title).toBe("Ganesh Bhatt, Frontend Developer in Kathmandu");

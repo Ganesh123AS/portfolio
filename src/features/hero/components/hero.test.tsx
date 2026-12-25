@@ -12,7 +12,7 @@ const hero = (
     content={{
       headline: "I build screens.",
       role: "Ganesh Bhatt, Frontend Developer",
-      proof: "About 4 years.",
+      profile: "About 4 years.",
       cv: "/cv.pdf",
     }}
   />

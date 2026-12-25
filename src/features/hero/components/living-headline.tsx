@@ -1,14 +1,13 @@
 import { cn } from "cn";
 import { type PointerEvent, type ReactElement, useRef } from "react";
 
-import { useLocale } from "@/i18n/use-locale";
-
 export interface LivingHeadlineProps {
   readonly id: string;
   readonly text: string;
   readonly className?: string;
 }
 
+const latinOnly = /^[\x20-\x7e]+$/;
 const heaviest = 750;
 const lightest = 180;
 const reach = 230;
@@ -19,7 +18,7 @@ function weightAt(distance: number): number {
 }
 
 export function LivingHeadline({ id, text, className }: LivingHeadlineProps): ReactElement {
-  const hasLetters = useLocale() === "en";
+  const hasLetters = latinOnly.test(text);
   const heading = useRef<HTMLHeadingElement>(null);
 
   function listLetters(): HTMLElement[] {
@@ -53,6 +52,7 @@ export function LivingHeadline({ id, text, className }: LivingHeadlineProps): Re
   return (
     <h1
       id={id}
+      lang={hasLetters ? "en" : undefined}
       ref={heading}
       className={cn("hero-title", className)}
       onPointerMove={hasLetters ? followPointer : undefined}

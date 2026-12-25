@@ -29,10 +29,12 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="page pt-8 md:pt-12">
       <LivingHeadline id={`${id}-heading`} text={content.headline} />
-      <div className="mt-8 grid gap-x-10 gap-y-8 md:mt-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-        <div className="self-end">
-          <p className="text-xl font-semibold">{content.role}</p>
-          <p className="prose-width mt-3 text-lg text-ink-soft">{content.proof}</p>
+      <p className="mt-4 font-display text-2xl leading-tight font-semibold text-balance md:text-4xl">
+        {content.role}
+      </p>
+      <div className="mt-8 grid gap-x-10 gap-y-8 md:mt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="self-center">
+          <p className="prose-width text-lg text-ink-soft">{content.profile}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild variant="main" size="lg">
               <LocalLink to="/work">{t("hero.seeWork")}</LocalLink>
