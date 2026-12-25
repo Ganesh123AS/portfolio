@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+/*
+ * Colours come from src/shared/theme/colors.ts through CSS variables. Tailwind's
+ * own palette is switched off, so a class such as `text-red-500` does not exist
+ * and a stray colour cannot slip in.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-engrave: var(--engrave);
+  --color-on-engrave: var(--on-engrave);
+  --color-stamp: var(--stamp);
+  --color-on-stamp: var(--on-stamp);
+  --color-hold: var(--hold);
+
+  --font-display: "Anek Latin Variable", "Anek Devanagari", "Anek Fallback", system-ui, sans-serif;
+  --font-sans:
+    "IBM Plex Sans Variable", "IBM Plex Sans Devanagari", "Plex Fallback", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--engrave);
+    outline-offset: 3px;
+  }
+
+  /* Devanagari stacks marks above and below the line, so it needs more room. */
+  :lang(ne) body {
+    line-height: 1.8;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The shared page width and side margins. */
+@utility page {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+@utility prose-width {
+  max-width: 66ch;
+}
+
+@utility font-system {
+  font-family: system-ui, sans-serif;
+}

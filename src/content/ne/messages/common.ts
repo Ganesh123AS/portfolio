@@ -1,0 +1,38 @@
+import type { TranslationOf } from "@/core/translation";
+
+import type { common as english } from "../../en/messages/common";
+
+export const common: TranslationOf<typeof english> = {
+  siteName: "गणेश भट्ट",
+  skipToContent: "सीधै मुख्य सामग्रीमा जानुहोस्",
+  nav: {
+    label: "मुख्य मेनु",
+    work: "काम",
+    lab: "प्रयोगशाला",
+    experience: "अनुभव",
+    contact: "सम्पर्क",
+  },
+  language: {
+    label: "भाषा",
+  },
+  theme: {
+    toDark: "अँध्यारो थिम रोज्नुहोस्",
+    toLight: "उज्यालो थिम रोज्नुहोस्",
+  },
+  footer: {
+    place: "काठमाडौँ, नेपाल",
+    source: "यस साइटको सोर्स कोड",
+    models: "थ्रीडी मोडेल",
+    modelCredit: "“{{title}}”, निर्माता {{author}}",
+  },
+  notFound: {
+    title: "यो पृष्ठ भेटिएन",
+    body: "ठेगाना पुरानो वा गलत टाइप भएको हुन सक्छ।",
+    home: "गृहपृष्ठमा जानुहोस्",
+  },
+  error: {
+    title: "यो पृष्ठले काम गर्न छाड्यो",
+    body: "फेरि प्रयास गर्न पृष्ठ रिलोड गर्नुहोस्। समस्या दोहोरिए मलाई इमेल गर्नुहोस्।",
+    reload: "पृष्ठ रिलोड गर्नुहोस्",
+  },
+};

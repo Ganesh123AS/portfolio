@@ -1,0 +1,34 @@
+export const common = {
+  siteName: "Ganesh Bhatt",
+  skipToContent: "Skip to content",
+  nav: {
+    label: "Main",
+    work: "Work",
+    lab: "Lab",
+    experience: "Experience",
+    contact: "Contact",
+  },
+  language: {
+    label: "Language",
+  },
+  theme: {
+    toDark: "Switch to dark theme",
+    toLight: "Switch to light theme",
+  },
+  footer: {
+    place: "Kathmandu, Nepal",
+    source: "Source code of this site",
+    models: "3D models",
+    modelCredit: "“{{title}}” by {{author}}",
+  },
+  notFound: {
+    title: "This page does not exist",
+    body: "The address may be old or mistyped.",
+    home: "Go to the home page",
+  },
+  error: {
+    title: "This page stopped working",
+    body: "Reload the page to try again. If it keeps happening, please email me.",
+    reload: "Reload the page",
+  },
+} as const;
