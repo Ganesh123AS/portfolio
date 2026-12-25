@@ -23,6 +23,29 @@ describe("Nepali calendar", () => {
     expect(toNepali(date(1913, 4, 12))).toBeUndefined();
   });
 
+  test("every year is as long as a solar year and starts in the middle of April", () => {
+    for (let year = nepaliYears.first; year <= nepaliYears.last; year += 1) {
+      const months = Array.from({ length: 12 }, (_, index) => daysInNepaliMonth(year, index + 1));
+      const total = months.reduce<number>((sum, days) => sum + (days ?? 0), 0);
+      expect([365, 366], `length of ${year}`).toContain(total);
+
+      const newYear = toGregorian(date(year, 1, 1));
+      expect(newYear, `start of ${year}`).toMatchObject({ year: year - 57, month: 4 });
+      expect([13, 14, 15], `start of ${year}`).toContain(newYear?.day);
+    }
+  });
+
+  test.each([
+    [2000, date(1943, 4, 14)],
+    [2077, date(2020, 4, 13)],
+    [2080, date(2023, 4, 14)],
+    [2081, date(2024, 4, 13)],
+    [2082, date(2025, 4, 14)],
+    [2087, date(2030, 4, 14)],
+  ])("the year %i starts on the published day", (year, start) => {
+    expect(toGregorian(date(year, 1, 1))).toEqual(start);
+  });
+
   test("goes there and back for every month in the data", () => {
     for (let year = nepaliYears.first; year <= nepaliYears.last; year += 1) {
       for (let month = 1; month <= 12; month += 1) {
