@@ -10,7 +10,7 @@ test("says what the system is, who it was for and what it uses", () => {
   renderOnSite(<ProjectRow project={bankProject} />);
   expect(screen.getByText("Screens for a sample bank.")).toBeVisible();
   expect(screen.getByText("Sample company")).toBeVisible();
-  expect(screen.getByText("React, TypeScript")).toBeVisible();
+  expect(screen.getByText("TypeScript")).toBeVisible();
   expect(screen.getByText("Private work")).toBeVisible();
 });
 

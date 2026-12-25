@@ -21,11 +21,17 @@ export const common: TranslationOf<typeof english> = {
     toDark: "अँध्यारो थिम रोज्नुहोस्",
     toLight: "उज्यालो थिम रोज्नुहोस्",
   },
+  menu: {
+    open: "छिटो मेनु",
+    search: "कहाँ जान चाहनुहुन्छ?",
+    empty: "केही भेटिएन। अर्को शब्द लेख्नुहोस्।",
+    cv: "CV डाउनलोड गर्नुहोस्",
+    email: "मलाई इमेल लेख्नुहोस्",
+    github: "मेरो GitHub खोल्नुहोस्",
+  },
   footer: {
     place: "काठमाडौँ, नेपाल",
     source: "यस साइटको सोर्स कोड",
-    models: "थ्रीडी मोडेल",
-    modelCredit: "“{{title}}”, निर्माता {{author}}",
   },
   project: {
     status: {

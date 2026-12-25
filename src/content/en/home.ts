@@ -1,6 +1,6 @@
 import type { HomeSource } from "@/core/content/types";
 
-import { cvFile } from "../cv";
+import { cvFile } from "@/core/profile";
 
 export const home: HomeSource = {
   title: "Ganesh Bhatt, Frontend Developer in Kathmandu",

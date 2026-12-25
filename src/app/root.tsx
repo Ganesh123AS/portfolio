@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
 import { useLocale } from "@/i18n/use-locale";
-import { buildThemeCss, ThemeProvider, themeScript } from "@/shared/theme";
+import { buildThemeCss, introScript, ThemeProvider, themeScript } from "@/shared/theme";
 
 import type { Route } from "./+types/root";
 
@@ -24,7 +24,7 @@ export function Layout({ children }: LayoutProps): ReactElement {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style dangerouslySetInnerHTML={{ __html: buildThemeCss() }} />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + introScript }} />
         <Meta />
         <Links />
       </head>

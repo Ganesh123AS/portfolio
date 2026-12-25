@@ -50,7 +50,7 @@ export function MonthGrid({ date, onChoose }: MonthGridProps): ReactElement {
         }
         className={cn(
           "grid h-13 w-full place-content-center rounded-md text-center leading-tight sm:h-15",
-          isChosen ? "bg-engrave text-on-engrave" : "hover:bg-accent",
+          isChosen ? "bg-panel text-on-panel" : "hover:bg-accent",
           !isChosen && weekday === saturday && "text-stamp",
         )}
         onClick={() => {

@@ -17,11 +17,17 @@ export const common = {
     toDark: "Switch to dark theme",
     toLight: "Switch to light theme",
   },
+  menu: {
+    open: "Quick menu",
+    search: "Where do you want to go?",
+    empty: "Nothing found. Try another word.",
+    cv: "Download CV",
+    email: "Write me an email",
+    github: "Open my GitHub",
+  },
   footer: {
     place: "Kathmandu, Nepal",
     source: "Source code of this site",
-    models: "3D models",
-    modelCredit: "“{{title}}” by {{author}}",
   },
   project: {
     status: {

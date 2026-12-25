@@ -38,7 +38,7 @@ export function StatusChart({ transactions }: StatusChartProps): ReactElement {
             <dd aria-hidden="true" className="h-3 max-sm:order-last max-sm:col-span-2">
               <div
                 data-bar={status}
-                className="h-full rounded-r-md bg-engrave motion-safe:transition-[width] motion-safe:duration-500"
+                className="h-full rounded-r-md bg-panel motion-safe:transition-[width] motion-safe:duration-500"
                 style={{ width: `${total === 0 ? 0 : (counts[status] / total) * 100}%` }}
               />
             </dd>

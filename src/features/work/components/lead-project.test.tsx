@@ -11,7 +11,7 @@ test("gives the first project its problem, role and stack", () => {
   expect(screen.getByRole("heading", { level: 3, name: "Sample bank" })).toBeVisible();
   expect(screen.getByText("Staff needed one place to work.")).toBeVisible();
   expect(screen.getByText("React Developer")).toBeVisible();
-  expect(screen.getByText("React, TypeScript")).toBeVisible();
+  expect(screen.getByText("TypeScript")).toBeVisible();
   expect(screen.getByRole("link", { name: /Read the case study/ })).toHaveAttribute(
     "href",
     "/work/sample-bank",

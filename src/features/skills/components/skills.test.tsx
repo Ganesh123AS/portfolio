@@ -1,11 +1,12 @@
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 
 import { renderOnSite } from "@tests/support/render-on-site";
 
 import { Skills } from "./skills";
 
-test("groups the tools and links to the work that shows them", () => {
+test("choosing a skill shows where it was used", async () => {
   renderOnSite(
     <Skills
       id="tools"
@@ -19,12 +20,23 @@ test("groups the tools and links to the work that shows them", () => {
           },
           { name: "Tooling", items: ["Git"] },
         ],
+        uses: {
+          "React.js": [{ kind: "job", name: "Sample company", to: "/experience" }],
+          TypeScript: [{ kind: "project", name: "Sample office", to: "/work" }],
+          Git: [],
+        },
       }}
     />,
   );
-  expect(screen.getByText("React.js, TypeScript")).toBeVisible();
-  expect(screen.getByText("Tooling")).toBeVisible();
-  const links = screen.getAllByRole("link");
-  expect(links).toHaveLength(1);
-  expect(links[0]).toHaveAttribute("href", "/work/sample-bank");
+  expect(screen.getByRole("link", { name: "Sample bank" })).toHaveAttribute(
+    "href",
+    "/work/sample-bank",
+  );
+  expect(screen.getByRole("button", { name: "React.js", pressed: true })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Sample company" })).toBeVisible();
+
+  await userEvent.click(screen.getByRole("button", { name: "TypeScript" }));
+  expect(screen.getByRole("link", { name: "Sample office" })).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Sample company" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Git" })).not.toBeInTheDocument();
 });

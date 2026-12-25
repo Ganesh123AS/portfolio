@@ -26,7 +26,7 @@ function SkipLink(): ReactElement {
   return (
     <a
       href="#content"
-      className="absolute top-2 left-2 z-10 -translate-y-20 bg-engrave px-4 py-3 text-on-engrave focus:translate-y-0"
+      className="absolute top-2 left-2 z-10 -translate-y-20 bg-panel px-4 py-3 text-on-panel focus:translate-y-0"
     >
       {t("skipToContent")}
     </a>
@@ -38,7 +38,7 @@ export default function LocaleLayout({ loaderData }: Route.ComponentProps): Reac
     <I18nProvider locale={loaderData.locale} messages={loaderData.messages}>
       <SkipLink />
       <SiteHeader />
-      <main id="content" tabIndex={-1} className="outline-none">
+      <main id="content" tabIndex={-1} className="overflow-x-clip outline-none">
         <Outlet />
       </main>
       <SiteFooter />

@@ -1,14 +1,12 @@
-import { cn } from "cn";
 import { ArrowLeft, ArrowRight, ExternalLink, Lock } from "lucide-react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CaseStudyProject, CaseStudySummary } from "@/core/content/types";
 import { LocalLink } from "@/i18n/local-link";
 import { Button } from "@/shared/ui/button";
-import { toneClasses } from "@/shared/ui/tones";
+import { TagList } from "@/shared/ui/tag-list";
 
-import { lookOf } from "../project-look";
 import { ArchitectureDiagram } from "./architecture-diagram";
 import { CaseStudyPart, Paragraphs } from "./case-study-part";
 import { DecisionOptions } from "./decision-options";
@@ -17,14 +15,14 @@ import { ProjectStatus } from "./project-status";
 
 interface FactProps {
   readonly label: string;
-  readonly value: string;
+  readonly children: ReactNode;
 }
 
-function Fact({ label, value }: FactProps): ReactElement {
+function Fact({ label, children }: FactProps): ReactElement {
   return (
-    <div>
+    <div className="border-r border-b border-dashed border-ink-soft p-5">
       <dt className="text-ink-soft">{label}</dt>
-      <dd className="font-semibold">{value}</dd>
+      <dd className="mt-1 font-semibold">{children}</dd>
     </div>
   );
 }
@@ -42,7 +40,7 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
 
   return (
     <article>
-      <header className={cn("note group", toneClasses[lookOf(project.slug).tone])}>
+      <header className="group">
         <div className="page pt-6 pb-14">
           <Button asChild variant="link" className="-ml-3 px-3">
             <LocalLink to="/work">
@@ -52,18 +50,23 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
           </Button>
           <div className="mt-6 grid items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <div>
-              <h1 className="hero-title">{project.name}</h1>
+              <h1 className="hero-title enter">{project.name}</h1>
               <p className="mt-6 max-w-[52ch] text-xl">{project.summary}</p>
             </div>
             <ProjectDrawing slug={project.slug} />
           </div>
-          <div className="mt-6">
-            <ProjectStatus status={project.status} />
-          </div>
-          <dl className="mt-8 flex max-w-2xl flex-wrap gap-x-12 gap-y-4">
-            <Fact label={t("role")} value={role} />
-            {project.dates !== undefined && <Fact label={t("dates")} value={project.dates} />}
-            <Fact label={t("stack")} value={project.stack.join(", ")} />
+          <dl className="mt-12 grid border-t border-l border-dashed border-ink-soft md:grid-cols-3">
+            <Fact label={t("role")}>{role}</Fact>
+            {project.dates !== undefined && <Fact label={t("dates")}>{project.dates}</Fact>}
+            <Fact label={t("status")}>
+              <ProjectStatus status={project.status} />
+            </Fact>
+            <div className="border-r border-b border-dashed border-ink-soft p-5 md:col-span-3">
+              <dt className="text-ink-soft">{t("stack")}</dt>
+              <dd className="mt-2">
+                <TagList tags={project.stack} />
+              </dd>
+            </div>
           </dl>
         </div>
       </header>

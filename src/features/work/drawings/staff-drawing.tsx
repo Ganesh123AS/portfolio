@@ -9,9 +9,9 @@ export function StaffDrawing(): ReactElement {
     <Canvas>
       {rows.map((row, line) => (
         <g key={line}>
-          <circle cx={48} cy={42 + line * 52} r={18} className="fill-note-ink" />
-          <circle cx={48} cy={37 + line * 52} r={6} className="fill-note-paper" />
-          <path d={`M37 ${51 + line * 52}c3-10 19-10 22 0z`} className="fill-note-paper" />
+          <circle cx={48} cy={42 + line * 52} r={18} className="fill-plate-ink" />
+          <circle cx={48} cy={37 + line * 52} r={6} className="fill-plate-paper" />
+          <path d={`M37 ${51 + line * 52}c3-10 19-10 22 0z`} className="fill-plate-paper" />
           {Array.from(row, (mark, day) => (
             <rect
               key={day}
@@ -23,10 +23,10 @@ export function StaffDrawing(): ReactElement {
               strokeWidth={3}
               className={
                 mark === "p"
-                  ? "fill-note-ink"
+                  ? "fill-plate-ink"
                   : mark === "l"
-                    ? "fill-marigold group-hover:scale-110 [transform-box:fill-box] [transform-origin:center]"
-                    : "fill-none stroke-note-ink"
+                    ? "fill-plate-soft group-hover:scale-110 [transform-box:fill-box] [transform-origin:center]"
+                    : "fill-none stroke-plate-ink"
               }
             />
           ))}

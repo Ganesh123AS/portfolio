@@ -1,22 +1,20 @@
-import { cn } from "cn";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactElement } from "react";
 
 import type { ProjectSummary } from "@/core/content/types";
 import { LocalLink } from "@/i18n/local-link";
-import { toneClasses } from "@/shared/ui/tones";
+import { TagList } from "@/shared/ui/tag-list";
 
-import { lookOf } from "../project-look";
 import { ProjectDrawing } from "./project-drawing";
 
 export interface ProjectTileProps {
   readonly project: ProjectSummary;
-  readonly className?: string | undefined;
 }
 
+const shownTags = 4;
 const coverTile = "outline-none after:absolute after:inset-0";
 
-export function ProjectTile({ project, className }: ProjectTileProps): ReactElement {
+export function ProjectTile({ project }: ProjectTileProps): ReactElement {
   const { slug, name, summary, links } = project;
   const site = links.find((link) => link.kind === "site");
   const isCaseStudy = project.tier === "case-study";
@@ -39,26 +37,20 @@ export function ProjectTile({ project, className }: ProjectTileProps): ReactElem
   }
 
   return (
-    <li
-      className={cn(
-        "note rise group relative flex flex-col justify-between overflow-hidden rounded-xl has-[a:focus-visible]:outline-4 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-current",
-        toneClasses[lookOf(slug).tone],
-        className,
-      )}
-    >
-      <ProjectDrawing slug={slug} className="mx-auto mt-6 w-[88%] max-w-xl" />
-      <div className="flex items-end justify-between gap-6 p-5 md:p-7">
-        <div>
-          <h3 className="text-3xl leading-tight font-bold md:text-4xl">{renderName()}</h3>
-          <p className="mt-2 max-w-[48ch] text-lg leading-snug">{summary}</p>
+    <li className="py-[5svh] first:pt-0">
+      <article className="flight-card group relative grid items-center gap-x-10 gap-y-6 rounded-xl border bg-surface p-4 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:p-6">
+        <ProjectDrawing slug={slug} />
+        <div className="px-1 pb-2 md:pr-6">
+          <h3 className="text-3xl leading-tight font-bold lg:text-5xl">{renderName()}</h3>
+          <p className="mt-4 text-lg leading-snug">{summary}</p>
+          <TagList tags={project.stack.slice(0, shownTags)} className="mt-5" />
+          {(isCaseStudy || site !== undefined) && (
+            <span className="mt-6 grid size-12 place-items-center rounded-full bg-panel text-on-panel group-hover:translate-x-2 motion-safe:transition-transform motion-safe:duration-300">
+              <Arrow aria-hidden="true" className="size-5" />
+            </span>
+          )}
         </div>
-        {(isCaseStudy || site !== undefined) && (
-          <Arrow
-            aria-hidden="true"
-            className="size-9 shrink-0 motion-safe:transition-transform motion-safe:duration-300 group-hover:translate-x-1.5"
-          />
-        )}
-      </div>
+      </article>
     </li>
   );
 }

@@ -61,9 +61,9 @@ export function LivingHeadline({ id, text, className }: LivingHeadlineProps): Re
       {hasLetters ? (
         <>
           <span className="sr-only">{text}</span>
-          <span aria-hidden="true">
+          <span aria-hidden="true" className="flex flex-col">
             {text.split(" ").map((word, place) => (
-              <span key={place}>
+              <span key={place} className="lg:last:not-first:self-end">
                 <span className="inline-block whitespace-nowrap">
                   {Array.from(word, (letter, index) => (
                     <span

@@ -5,28 +5,6 @@ export const home = {
     downloadCv: "Download CV",
     computer: "A 3D model of a desktop computer with two screens. Drag to turn it.",
   },
-  workflow: {
-    bank: "Himchuli Demo Bank",
-    title: "Account application",
-    sample: "Demo with sample data",
-    progress: "Step {{position}} of 5",
-    steps: {
-      draft: { name: "Draft", note: "The customer fills in the form and adds documents." },
-      submitted: { name: "Submitted", note: "The application is waiting for a video call." },
-      "video-kyc": { name: "Video KYC", note: "Staff check the person against their documents." },
-      review: { name: "Review", note: "A second person reads everything and decides." },
-      approved: { name: "Approved", note: "The account is open. The decision is on record." },
-      rejected: { name: "Rejected", note: "The customer is told why and can apply again." },
-    },
-    actions: {
-      submit: "Submit application",
-      "start-call": "Start video call",
-      "finish-call": "Finish call",
-      approve: "Approve",
-      reject: "Reject",
-      restart: "Start again",
-    },
-  },
   work: {
     role: "Role",
     stack: "Stack",
@@ -42,12 +20,15 @@ export const home = {
   experience: {
     present: "present",
     range: "{{start}} to {{end}}",
-    more: "Show {{total}} more",
-    less: "Show less",
+    choose: "Choose a job",
     education: "Education",
   },
   skills: {
     proof: "See it in",
+    hint: "Choose a skill to see where I have used it. A dashed line marks tools that no job or project here lists.",
+    where: "Where I have used",
+    job: "Jobs",
+    project: "Projects",
   },
   contact: {
     name: "Your name",

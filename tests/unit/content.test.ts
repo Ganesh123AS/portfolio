@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { ZodError } from "zod";
 
-import { cvFile } from "@/content/cv";
+import { cvFile } from "@/core/profile";
 import { site as english } from "@/content/en/site";
 import { site as nepali } from "@/content/ne/site";
 import { pagePaths } from "@/content/page-paths";

@@ -20,7 +20,7 @@ export function LanguageSwitch(): ReactElement {
   const Flag = flags[current];
 
   return (
-    <Button asChild variant="ghost" className="px-3">
+    <Button asChild variant="ghost" className="px-2 lg:px-3">
       <Link
         to={{ pathname: localizePath(pathname, next), hash }}
         hrefLang={next}

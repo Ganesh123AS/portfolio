@@ -1,38 +1,39 @@
-import { ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SectionProps } from "@/core/content/types";
-import { LocalLink } from "@/i18n/local-link";
-import { Button } from "@/shared/ui/button";
+import { ArcBand } from "@/shared/ui/arc-band";
+import { ArrowLink } from "@/i18n/arrow-link";
 import { Section } from "@/shared/ui/section";
 
 import { ProjectTile } from "./project-tile";
 
-const wide = "lg:col-span-7";
-const narrow = "lg:col-span-5";
-const widths = [wide, narrow, narrow, wide] as const;
-
 export function Highlights({ id, content }: SectionProps<"highlights">): ReactElement {
   const { t } = useTranslation("home");
+  const names = content.projects.map((project) => project.name);
+  const tools = [...new Set(content.projects.flatMap((project) => project.stack))];
   return (
-    <Section id={id} heading={content.heading} intro={content.intro}>
-      <p className="prose-width mt-1 text-ink-soft">{t("work.drawings")}</p>
-      <ul className="mt-10 mb-10 grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
-        {content.projects.map((project, index) => (
-          <ProjectTile
-            key={project.slug}
-            project={project}
-            className={widths[index % widths.length]}
-          />
-        ))}
-      </ul>
-      <Button asChild variant="main" size="lg">
-        <LocalLink to="/work">
+    <>
+      <Section id={id} heading={content.heading} intro={content.intro}>
+        <p className="prose-width mt-1 text-ink-soft">{t("work.drawings")}</p>
+        <div className="flight relative mt-12">
+          <div
+            aria-hidden="true"
+            className="sticky top-[44svh] -mx-[50vw] flex h-20 items-center overflow-hidden bg-panel font-display text-5xl font-bold whitespace-nowrap text-on-panel uppercase md:h-28 md:text-7xl"
+          >
+            <span className="flight-names">{names.join(" / ")}</span>
+          </div>
+          <ul className="relative -mt-20 md:-mt-28">
+            {content.projects.map((project) => (
+              <ProjectTile key={project.slug} project={project} />
+            ))}
+          </ul>
+        </div>
+        <ArrowLink to="/work" className="mt-6">
           {t("work.all")}
-          <ArrowRight aria-hidden="true" />
-        </LocalLink>
-      </Button>
-    </Section>
+        </ArrowLink>
+      </Section>
+      <ArcBand words={tools} />
+    </>
   );
 }

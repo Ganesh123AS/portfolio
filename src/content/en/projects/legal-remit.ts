@@ -8,12 +8,12 @@ export const legalRemit: CaseStudyProject = {
     "A production remittance platform: customer verification, multi-currency transactions, live status and dashboards.",
   problem:
     "Someone sending money abroad needs to prove who they are, see the amount in both currencies and know where the money is.",
-  status: "private-work",
+  status: "live-site",
   role: "Led frontend delivery",
   organisation: "Legal Remit",
   dates: "May 2024 to April 2025",
   stack: ["React", "Material UI", "Formik", "Yup", "Socket.io", "Firebase", "ApexCharts"],
-  links: [],
+  links: [{ kind: "site", href: "https://legalremit.com/" }],
   demo: "live-transactions",
   caseStudy: {
     problem: [

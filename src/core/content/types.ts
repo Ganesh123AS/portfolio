@@ -43,7 +43,7 @@ export type LabContent = z.infer<typeof labContentSchema>;
 export type Demo = z.infer<typeof demoSchema>;
 export type ExperienceContent = z.infer<typeof experienceContentSchema>;
 export type ApproachContent = z.infer<typeof approachContentSchema>;
-export type SkillsContent = z.infer<typeof skillsContentSchema>;
+export type SkillsSource = z.infer<typeof skillsContentSchema>;
 export type ContactContent = z.infer<typeof contactContentSchema>;
 export type HighlightsSource = z.infer<typeof highlightsSourceSchema>;
 export type HomeSource = z.infer<typeof homeSourceSchema>;
@@ -55,6 +55,18 @@ export type WorkSource = z.infer<typeof workSourceSchema>;
 
 export interface WorkContent extends Omit<WorkSource, "projects"> {
   readonly projects: readonly ProjectSummary[];
+}
+
+export interface SkillUse {
+  readonly kind: "job" | "project";
+  readonly name: string;
+  readonly to: `/${string}`;
+}
+
+export type SkillUses = Readonly<Record<string, readonly SkillUse[]>>;
+
+export interface SkillsContent extends SkillsSource {
+  readonly uses: SkillUses;
 }
 
 export interface HighlightsContent extends HighlightsSource {

@@ -1,6 +1,6 @@
 import type { SiteSource } from "@/core/content/types";
 
-import { cvFile } from "../cv";
+import { cvFile, email, github } from "@/core/profile";
 import { experience } from "./experience";
 import { lab } from "./lab";
 import { projects } from "./projects";
@@ -139,8 +139,8 @@ export const pages: SiteSource["pages"] = {
         content: {
           heading: "Send me a message",
           intro: "Tell me what you are building. Your message comes straight to my inbox.",
-          email: "ganeshbhatt818@gmail.com",
-          github: "https://github.com/Ganesh123AS",
+          email,
+          github,
           cv: cvFile,
         },
       },

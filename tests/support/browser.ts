@@ -33,7 +33,20 @@ export function setReducedMotion(isReduced: boolean): void {
   vi.stubGlobal("matchMedia", () => ({ matches: isReduced }));
 }
 
+function addDialogMethods(): void {
+  HTMLDialogElement.prototype.showModal = function showModal(): void {
+    this.setAttribute("open", "");
+    this.querySelector("input")?.focus();
+  };
+  HTMLDialogElement.prototype.close = function close(): void {
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+  Element.prototype.scrollIntoView = vi.fn();
+}
+
 export function resetBrowser(): void {
+  addDialogMethods();
   watchers.clear();
   localStorage.clear();
   document.documentElement.removeAttribute("data-theme");

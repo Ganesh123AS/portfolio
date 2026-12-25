@@ -9,11 +9,13 @@ import type {
 import type { PageName } from "@/core/content/pages";
 import { isPersonalProject } from "@/core/content/projects";
 import { siteSourceSchema } from "@/core/content/schemas";
+import { mapSkillUses } from "@/core/content/skill-uses";
 import type {
   CaseStudyProject,
   CaseStudySummary,
   Demo,
   HomePage,
+  Job,
   Project,
   ProjectSummary,
   SitePage,
@@ -39,6 +41,12 @@ function summarize(project: Project): ProjectSummary {
 function listProjects({ pages }: SiteSource): readonly Project[] {
   return pages.work.sections.flatMap((section) =>
     section.kind === "work" ? section.content.projects : [],
+  );
+}
+
+function listJobs({ pages }: SiteSource): readonly Job[] {
+  return pages.experience.sections.flatMap((section) =>
+    section.kind === "experience" ? section.content.jobs : [],
   );
 }
 
@@ -73,11 +81,17 @@ export class LocalContentRepository
     return {
       ...page,
       name,
-      sections: page.sections.map((section) =>
-        section.kind === "work"
-          ? { ...section, content: { ...section.content, projects } }
-          : section,
-      ),
+      sections: page.sections.map((section) => {
+        if (section.kind === "work") {
+          return { ...section, content: { ...section.content, projects } };
+        }
+        if (section.kind === "skills") {
+          const skills = section.content.groups.flatMap((group) => group.items);
+          const uses = mapSkillUses(skills, listJobs(this.#sites[locale]), projects);
+          return { ...section, content: { ...section.content, uses } };
+        }
+        return section;
+      }),
     };
   }
 

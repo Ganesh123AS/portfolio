@@ -9,12 +9,13 @@ export interface ThemeColors {
   readonly stamp: string;
   readonly onStamp: string;
   readonly hold: string;
-  readonly noteInk: string;
-  readonly notePaper: string;
-  readonly marigold: string;
-  readonly rose: string;
-  readonly sky: string;
-  readonly jade: string;
+  readonly panel: string;
+  readonly onPanel: string;
+  readonly plate: string;
+  readonly plateInk: string;
+  readonly platePaper: string;
+  readonly plateMid: string;
+  readonly plateSoft: string;
 }
 
 export const themeNames = ["light", "dark"] as const;
@@ -22,40 +23,41 @@ export type ThemeName = (typeof themeNames)[number];
 
 export const defaultTheme: ThemeName = "dark";
 
-const notes = {
-  noteInk: "#0C1238",
-  notePaper: "#FFFFFF",
-  marigold: "#FFC145",
-  rose: "#FF8494",
-  sky: "#93B7FF",
-  jade: "#62D9AA",
+const blocks = {
+  panel: "#2563EB",
+  onPanel: "#FFFFFF",
+  plate: "#EAEEF8",
+  plateInk: "#15296B",
+  platePaper: "#FFFFFF",
+  plateMid: "#6F9BF5",
+  plateSoft: "#B9C7E6",
 } as const;
 
 export const themes: Readonly<Record<ThemeName, ThemeColors>> = {
   light: {
-    paper: "#F2F4FC",
+    paper: "#FAFCFF",
     surface: "#FFFFFF",
-    ink: "#0C1238",
-    inkSoft: "#4A5178",
-    line: "#C3C9E3",
-    engrave: "#2B3FBF",
+    ink: "#15296B",
+    inkSoft: "#4A5B8C",
+    line: "#DADFE9",
+    engrave: "#2563EB",
     onEngrave: "#FFFFFF",
-    stamp: "#BE123C",
+    stamp: "#B42318",
     onStamp: "#FFFFFF",
-    hold: "#7A5200",
-    ...notes,
+    hold: "#3F5688",
+    ...blocks,
   },
   dark: {
-    paper: "#0C1238",
-    surface: "#161D4D",
-    ink: "#F0F2FF",
-    inkSoft: "#B0B8E0",
-    line: "#343D7A",
-    engrave: "#FFC145",
-    onEngrave: "#0C1238",
-    stamp: "#FF8494",
-    onStamp: "#0C1238",
-    hold: "#93B7FF",
-    ...notes,
+    paper: "#0E1D4A",
+    surface: "#162A63",
+    ink: "#F3F7FF",
+    inkSoft: "#AFC0EA",
+    line: "#2E4687",
+    engrave: "#9CC0FF",
+    onEngrave: "#0E1D4A",
+    stamp: "#FF8A80",
+    onStamp: "#0E1D4A",
+    hold: "#B9C7E6",
+    ...blocks,
   },
 };

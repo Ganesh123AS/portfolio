@@ -85,7 +85,7 @@ export const experience: ExperienceContent = {
         "Built responsive interfaces from mockups with reusable components and REST APIs.",
         "Worked on Node.js, Express and MongoDB backend features, including JWT authentication and middleware.",
       ],
-      stack: ["React", "Node.js", "Express", "MongoDB", "REST APIs"],
+      stack: ["React", "JavaScript", "Node.js", "Express", "MongoDB", "JWT", "REST APIs"],
     },
   ],
   education: [

@@ -19,7 +19,7 @@ const orders: readonly Order[] = [
 export function BrokerDrawing(): ReactElement {
   return (
     <Canvas>
-      <rect x={24} y={18} width={352} height={204} rx={10} className="fill-note-ink" />
+      <rect x={24} y={18} width={352} height={204} rx={10} className="fill-plate-ink" />
       {orders.map(({ price, buy, sell }, index) => {
         const y = 38 + index * 35;
         return (
@@ -30,7 +30,7 @@ export function BrokerDrawing(): ReactElement {
               width={buy}
               height={24}
               rx={3}
-              className="origin-[164px_0] fill-jade group-hover:scale-x-[0.8]"
+              className="origin-[164px_0] fill-plate-soft group-hover:scale-x-[0.8]"
             />
             <rect
               x={236}
@@ -38,9 +38,9 @@ export function BrokerDrawing(): ReactElement {
               width={sell}
               height={24}
               rx={3}
-              className="origin-[236px_0] fill-rose group-hover:scale-x-[1.12]"
+              className="origin-[236px_0] fill-plate-soft group-hover:scale-x-[1.12]"
             />
-            <text x={200} y={y + 17} textAnchor="middle" fontSize={15} className="fill-note-paper">
+            <text x={200} y={y + 17} textAnchor="middle" fontSize={15} className="fill-plate-paper">
               {price}
             </text>
           </g>

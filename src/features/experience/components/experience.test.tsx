@@ -18,10 +18,7 @@ test("lists the jobs and the education", () => {
     />,
   );
   const headings = screen.getAllByRole("heading", { level: 3 });
-  expect(headings.map((heading) => heading.textContent)).toEqual([
-    "Sample company",
-    "Earlier company",
-    "Education",
-  ]);
+  expect(headings.map((heading) => heading.textContent)).toEqual(["Sample company", "Education"]);
+  expect(screen.getAllByRole("tab")).toHaveLength(2);
   expect(screen.getByText("Sample University, Jun 2017 to Aug 2022")).toBeVisible();
 });

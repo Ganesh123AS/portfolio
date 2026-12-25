@@ -14,7 +14,7 @@ export function Section({ id, heading, intro, className, children }: SectionProp
   const headingId = `${id}-heading`;
   return (
     <section id={id} aria-labelledby={headingId} className={cn("page py-14 md:py-20", className)}>
-      <h2 id={headingId} className="section-title">
+      <h2 id={headingId} className="section-title light-up w-fit">
         {heading}
       </h2>
       {intro !== undefined && <p className="prose-width mt-4 text-lg text-ink-soft">{intro}</p>}

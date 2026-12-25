@@ -21,7 +21,7 @@ export function PersonSwitch({ person, onSwitch }: PersonSwitchProps): ReactElem
             key={name}
             className={cn(
               "flex min-h-11 cursor-pointer items-center gap-2 rounded-sm px-4 font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-engrave",
-              name === person ? "bg-engrave text-on-engrave" : "hover:text-engrave",
+              name === person ? "bg-panel text-on-panel" : "hover:text-engrave",
             )}
           >
             <input
