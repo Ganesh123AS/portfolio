@@ -17,7 +17,7 @@ export const homePage: HomeSource = {
         headline: "I build the screens banks run on.",
         role: "Ganesh Bhatt, Frontend Developer in Kathmandu",
         proof:
-          "For 3.5 years I have built KYC, remittance and core banking interfaces in React, Next.js and TypeScript.",
+          "For about 4 years I have built KYC, remittance and core banking interfaces in React, Next.js and TypeScript.",
       },
     },
     {

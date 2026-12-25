@@ -2,6 +2,7 @@ node_modules/
 build/
 dist/
 .react-router/
+.wrangler/
 *.tsbuildinfo
 coverage/
 playwright-report/

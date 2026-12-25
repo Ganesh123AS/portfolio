@@ -17,7 +17,7 @@ export const homePage: HomeSource = {
         headline: "बैंक चल्ने स्क्रिन म बनाउँछु।",
         role: "Ganesh Bhatt, काठमाडौँका फ्रन्टएन्ड डेभलपर",
         proof:
-          "साढे तीन वर्षदेखि म React, Next.js र TypeScript मा KYC, रेमिट्यान्स र कोर बैंकिङका इन्टरफेस बनाउँदै आएको छु।",
+          "करिब चार वर्षदेखि म React, Next.js र TypeScript मा KYC, रेमिट्यान्स र कोर बैंकिङका इन्टरफेस बनाउँदै आएको छु।",
       },
     },
     {
