@@ -4,8 +4,10 @@ import { describe, expect, test } from "vitest";
 import { ZodError } from "zod";
 
 import { cvFile } from "@/content/cv";
-import { homePage as english } from "@/content/en/home";
-import { homePage as nepali } from "@/content/ne/home";
+import { site as english } from "@/content/en/site";
+import { site as nepali } from "@/content/ne/site";
+import { pagePaths } from "@/content/page-paths";
+import { pageNameFromPathname, pageNames } from "@/core/content/pages";
 import { LocalContentRepository } from "@/infrastructure/content/local-content-repository";
 
 const repository = new LocalContentRepository();
@@ -15,7 +17,7 @@ describe("content", () => {
     "professional work comes before personal work in %s",
     (locale) => {
       const work = repository
-        .getHomePage(locale)
+        .getPage(locale, "work")
         .sections.find((section) => section.kind === "work");
       const projects = work?.kind === "work" ? work.content.projects : [];
       const isPersonal = projects.map(({ status }) =>
@@ -32,8 +34,35 @@ describe("content", () => {
     expect(file.toString("latin1")).not.toMatch(/tel:/);
   });
 
+  test("the home page highlights professional work only", () => {
+    const { sections } = repository.getHomePage("en");
+    expect(sections.map((section) => section.kind)).toEqual(["hero", "highlights"]);
+    const highlights = sections.find((section) => section.kind === "highlights");
+    const slugs = highlights?.content.projects.map((project) => project.slug);
+    expect(slugs?.slice(0, 3)).toEqual([
+      "core-banking-shell",
+      "account-opening-video-kyc",
+      "legal-remit",
+    ]);
+    expect(slugs).not.toContain("ordermesh");
+  });
+
+  test.each(pageNames)("the %s page has its own address and description", (name) => {
+    expect(pagePaths).toContainEqual({ en: `/${name}`, ne: `/ne/${name}` });
+    expect(pageNameFromPathname(`/${name}`)).toBe(name);
+    expect(pageNameFromPathname(`/ne/${name}/`)).toBe(name);
+    for (const locale of ["en", "ne"] as const) {
+      expect(repository.getPage(locale, name).intro).not.toBe("");
+    }
+  });
+
+  test.each(["/", "/ne", "/nothing", "/work/ordermesh"])("%s is not a main page", (path) => {
+    expect(pageNameFromPathname(path)).toBeUndefined();
+  });
+
   test("the home page leaves out the long case study text", () => {
     expect(JSON.stringify(repository.getHomePage("en"))).not.toContain("caseStudy");
+    expect(JSON.stringify(repository.getPage("en", "work"))).not.toContain("caseStudy");
   });
 
   test("every case study exists in both languages", () => {
@@ -55,9 +84,10 @@ describe("content", () => {
   });
 
   test.each([
-    ["a missing title", { ...english, title: undefined }],
+    ["a missing title", { ...english, home: { ...english.home, title: undefined } }],
     ["an unknown field", { ...english, extra: true }],
-    ["an empty page", { ...english, sections: [] }],
+    ["an empty page", { ...english, home: { ...english.home, sections: [] } }],
+    ["a missing page", { ...english, pages: { ...english.pages, skills: undefined } }],
     ["an insecure link", JSON.parse(JSON.stringify(english).replaceAll("https:", "http:"))],
   ])("%s stops the build", (_name, broken: unknown) => {
     expect(() => new LocalContentRepository({ en: broken, ne: nepali })).toThrow(ZodError);

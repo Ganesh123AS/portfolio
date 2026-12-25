@@ -1,12 +1,17 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
+import { pageNames } from "@/core/content/pages";
 import { LocalLink } from "@/i18n/local-link";
+import { LocalNavLink } from "@/i18n/local-nav-link";
 
 import { LanguageSwitch } from "./language-switch";
 import { ThemeToggle } from "./theme-toggle";
 
-const links = ["work", "experience", "skills", "contact"] as const;
+const links = [
+  { name: "home", to: "/" },
+  ...pageNames.map((name) => ({ name, to: `/${name}` }) as const),
+] as const;
 
 export function SiteHeader(): ReactElement {
   const { t } = useTranslation();
@@ -24,14 +29,16 @@ export function SiteHeader(): ReactElement {
           className="max-md:order-last max-md:-mx-2 max-md:w-full md:ml-auto"
         >
           <ul className="flex flex-wrap">
-            {links.map((link) => (
-              <li key={link}>
-                <LocalLink
-                  to={`/#${link}`}
-                  className="flex min-h-11 items-center px-2 font-medium text-ink-soft hover:text-engrave sm:px-3"
+            {links.map(({ name, to }) => (
+              <li key={name}>
+                <LocalNavLink
+                  to={to}
+                  end={to === "/"}
+                  prefetch="intent"
+                  className="flex min-h-11 items-center border-b-2 border-transparent px-2 font-medium text-ink-soft hover:text-engrave aria-[current=page]:border-engrave aria-[current=page]:text-ink sm:px-3"
                 >
-                  {t(`nav.${link}`)}
-                </LocalLink>
+                  {t(`nav.${name}`)}
+                </LocalNavLink>
               </li>
             ))}
           </ul>

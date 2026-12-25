@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { pageNames } from "./pages";
+
 const text = z.string().trim().min(1);
 const webAddress = z.url({ protocol: /^https$/ });
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -121,8 +123,10 @@ export const heroContentSchema = z
   .readonly();
 
 export const workSourceSchema = z
-  .strictObject({ heading: text, intro: text, projects: z.array(projectSchema).min(1).readonly() })
+  .strictObject({ heading: text, projects: z.array(projectSchema).min(1).readonly() })
   .readonly();
+
+export const highlightsSourceSchema = z.strictObject({ heading: text, intro: text }).readonly();
 
 export const labContentSchema = z
   .strictObject({
@@ -163,6 +167,7 @@ const id = slug;
 
 export const sectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("hero"), id, content: heroContentSchema }),
+  z.strictObject({ kind: z.literal("highlights"), id, content: highlightsSourceSchema }),
   z.strictObject({ kind: z.literal("work"), id, content: workSourceSchema }),
   z.strictObject({ kind: z.literal("lab"), id, content: labContentSchema }),
   z.strictObject({ kind: z.literal("experience"), id, content: experienceContentSchema }),
@@ -171,11 +176,18 @@ export const sectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("contact"), id, content: contactContentSchema }),
 ]);
 
-export const homeSourceSchema = z
-  .strictObject({
-    title: text,
-    description: text.max(170),
+const sections = z.array(sectionSchema).min(1).readonly();
+const description = text.max(170);
 
-    sections: z.array(sectionSchema).min(1).readonly(),
+export const homeSourceSchema = z.strictObject({ title: text, description, sections }).readonly();
+
+export const pageSourceSchema = z
+  .strictObject({ heading: text, intro: description, sections })
+  .readonly();
+
+export const siteSourceSchema = z
+  .strictObject({
+    home: homeSourceSchema,
+    pages: z.record(z.enum(pageNames), pageSourceSchema).readonly(),
   })
   .readonly();

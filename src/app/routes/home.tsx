@@ -1,10 +1,8 @@
 import type { ReactElement } from "react";
 
-import { contactSender } from "@/composition/contact";
 import { homePageReader } from "@/composition/content";
 import type { HomePage } from "@/core/content/types";
 import { type Locale, localeFromPathname } from "@/core/locale";
-import { ContactSenderContext } from "@/features/contact";
 
 import { createSection } from "../sections";
 import { buildMeta, hiddenPageMeta } from "../seo";
@@ -32,14 +30,10 @@ export function meta({ loaderData }: Route.MetaArgs): Route.MetaDescriptors {
     path: "/",
     title: page.title,
     description: page.description,
-    kind: "website",
+    kind: "profile",
   });
 }
 
 export default function Home({ loaderData }: Route.ComponentProps): ReactElement {
-  return (
-    <ContactSenderContext value={contactSender}>
-      {loaderData.page.sections.map((section) => createSection(section))}
-    </ContactSenderContext>
-  );
+  return <>{loaderData.page.sections.map((section) => createSection(section))}</>;
 }

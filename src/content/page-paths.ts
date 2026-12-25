@@ -1,11 +1,12 @@
-import { homePage } from "./en/home";
+import { pageNames } from "../core/content/pages";
+import { projects } from "./en/projects";
 
-const pages = homePage.sections.flatMap((section): string[] => {
-  if (section.kind !== "work") return [];
-  return section.content.projects
+const pages = [
+  ...pageNames.map((name) => `/${name}`),
+  ...projects
     .filter((project) => project.tier === "case-study")
-    .map((project) => `/work/${project.slug}`);
-});
+    .map((project) => `/work/${project.slug}`),
+];
 
 export interface PagePath {
   readonly en: string;

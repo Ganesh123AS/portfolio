@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { ProjectSummary, SectionProps } from "@/core/content/types";
+import { isPersonalProject } from "@/core/content/projects";
+import type { SectionProps } from "@/core/content/types";
 import { Section } from "@/shared/ui/section";
 
 import { LeadProject } from "./lead-project";
@@ -9,17 +10,13 @@ import { ProjectLinks } from "./project-links";
 import { ProjectRow } from "./project-row";
 import { ProjectStatus } from "./project-status";
 
-function isPersonal({ status }: ProjectSummary): boolean {
-  return status === "public-code" || status === "in-development";
-}
-
 export function Work({ id, content }: SectionProps<"work">): ReactElement {
   const { t } = useTranslation("home");
-  const [lead, ...professional] = content.projects.filter((project) => !isPersonal(project));
-  const personal = content.projects.filter(isPersonal);
+  const [lead, ...professional] = content.projects.filter((project) => !isPersonalProject(project));
+  const personal = content.projects.filter(isPersonalProject);
 
   return (
-    <Section id={id} heading={content.heading} intro={content.intro}>
+    <Section id={id} heading={content.heading}>
       <div className="mt-10">
         {lead !== undefined && <LeadProject project={lead} />}
         <div className="mt-6">

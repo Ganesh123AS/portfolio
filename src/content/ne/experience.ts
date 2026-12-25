@@ -48,7 +48,7 @@ const jobs: Readonly<Record<string, JobTranslation>> = {
 };
 
 export const experience: ExperienceContent = {
-  heading: "अनुभव",
+  heading: "मैले काम गरेका ठाउँ",
   jobs: english.jobs.map((job) => ({ ...job, ...jobs[job.company] })),
   education: english.education.map((item, index) => ({
     ...item,

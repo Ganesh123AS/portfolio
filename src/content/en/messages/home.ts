@@ -33,6 +33,7 @@ export const home = {
     readCase: "Read the case study",
     tryDemo: "Try the demo",
     personal: "Personal and open source",
+    all: "See all my work",
   },
   lab: {
     open: "Open the demo",

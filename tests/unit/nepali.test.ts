@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 
-import { homePage as english } from "@/content/en/home";
 import { messages as englishMessages } from "@/content/en/messages";
-import { homePage as nepali } from "@/content/ne/home";
+import { site as english } from "@/content/en/site";
 import { messages as nepaliMessages } from "@/content/ne/messages";
+import { site as nepali } from "@/content/ne/site";
 
 const neverShownAsText = new Set([
   "slug",
@@ -59,7 +59,7 @@ function isLeftInEnglish({ value }: Text): boolean {
 }
 
 describe("Nepali", () => {
-  test("every text on the home page and in the case studies is translated", () => {
+  test("every text on every page and in the case studies is translated", () => {
     expect(collectTexts(nepali).filter(isLeftInEnglish)).toEqual([]);
   });
 
@@ -69,7 +69,7 @@ describe("Nepali", () => {
 
   test("the name stays the same in both languages", () => {
     expect(nepaliMessages.common.siteName).toBe("Ganesh Bhatt");
-    expect(nepali.title).toContain("Ganesh Bhatt");
+    expect(nepali.home.title).toContain("Ganesh Bhatt");
     expect(JSON.stringify([nepali, nepaliMessages])).not.toContain("गणेश");
   });
 

@@ -1,7 +1,7 @@
 import type { ExperienceContent } from "@/core/content/types";
 
 export const experience: ExperienceContent = {
-  heading: "Experience",
+  heading: "Where I have worked",
   jobs: [
     {
       company: "Ureka Systems",

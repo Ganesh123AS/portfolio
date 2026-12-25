@@ -5,10 +5,11 @@ import { Experience } from "@/features/experience";
 import { Hero } from "@/features/hero";
 import { Lab } from "@/features/lab";
 import { Skills } from "@/features/skills";
-import { Work } from "@/features/work";
+import { Highlights, Work } from "@/features/work";
 
 export const createSection = createSectionFactory({
   hero: Hero,
+  highlights: Highlights,
   work: Work,
   lab: Lab,
   experience: Experience,

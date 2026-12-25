@@ -49,7 +49,7 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
         />
         <div className="page pt-6 pb-14">
           <Button asChild variant="link" className="-ml-3 px-3">
-            <LocalLink to="/#work">
+            <LocalLink to="/work">
               <ArrowLeft aria-hidden="true" />
               {t("back")}
             </LocalLink>

@@ -3,6 +3,7 @@ export const common = {
   skipToContent: "Skip to content",
   nav: {
     label: "Main",
+    home: "Home",
     work: "Work",
     lab: "Lab",
     experience: "Experience",

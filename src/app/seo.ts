@@ -17,7 +17,7 @@ export interface PageSeo {
   readonly path: string;
   readonly title: string;
   readonly description: string;
-  readonly kind: "website" | "article";
+  readonly kind: "profile" | "page" | "article";
 }
 
 type JsonLd = Readonly<Record<string, unknown>>;
@@ -61,17 +61,21 @@ function describePage(page: PageSeo): JsonLd {
     inLanguage: [...locales],
     publisher: { "@id": personId },
   };
-  const content: JsonLd =
-    page.kind === "website"
-      ? { "@type": "ProfilePage", "@id": url, url, mainEntity: { "@id": personId } }
-      : { "@type": "Article", "@id": url, url, author: { "@id": personId } };
+  const person = { "@id": personId };
+  const contents: Readonly<Record<PageSeo["kind"], JsonLd>> = {
+    profile: { "@type": "ProfilePage", mainEntity: person },
+    page: { "@type": "WebPage", about: person },
+    article: { "@type": "Article", author: person },
+  };
   return {
     "@context": "https://schema.org",
     "@graph": [
       website,
       describePerson(),
       {
-        ...content,
+        ...contents[page.kind],
+        "@id": url,
+        url,
         name: page.title,
         headline: page.title,
         description: page.description,
@@ -104,7 +108,7 @@ export function buildMeta(page: PageSeo): MetaDescriptor[] {
       hrefLang: "x-default",
       href: absoluteUrl(page.path),
     },
-    { property: "og:type", content: page.kind },
+    { property: "og:type", content: page.kind === "article" ? "article" : "website" },
     { property: "og:site_name", content: "Ganesh Bhatt" },
     { property: "og:title", content: page.title },
     { property: "og:description", content: page.description },

@@ -37,6 +37,7 @@ export const home: TranslationOf<typeof english> = {
     readCase: "केस स्टडी पढ्नुहोस्",
     tryDemo: "डेमो चलाउनुहोस्",
     personal: "व्यक्तिगत र ओपन सोर्स",
+    all: "मेरा सबै काम हेर्नुहोस्",
   },
   lab: {
     open: "डेमो खोल्नुहोस्",

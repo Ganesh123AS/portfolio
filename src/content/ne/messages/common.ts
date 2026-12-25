@@ -7,6 +7,7 @@ export const common: TranslationOf<typeof english> = {
   skipToContent: "सीधै मुख्य सामग्रीमा जानुहोस्",
   nav: {
     label: "मुख्य मेनु",
+    home: "गृहपृष्ठ",
     work: "काम",
     lab: "प्रयोगशाला",
     experience: "अनुभव",

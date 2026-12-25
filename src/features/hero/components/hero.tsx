@@ -26,10 +26,10 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
           <p className="prose-width mt-3 text-lg text-ink-soft">{content.proof}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild variant="main" size="lg">
-              <LocalLink to="/#work">{t("hero.seeWork")}</LocalLink>
+              <LocalLink to="/work">{t("hero.seeWork")}</LocalLink>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <LocalLink to="/#contact">{t("hero.contact")}</LocalLink>
+              <LocalLink to="/contact">{t("hero.contact")}</LocalLink>
             </Button>
             <Button asChild variant="outline" size="lg">
               <a href={content.cv} download>

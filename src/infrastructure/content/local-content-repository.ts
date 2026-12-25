@@ -1,15 +1,23 @@
-import { homePage as en } from "@/content/en/home";
-import { homePage as ne } from "@/content/ne/home";
-import type { CaseStudyReader, HomePageReader } from "@/core/content/content-repository";
-import { homeSourceSchema } from "@/core/content/schemas";
+import { site as en } from "@/content/en/site";
+import { site as ne } from "@/content/ne/site";
+import type {
+  CaseStudyReader,
+  HomePageReader,
+  SitePageReader,
+} from "@/core/content/content-repository";
+import type { PageName } from "@/core/content/pages";
+import { isPersonalProject } from "@/core/content/projects";
+import { siteSourceSchema } from "@/core/content/schemas";
 import type {
   CaseStudyProject,
   CaseStudySummary,
   HomePage,
-  HomeSource,
   Project,
   ProjectSummary,
   SectionConfig,
+  SectionSource,
+  SitePage,
+  SiteSource,
 } from "@/core/content/types";
 import { defaultLocale, type Locale } from "@/core/locale";
 
@@ -28,25 +36,30 @@ function summarize(project: Project): ProjectSummary {
   return isCaseStudy(project) ? summarizeCaseStudy(project) : project;
 }
 
-function toSection(section: HomeSource["sections"][number]): SectionConfig {
-  if (section.kind !== "work") return section;
-  const { content } = section;
-  return { ...section, content: { ...content, projects: content.projects.map(summarize) } };
+function listProjects({ pages }: SiteSource): readonly Project[] {
+  return pages.work.sections.flatMap((section) =>
+    section.kind === "work" ? section.content.projects : [],
+  );
 }
 
-export class LocalContentRepository implements HomePageReader, CaseStudyReader {
-  readonly #pages: Readonly<Record<Locale, HomeSource>>;
+export class LocalContentRepository implements HomePageReader, SitePageReader, CaseStudyReader {
+  readonly #sites: Readonly<Record<Locale, SiteSource>>;
 
   constructor(content: ContentByLocale = { en, ne }) {
-    this.#pages = {
-      en: homeSourceSchema.parse(content.en),
-      ne: homeSourceSchema.parse(content.ne),
+    this.#sites = {
+      en: siteSourceSchema.parse(content.en),
+      ne: siteSourceSchema.parse(content.ne),
     };
   }
 
   getHomePage(locale: Locale): HomePage {
-    const page = this.#pages[locale];
-    return { ...page, sections: page.sections.map(toSection) };
+    const { home } = this.#sites[locale];
+    return { ...home, sections: this.#fillSections(locale, home.sections) };
+  }
+
+  getPage(locale: Locale, name: PageName): SitePage {
+    const page = this.#sites[locale].pages[name];
+    return { ...page, name, sections: this.#fillSections(locale, page.sections) };
   }
 
   getCaseStudy(locale: Locale, slug: string): CaseStudyProject | undefined {
@@ -65,8 +78,20 @@ export class LocalContentRepository implements HomePageReader, CaseStudyReader {
   }
 
   #caseStudies(locale: Locale): readonly CaseStudyProject[] {
-    return this.#pages[locale].sections.flatMap((section) =>
-      section.kind === "work" ? section.content.projects.filter(isCaseStudy) : [],
-    );
+    return listProjects(this.#sites[locale]).filter(isCaseStudy);
+  }
+
+  #fillSections(locale: Locale, sections: readonly SectionSource[]): readonly SectionConfig[] {
+    const projects = listProjects(this.#sites[locale]).map(summarize);
+    return sections.map((section): SectionConfig => {
+      if (section.kind === "work") {
+        return { ...section, content: { ...section.content, projects } };
+      }
+      if (section.kind === "highlights") {
+        const highlighted = projects.filter((project) => !isPersonalProject(project));
+        return { ...section, content: { ...section.content, projects: highlighted } };
+      }
+      return section;
+    });
   }
 }
