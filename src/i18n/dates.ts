@@ -37,6 +37,32 @@ export const nepaliMonths: Readonly<Record<Locale, readonly string[]>> = {
   ne: ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"],
 };
 
+interface WeekdayName {
+  readonly long: string;
+  readonly short: string;
+}
+
+export const weekdays: Readonly<Record<Locale, readonly WeekdayName[]>> = {
+  en: [
+    { long: "Sunday", short: "Sun" },
+    { long: "Monday", short: "Mon" },
+    { long: "Tuesday", short: "Tue" },
+    { long: "Wednesday", short: "Wed" },
+    { long: "Thursday", short: "Thu" },
+    { long: "Friday", short: "Fri" },
+    { long: "Saturday", short: "Sat" },
+  ],
+  ne: [
+    { long: "आइतबार", short: "आइत" },
+    { long: "सोमबार", short: "सोम" },
+    { long: "मङ्गलबार", short: "मङ्गल" },
+    { long: "बुधबार", short: "बुध" },
+    { long: "बिहीबार", short: "बिही" },
+    { long: "शुक्रबार", short: "शुक्र" },
+    { long: "शनिबार", short: "शनि" },
+  ],
+};
+
 const nepaliZero = 0x0966;
 
 export function localizeDigits(text: string | number, locale: Locale): string {

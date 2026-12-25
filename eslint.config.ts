@@ -51,6 +51,7 @@ export default defineConfig(
     },
     rules: {
       "local/no-comments": "error",
+      "jsx-a11y/no-noninteractive-element-to-interactive-role": ["error", { table: ["grid"] }],
       "@typescript-eslint/explicit-function-return-type": [
         "error",
         { allowExpressions: true, allowTypedFunctionExpressions: true },
