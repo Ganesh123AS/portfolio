@@ -1,5 +1,5 @@
 import { BrowserRouter as Router } from 'react-router-dom';
-import { Navbar, Hero, About, Experience, Tech, Works, Feedbacks, Contact, StarsCanvas } from "./components/index";
+import { Navbar, Hero, About, Experience, Tech, Works, Contact, StarsCanvas } from "./components/index";
 
 const App = () => {
   return (
@@ -13,7 +13,6 @@ const App = () => {
         <Experience />
         <Tech />
         <Works />
-        <Feedbacks />
         <div className="relative z-0">
           <Contact />
           <StarsCanvas />
