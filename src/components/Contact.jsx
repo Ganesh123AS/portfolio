@@ -9,9 +9,9 @@ import { slideIn } from "../utils/motion";
 import { toast } from "react-toastify";
 
 
-// template_key = template_jgtw25u
-// service_key = service_di6b3ei
-// public_key = EN21ctmXF8A4N_MZS
+// template_key = template_8n9bvdz
+// service_key = service_7pg9yuo
+// public_key = iwD288HB0jQUN5w7c
 
 
 const Contact = () => {
@@ -35,16 +35,16 @@ const Contact = () => {
     setLoading(true);
 
     emailjs.send(
-      "service_di6b3ei",
-      "template_jgtw25u",
+      "service_7pg9yuo",
+      "template_8n9bvdz",
       {
         from_name: form.name,
-        to_name: "Ganesh",
-        from_email: form.email,
-        to_email: "ganeshbhatt818@gmail.com",
-        message: form.message,
+        user_name: form.name,
+        user_email: form.email,
+        reply_to: form.email,
+        user_msg: form.message,
       },
-      "EN21ctmXF8A4N_MZS",
+      "iwD288HB0jQUN5w7c",
     )
     .then(() => {
       setLoading(false);
