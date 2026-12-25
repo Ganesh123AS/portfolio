@@ -1,18 +1,18 @@
-import { Link, type LinkProps } from "react-router";
+import Link, { type LinkProps } from "next/link";
 import { cn } from "cn";
 import { ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 
 export interface ArrowLinkProps {
-  readonly to: LinkProps["to"];
+  readonly href: LinkProps["href"];
   readonly children: string;
   readonly className?: string;
 }
 
-export function ArrowLink({ to, children, className }: ArrowLinkProps): ReactElement {
+export function ArrowLink({ href, children, className }: ArrowLinkProps): ReactElement {
   return (
     <Link
-      to={to}
+      href={href}
       className={cn("group inline-flex items-center gap-1 font-semibold text-on-panel", className)}
     >
       <span className="flex h-12 items-center rounded-full bg-panel px-8">{children}</span>

@@ -1,11 +1,19 @@
 import { describe, expect, test } from "vitest";
 
+import { codeReader } from "@/composition/code";
 import { binarySearch } from "@/features/hero/algorithms/binary-search";
 import { LruCache } from "@/features/hero/algorithms/lru-cache";
 import { mergeSort } from "@/features/hero/algorithms/merge-sort";
 import { shortestPath } from "@/features/hero/algorithms/shortest-path";
 import { twoSum } from "@/features/hero/algorithms/two-sum";
 import { hasValidBrackets } from "@/features/hero/algorithms/valid-brackets";
+
+test("the card behind the computer gets the real source files", () => {
+  const code = codeReader.readColumns();
+  expect(code).toHaveLength(3);
+  expect(code.join()).toContain("export function binarySearch");
+  expect(code.join()).toContain("export class LruCache");
+});
 
 describe("the code shown behind the computer works", () => {
   test("binary search finds every item and reports a missing one", () => {

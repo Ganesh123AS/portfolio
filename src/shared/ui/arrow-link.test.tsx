@@ -6,6 +6,6 @@ import { renderOnSite } from "@tests/support/render-on-site";
 import { ArrowLink } from "./arrow-link";
 
 test("is one link with its own text", () => {
-  renderOnSite(<ArrowLink to="/work">काम</ArrowLink>);
+  renderOnSite(<ArrowLink href="/work">काम</ArrowLink>);
   expect(screen.getByRole("link", { name: "काम" })).toHaveAttribute("href", "/work");
 });

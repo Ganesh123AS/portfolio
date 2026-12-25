@@ -32,8 +32,9 @@ const noComments: Rule.RuleModule = {
 
 export default defineConfig(
   globalIgnores([
-    "build",
-    ".react-router",
+    "out",
+    ".next",
+    "next-env.d.ts",
     ".wrangler",
     "playwright-report",
     "test-results",
@@ -55,10 +56,6 @@ export default defineConfig(
       "@typescript-eslint/explicit-function-return-type": [
         "error",
         { allowExpressions: true, allowTypedFunctionExpressions: true },
-      ],
-      "@typescript-eslint/only-throw-error": [
-        "error",
-        { allow: [{ from: "package", package: "react-router", name: "DataWithResponseInit" }] },
       ],
       "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
       "@typescript-eslint/no-unsafe-type-assertion": "error",

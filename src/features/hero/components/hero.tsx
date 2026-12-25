@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { Download } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,9 +36,9 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
             </div>
             <div className="mt-10 grid items-center gap-x-12 gap-y-8 lg:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <div className="flex flex-wrap items-center gap-3">
-                <ArrowLink to="/work">{t("hero.seeWork")}</ArrowLink>
+                <ArrowLink href="/work">{t("hero.seeWork")}</ArrowLink>
                 <Button asChild variant="outline" size="lg">
-                  <Link to="/contact">{t("hero.contact")}</Link>
+                  <Link href="/contact">{t("hero.contact")}</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
                   <a href={content.cv} download>

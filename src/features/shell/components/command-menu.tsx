@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { type KeyboardEvent, type ReactElement, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useRouter } from "next/navigation";
 
 import { pageNames } from "@/core/content/pages";
 import { nextLocale } from "@/core/locale";
@@ -25,7 +25,7 @@ function openLink(href: string, download?: string): void {
 export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
   const { t } = useTranslation();
   const { locale, setLocale } = useLanguage();
-  const navigate = useNavigate();
+  const router = useRouter();
   const { theme, setTheme } = useTheme();
   const dialog = useRef<HTMLDialogElement>(null);
   const listId = useId();
@@ -41,7 +41,7 @@ export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
       id: name,
       label: t(`nav.${name}`),
       run: () => {
-        void navigate(name === "home" ? "/" : `/${name}`);
+        router.push(name === "home" ? "/" : `/${name}`);
       },
     })),
     {

@@ -12,3 +12,4 @@ export const homePageReader: HomePageReader = repository;
 export const sitePageReader: SitePageReader = repository;
 export const demoReader: DemoReader = repository;
 export const caseStudyReader: CaseStudyReader = repository;
+export const pagePaths: readonly string[] = repository.listPagePaths();

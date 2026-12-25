@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink, Lock } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -43,7 +43,7 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
       <header className="group">
         <div className="page pt-6 pb-14">
           <Button asChild variant="link" className="-ml-3 px-3">
-            <Link to="/work">
+            <Link href="/work">
               <ArrowLeft aria-hidden="true" />
               {t("back")}
             </Link>
@@ -123,7 +123,7 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
         <nav aria-label={t("next")} className="border-t pt-8">
           <p className="text-ink-soft">{t("next")}</p>
           <Link
-            to={`/work/${next.slug}`}
+            href={`/work/${next.slug}`}
             className="mt-1 inline-flex min-h-11 items-center gap-3 font-display text-2xl font-bold hover:text-engrave md:text-4xl"
           >
             {next.name}

@@ -77,7 +77,6 @@ export function findViolations(edges: readonly ImportEdge[]): string[] {
         ? [`${line}: ${layer} may only use zod`]
         : [];
     }
-    if (edge.to.startsWith("app/+types") || edge.to.includes("/+types/")) return [];
     if (!(allowed[layer] ?? []).includes(layerOf(edge.to))) {
       return [`${line}: ${layer} may not import ${layerOf(edge.to)}`];
     }
@@ -127,9 +126,7 @@ describe("architecture", () => {
   test("core reads no browser, network or environment", () => {
     const offenders = code
       .filter((file) => layerOf(file.path) === "core")
-      .filter((file) =>
-        /\bfetch\(|\bwindow\.|\bdocument\.|import\.meta\.env|process\.env/.test(file.text),
-      )
+      .filter((file) => /\bfetch\(|\bwindow\.|\bdocument\.|process\.env/.test(file.text))
       .map((file) => file.path);
     expect(offenders).toEqual([]);
   });
@@ -137,7 +134,7 @@ describe("architecture", () => {
   test("the environment is read only in composition", () => {
     const offenders = code
       .filter((file) => layerOf(file.path) !== "composition")
-      .filter((file) => /import\.meta\.env|process\.env/.test(file.text))
+      .filter((file) => /process\.env/.test(file.text))
       .map((file) => file.path);
     expect(offenders).toEqual([]);
   });
@@ -169,10 +166,7 @@ describe("the import rules catch a broken import", () => {
       edge("features/contact/form.tsx", "infrastructure/contact/email"),
     ],
     ["a feature importing another feature", edge("features/hero/index.ts", "features/work")],
-    [
-      "the app reaching inside a feature",
-      edge("app/routes/home.tsx", "features/hero/components/hero"),
-    ],
+    ["the app reaching inside a feature", edge("app/page.tsx", "features/hero/components/hero")],
   ])("%s", (_name, broken) => {
     expect(findViolations([broken])).toHaveLength(1);
   });

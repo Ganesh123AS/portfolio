@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { ArrowLeft, Code, FlaskConical, RotateCcw } from "lucide-react";
 import { Fragment, type ReactElement, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +22,7 @@ export function DemoPage({ demo, children }: DemoPageProps): ReactElement {
       <header className="border-b">
         <div className="page pt-6 pb-8">
           <Button asChild variant="link" className="-ml-3 px-3">
-            <Link to="/lab">
+            <Link href="/lab">
               <ArrowLeft aria-hidden="true" />
               {t("back")}
             </Link>

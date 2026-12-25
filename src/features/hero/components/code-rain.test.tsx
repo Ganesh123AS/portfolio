@@ -4,10 +4,15 @@ import { expect, test } from "vitest";
 
 import { renderOnSite } from "@tests/support/render-on-site";
 
+import { CodeColumnsContext } from "../code-columns-context";
 import { CodeRain } from "./code-rain";
 
-test("shows real code as decoration and can be stopped", async () => {
-  const { container } = renderOnSite(<CodeRain />);
+test("shows the code as decoration and can be stopped", async () => {
+  const { container } = renderOnSite(
+    <CodeColumnsContext value={["function binarySearch", "class LruCache"]}>
+      <CodeRain />
+    </CodeColumnsContext>,
+  );
   const rain = container.querySelector("[aria-hidden=true]");
   expect(rain).toHaveTextContent("function binarySearch");
   expect(rain).toHaveTextContent("class LruCache");

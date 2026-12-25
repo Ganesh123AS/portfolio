@@ -1,5 +1,6 @@
-build
-.react-router
+out
+.next
+next-env.d.ts
 package-lock.json
 public
 playwright-report

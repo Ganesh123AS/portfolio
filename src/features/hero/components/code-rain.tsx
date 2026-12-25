@@ -1,14 +1,15 @@
 import { cn } from "cn";
 import { Pause, Play } from "lucide-react";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 
-import { codeColumns } from "../code-columns";
+import { CodeColumnsContext } from "../code-columns-context";
 
 export function CodeRain(): ReactElement {
   const { t } = useTranslation("home");
+  const codeColumns = use(CodeColumnsContext);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const Icon = isPaused ? Play : Pause;
 

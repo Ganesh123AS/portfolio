@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -23,7 +23,7 @@ export function ProjectTile({ project }: ProjectTileProps): ReactElement {
   function renderName(): ReactElement | string {
     if (isCaseStudy) {
       return (
-        <Link to={`/work/${slug}`} className={coverTile}>
+        <Link href={`/work/${slug}`} className={coverTile}>
           {name}
         </Link>
       );

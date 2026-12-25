@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { cn } from "cn";
 import { type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -51,7 +51,7 @@ export function Skills({ id, content }: SectionProps<"skills">): ReactElement {
                 <p className="mt-2 text-ink-soft">
                   {t("skills.proof")}{" "}
                   <Link
-                    to={group.proof.to}
+                    href={group.proof.to}
                     className="inline-flex min-h-11 items-center font-semibold text-engrave underline underline-offset-4"
                   >
                     {group.proof.label}

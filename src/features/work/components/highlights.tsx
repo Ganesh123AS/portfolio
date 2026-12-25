@@ -29,7 +29,7 @@ export function Highlights({ id, content }: SectionProps<"highlights">): ReactEl
             ))}
           </ul>
         </div>
-        <ArrowLink to="/work" className="mt-6">
+        <ArrowLink href="/work" className="mt-6">
           {t("work.all")}
         </ArrowLink>
       </Section>

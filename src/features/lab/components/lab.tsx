@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ export function Lab({ id, content }: SectionProps<"lab">): ReactElement {
         {content.demos.map((demo) => (
           <li key={demo.slug} className="rise">
             <Link
-              to={`/lab/${demo.slug}`}
+              href={`/lab/${demo.slug}`}
               className="invert-card group flex min-h-72 flex-col justify-between rounded-xl border bg-surface p-6 md:p-7"
             >
               <span>

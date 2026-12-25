@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,7 +32,7 @@ export function SkillUsesPanel({ skill, uses }: SkillUsesPanelProps): ReactEleme
               {matches.map((use) => (
                 <li key={use.name} className="lg:border-b lg:last:border-0">
                   <Link
-                    to={use.to}
+                    href={use.to}
                     className="group flex min-h-11 items-center justify-between gap-3 text-lg underline-offset-4 hover:underline"
                   >
                     {use.name}

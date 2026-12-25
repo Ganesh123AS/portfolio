@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import { ArrowRight, ExternalLink, FlaskConical } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,7 @@ export function ProjectLinks({ project }: ProjectLinksProps): ReactElement | nul
     <div className="-ml-3 flex flex-wrap gap-x-1">
       {isCaseStudy && (
         <Button asChild variant="link" className="px-3">
-          <Link to={`/work/${project.slug}`}>
+          <Link href={`/work/${project.slug}`}>
             {t("work.readCase")}
             <span className="sr-only">: {project.name}</span>
             <ArrowRight aria-hidden="true" />
@@ -30,7 +30,7 @@ export function ProjectLinks({ project }: ProjectLinksProps): ReactElement | nul
       )}
       {demo !== undefined && (
         <Button asChild variant="link" className="px-3">
-          <Link to={`/lab/${demo}`}>
+          <Link href={`/lab/${demo}`}>
             <FlaskConical aria-hidden="true" />
             {t("work.tryDemo")}
             <span className="sr-only">: {project.name}</span>

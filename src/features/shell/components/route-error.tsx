@@ -1,15 +1,10 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { isRouteErrorResponse, useRouteError } from "react-router";
 
 import { Button } from "@/shared/ui/button";
 
-import { NotFound } from "./not-found";
-
 export function RouteError(): ReactElement {
   const { t } = useTranslation();
-  const error = useRouteError();
-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />;
 
   return (
     <div role="alert" className="page py-24">

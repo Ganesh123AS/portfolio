@@ -1,76 +1,52 @@
 import { render, type RenderResult } from "@testing-library/react";
-import type { ComponentType, ReactElement } from "react";
-import {
-  createRoutesStub,
-  type LoaderFunctionArgs,
-  Meta,
-  type MetaArgs,
-  type MetaDescriptor,
-  Outlet,
-  type ShouldRevalidateFunctionArgs,
-} from "react-router";
+import type { ReactElement } from "react";
 
-import * as caseStudy from "@/app/routes/case-study";
-import * as demo from "@/app/routes/demo";
-import * as home from "@/app/routes/home";
-import * as notFound from "@/app/routes/not-found";
-import * as layout from "@/app/routes/site-layout";
-import * as sitePage from "@/app/routes/site-page";
+import SitePage from "@/app/[page]/page";
+import { SiteShell } from "@/app/_site/site-shell";
+import Demo from "@/app/lab/[slug]/page";
+import NotFound from "@/app/not-found";
+import Home from "@/app/page";
+import CaseStudy from "@/app/work/[slug]/page";
 import { pageNames } from "@/core/content/pages";
-import { defaultLocale, type Locale } from "@/core/locale";
-import { LanguageProvider } from "@/i18n/language-provider";
-import { ThemeProvider } from "@/shared/theme";
+import { defaultLocale, inEveryLocale, type Locale } from "@/core/locale";
+import { loadMessages } from "@/i18n/load-messages";
 
-type StubRoute = Parameters<typeof createRoutesStub>[0][number];
+import { goTo, navigationModule, PageNotFound } from "./navigation";
 
-interface PageRenderer {
-  render(props: object): ReactElement | null;
+const messages = inEveryLocale((locale) => loadMessages(locale, ["common", "home", "caseStudy"]));
+
+async function openPage(path: string): Promise<ReactElement> {
+  const [, first = "", slug] = path.split("/");
+  if (first === "") return <Home />;
+  if (slug === undefined) return SitePage({ params: Promise.resolve({ page: first }) });
+  const params = Promise.resolve({ slug });
+  return first === "work" ? CaseStudy({ params }) : Demo({ params });
 }
 
-interface RouteModule {
-  readonly default: PageRenderer["render"];
-  readonly ErrorBoundary?: ComponentType;
-  loader?(args: LoaderFunctionArgs): unknown;
-  meta?(args: MetaArgs): MetaDescriptor[] | undefined;
-  shouldRevalidate?(args: ShouldRevalidateFunctionArgs): boolean;
+async function openPageOrExplain(path: string): Promise<ReactElement> {
+  try {
+    return await openPage(path);
+  } catch (error) {
+    if (error instanceof PageNotFound) return <NotFound />;
+    throw error;
+  }
 }
 
-function toStub({ default: Component, ...module }: RouteModule, place: StubRoute): StubRoute {
-  return { ...place, ...module, Component };
-}
-
-function Root(): ReactElement {
-  return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <Meta />
-        <Outlet />
-      </LanguageProvider>
-    </ThemeProvider>
+export async function renderSite(
+  path: string,
+  locale: Locale = defaultLocale,
+): Promise<RenderResult> {
+  const paths = [...new Set(["/", ...pageNames.map((name) => `/${name}`), path])];
+  const pages = new Map(
+    await Promise.all(paths.map(async (each) => [each, await openPageOrExplain(each)] as const)),
   );
-}
 
-const Site = createRoutesStub([
-  {
-    id: "root",
-    path: "/",
-    Component: Root,
-    children: [
-      toStub(layout, {
-        id: "layout",
-        children: [
-          toStub(home, { id: "home", index: true }),
-          ...pageNames.map((name) => toStub(sitePage, { id: `page-${name}`, path: name })),
-          toStub(caseStudy, { id: "case-study", path: "work/:slug" }),
-          toStub(demo, { id: "demo", path: "lab/:slug" }),
-          toStub(notFound, { id: "not-found", path: "*" }),
-        ],
-      }),
-    ],
-  },
-]);
+  function Site(): ReactElement {
+    const page = pages.get(navigationModule.usePathname());
+    return <SiteShell messages={messages}>{page}</SiteShell>;
+  }
 
-export function renderSite(path: string, locale: Locale = defaultLocale): RenderResult {
   document.documentElement.lang = locale;
-  return render(<Site initialEntries={[path]} />);
+  goTo(path);
+  return render(<Site />);
 }

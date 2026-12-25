@@ -1,6 +1,6 @@
 [build]
 command = "npm run build"
-publish = "build/client"
+publish = "out"
 
 [build.environment]
 NODE_VERSION = "24"

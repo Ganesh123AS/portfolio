@@ -1,5 +1,6 @@
 import { site as en } from "@/content/en/site";
 import { site as ne } from "@/content/ne/site";
+import { pagePaths } from "@/content/page-paths";
 import type {
   CaseStudyReader,
   DemoReader,
@@ -114,6 +115,10 @@ export class LocalContentRepository
 
   listCaseStudySlugs(): readonly string[] {
     return this.#caseStudies(defaultLocale).map((project) => project.slug);
+  }
+
+  listPagePaths(): readonly string[] {
+    return pagePaths;
   }
 
   #caseStudies(locale: Locale): readonly CaseStudyProject[] {

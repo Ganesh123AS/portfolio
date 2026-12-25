@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -11,7 +11,7 @@ export function NotFound(): ReactElement {
       <h1 className="text-4xl font-bold">{t("notFound.title")}</h1>
       <p className="mt-4 mb-8 text-ink-soft">{t("notFound.body")}</p>
       <Button asChild>
-        <Link to="/">{t("notFound.home")}</Link>
+        <Link href="/">{t("notFound.home")}</Link>
       </Button>
     </div>
   );

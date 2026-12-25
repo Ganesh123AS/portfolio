@@ -1,7 +1,8 @@
 node_modules/
-build/
+out/
 dist/
-.react-router/
+.next/
+next-env.d.ts
 .wrangler/
 *.tsbuildinfo
 coverage/
