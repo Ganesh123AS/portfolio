@@ -2,7 +2,6 @@ import type { ReactElement, SVGProps } from "react";
 
 export type FlagProps = SVGProps<SVGSVGElement>;
 
-/** Points of a star polygon, starting at the top. */
 function star(
   cx: number,
   cy: number,
@@ -18,11 +17,6 @@ function star(
     return `${x.toFixed(2)},${y.toFixed(2)}`;
   }).join(" ");
 }
-
-/*
- * National flags keep their official colours in both themes, which is why they
- * are the one place outside theme/colors.ts where a colour is written down.
- */
 
 export function NepalFlag(props: FlagProps): ReactElement {
   return (

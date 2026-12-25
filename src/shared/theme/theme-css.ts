@@ -1,6 +1,5 @@
 import { type ThemeColors, type ThemeName, themes } from "./colors";
 
-/** `inkSoft` becomes `--ink-soft`. */
 export function toCssVariable(token: string): string {
   return `--${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
@@ -13,10 +12,6 @@ function declarations(name: ThemeName): string {
   return `${variables};color-scheme:${name}`;
 }
 
-/**
- * Follows the system until the visitor chooses, then follows the choice. Pure
- * CSS, so the first paint is already in the right theme.
- */
 export function buildThemeCss(): string {
   return [
     `:root{${declarations("light")}}`,

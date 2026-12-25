@@ -1,9 +1,9 @@
+import { Moon, Sun } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useTheme } from "@/shared/theme";
 import { Button } from "@/shared/ui/button";
-import { MoonIcon, SunIcon } from "@/shared/ui/icons";
 
 export function ThemeToggle(): ReactElement {
   const { t } = useTranslation();
@@ -13,13 +13,13 @@ export function ThemeToggle(): ReactElement {
   return (
     <Button
       size="icon"
-      variant="quiet"
+      variant="ghost"
       aria-label={isDark ? t("theme.toLight") : t("theme.toDark")}
       onClick={() => {
         setTheme(isDark ? "light" : "dark");
       }}
     >
-      {isDark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
+      {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
     </Button>
   );
 }

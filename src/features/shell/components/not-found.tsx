@@ -10,7 +10,7 @@ export function NotFound(): ReactElement {
     <div className="page py-24">
       <h1 className="text-4xl font-bold">{t("notFound.title")}</h1>
       <p className="mt-4 mb-8 text-ink-soft">{t("notFound.body")}</p>
-      <Button asChild variant="solid">
+      <Button asChild>
         <LocalLink to="/">{t("notFound.home")}</LocalLink>
       </Button>
     </div>

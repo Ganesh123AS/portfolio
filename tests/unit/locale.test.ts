@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { localeFromPathname, localizePath } from "@/core/locale";
+import { localeFromPathname, localizePath, nextLocale } from "@/core/locale";
 
 describe("language in the address", () => {
   test.each([
@@ -27,5 +27,10 @@ describe("language in the address", () => {
     ["/lab/kyc-form", "/lab/kyc-form"],
   ] as const)("%s in English is %s", (path, expected) => {
     expect(localizePath(path, "en")).toBe(expected);
+  });
+
+  test("the switch goes from English to Nepali and back", () => {
+    expect(nextLocale("en")).toBe("ne");
+    expect(nextLocale("ne")).toBe("en");
   });
 });

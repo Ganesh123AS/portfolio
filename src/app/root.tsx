@@ -19,7 +19,6 @@ export interface LayoutProps {
 export function Layout({ children }: LayoutProps): ReactElement {
   const locale = useLocale();
   return (
-    // The theme script may set data-theme before React starts.
     <html lang={locale} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />

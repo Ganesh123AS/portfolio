@@ -1,0 +1,176 @@
+import { z } from "zod";
+
+const text = z.string().trim().min(1);
+const webAddress = z.url({ protocol: /^https$/ });
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const paragraphs = z.array(text).min(1).readonly();
+
+const localPath = z.templateLiteral(["/", z.string()]);
+
+export const projectStatusSchema = z.enum(["public-code", "in-development", "private-work"]);
+
+export const projectLinkSchema = z
+  .strictObject({ kind: z.enum(["source", "npm", "decisions"]), href: webAddress })
+  .readonly();
+
+export const diagramSchema = z
+  .strictObject({
+    summary: text,
+    rows: z
+      .array(
+        z
+          .strictObject({
+            boxes: z
+              .array(z.strictObject({ name: text, note: text.optional() }).readonly())
+              .min(1)
+              .readonly(),
+            leadsTo: text.optional(),
+          })
+          .readonly(),
+      )
+      .min(2)
+      .readonly(),
+  })
+  .readonly();
+
+export const decisionOptionSchema = z
+  .strictObject({ name: text, result: text, isChosen: z.boolean() })
+  .readonly();
+
+export const caseStudySchema = z
+  .strictObject({
+    problem: paragraphs,
+    hardestPart: z
+      .strictObject({
+        title: text,
+        body: paragraphs,
+        options: z.array(decisionOptionSchema).min(2).readonly().optional(),
+      })
+      .readonly()
+      .optional(),
+    howItWorks: z
+      .strictObject({ body: paragraphs, diagram: diagramSchema.optional() })
+      .readonly()
+      .optional(),
+    whatIDid: paragraphs.optional(),
+    whatIWouldChange: paragraphs.optional(),
+  })
+  .readonly();
+
+const projectBase = {
+  slug,
+  name: text,
+  summary: text,
+  status: projectStatusSchema,
+  role: text,
+  organisation: text.optional(),
+  dates: text.optional(),
+  stack: z.array(text).min(1).readonly(),
+  links: z.array(projectLinkSchema).readonly(),
+
+  demo: slug.optional(),
+};
+
+export const projectSchema = z.discriminatedUnion("tier", [
+  z.strictObject({
+    ...projectBase,
+    tier: z.literal("case-study"),
+    problem: text,
+    caseStudy: caseStudySchema,
+  }),
+  z.strictObject({ ...projectBase, tier: z.literal("open-source"), problem: text, demo: slug }),
+  z.strictObject({ ...projectBase, tier: z.literal("short") }),
+]);
+
+export const yearMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
+export const jobSchema = z
+  .strictObject({
+    company: text,
+    title: text,
+    place: text,
+    start: yearMonthSchema,
+
+    end: yearMonthSchema.optional(),
+
+    points: paragraphs,
+    stack: z.array(text).readonly(),
+  })
+  .readonly();
+
+export const educationSchema = z
+  .strictObject({ award: text, place: text, start: yearMonthSchema, end: yearMonthSchema })
+  .readonly();
+
+export const skillGroupSchema = z
+  .strictObject({
+    name: text,
+    items: z.array(text).min(1).readonly(),
+
+    proof: z.strictObject({ label: text, to: localPath }).readonly().optional(),
+  })
+  .readonly();
+
+export const heroContentSchema = z
+  .strictObject({ headline: text, role: text, proof: text })
+  .readonly();
+
+export const workContentSchema = z
+  .strictObject({ heading: text, intro: text, projects: z.array(projectSchema).min(1).readonly() })
+  .readonly();
+
+export const labContentSchema = z
+  .strictObject({
+    heading: text,
+    intro: text,
+    demos: z
+      .array(z.strictObject({ slug, name: text, proves: text }).readonly())
+      .min(1)
+      .readonly(),
+  })
+  .readonly();
+
+export const experienceContentSchema = z
+  .strictObject({
+    heading: text,
+    jobs: z.array(jobSchema).min(1).readonly(),
+    education: z.array(educationSchema).readonly(),
+  })
+  .readonly();
+
+export const approachContentSchema = z
+  .strictObject({
+    heading: text,
+    body: paragraphs,
+    sources: z.array(z.strictObject({ label: text, href: webAddress }).readonly()).readonly(),
+  })
+  .readonly();
+
+export const skillsContentSchema = z
+  .strictObject({ heading: text, groups: z.array(skillGroupSchema).min(1).readonly() })
+  .readonly();
+
+export const contactContentSchema = z
+  .strictObject({ heading: text, intro: text, email: z.email(), github: webAddress })
+  .readonly();
+
+const id = slug;
+
+export const sectionSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("hero"), id, content: heroContentSchema }),
+  z.strictObject({ kind: z.literal("work"), id, content: workContentSchema }),
+  z.strictObject({ kind: z.literal("lab"), id, content: labContentSchema }),
+  z.strictObject({ kind: z.literal("experience"), id, content: experienceContentSchema }),
+  z.strictObject({ kind: z.literal("approach"), id, content: approachContentSchema }),
+  z.strictObject({ kind: z.literal("skills"), id, content: skillsContentSchema }),
+  z.strictObject({ kind: z.literal("contact"), id, content: contactContentSchema }),
+]);
+
+export const homePageSchema = z
+  .strictObject({
+    title: text,
+    description: text.max(170),
+
+    sections: z.array(sectionSchema).min(1).readonly(),
+  })
+  .readonly();

@@ -1,24 +1,15 @@
-# Dependencies
 node_modules/
-
-# Build output
 build/
 dist/
 .react-router/
 *.tsbuildinfo
-
-# Tests
 coverage/
 playwright-report/
 test-results/
-
-# Local settings and secrets
 .env
 .env.*
 !.env.example
 *.local
-
-# Logs and editors
 *.log
 .DS_Store
 .idea/

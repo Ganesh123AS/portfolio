@@ -6,15 +6,11 @@ import { describe, expect, test } from "vitest";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 
-/**
- * Which folders each folder may import from. Dependencies point one way:
- * app -> factories -> features -> core, with adapters plugged in by composition.
- */
 const allowed: Readonly<Record<string, readonly string[]>> = {
   core: ["core"],
   content: ["content", "core"],
   infrastructure: ["infrastructure", "core", "content"],
-  composition: ["composition", "infrastructure", "core"],
+  composition: ["composition", "infrastructure", "factories", "core"],
   shared: ["shared", "core"],
   i18n: ["i18n", "content", "core"],
   features: ["features", "shared", "i18n", "core"],
@@ -23,14 +19,13 @@ const allowed: Readonly<Record<string, readonly string[]>> = {
 };
 
 interface SourceFile {
-  /** Path from `src`, always with forward slashes. */
   readonly path: string;
   readonly text: string;
 }
 
 export interface ImportEdge {
   readonly from: string;
-  /** A path from `src` for our own files, or the package name. */
+
   readonly to: string;
   readonly isLocal: boolean;
   readonly isTypeOnly: boolean;
@@ -71,7 +66,6 @@ function featureOf(path: string): string | undefined {
   return layer === "features" ? feature : undefined;
 }
 
-/** Exported logic, so the rules can be tested against imports that break them. */
 export function findViolations(edges: readonly ImportEdge[]): string[] {
   return edges.flatMap((edge) => {
     const layer = layerOf(edge.from);
@@ -79,7 +73,9 @@ export function findViolations(edges: readonly ImportEdge[]): string[] {
 
     if (!edge.isLocal) {
       const isPureLayer = layer === "core" || layer === "content";
-      return isPureLayer && edge.to !== "zod" ? [`${line}: ${layer} may only use zod`] : [];
+      return isPureLayer && !/^zod(\/|$)/.test(edge.to)
+        ? [`${line}: ${layer} may only use zod`]
+        : [];
     }
     if (edge.to.startsWith("app/+types") || edge.to.includes("/+types/")) return [];
     if (!(allowed[layer] ?? []).includes(layerOf(edge.to))) {

@@ -1,30 +1,13 @@
-/**
- * Every colour on the site is defined here and nowhere else.
- *
- * `theme-css.ts` turns these into CSS variables, Tailwind reads the variables
- * (`styles/app.css`), and `useTheme().colors` hands the same values to code that
- * cannot use CSS, such as the three.js scenes.
- *
- * `tests/unit/colors.test.ts` checks the contrast of every text pair.
- */
 export interface ThemeColors {
-  /** Page background. */
   readonly paper: string;
-  /** Cards, inputs and anything that sits on the page. */
   readonly surface: string;
-  /** Main text. */
   readonly ink: string;
-  /** Secondary text and input borders. */
   readonly inkSoft: string;
-  /** Hairlines. Decoration only, never the sole edge of a control. */
   readonly line: string;
-  /** Guilloche, links, focus, approved state. */
   readonly engrave: string;
   readonly onEngrave: string;
-  /** One main action per view, and the rejected state. */
   readonly stamp: string;
   readonly onStamp: string;
-  /** Pending state. */
   readonly hold: string;
 }
 

@@ -13,7 +13,7 @@ export const common: TranslationOf<typeof english> = {
     contact: "सम्पर्क",
   },
   language: {
-    label: "भाषा",
+    switch: "अङ्ग्रेजीमा हेर्नुहोस्",
   },
   theme: {
     toDark: "अँध्यारो थिम रोज्नुहोस्",

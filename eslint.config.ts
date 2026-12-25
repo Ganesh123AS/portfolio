@@ -1,9 +1,34 @@
 import js from "@eslint/js";
+import type { Rule } from "eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+
+const noComments: Rule.RuleModule = {
+  meta: {
+    type: "layout",
+    fixable: "code",
+    messages: { found: "Comments are not allowed. Use a clear name, or write the reason in docs." },
+    schema: [],
+  },
+  create(context) {
+    return {
+      Program(): void {
+        for (const comment of context.sourceCode.getAllComments()) {
+          const { loc, range } = comment;
+          if (!loc || !range) continue;
+          context.report({
+            loc,
+            messageId: "found",
+            fix: (fixer) => fixer.removeRange(range),
+          });
+        }
+      },
+    };
+  },
+};
 
 export default defineConfig(
   globalIgnores(["build", ".react-router", "playwright-report", "test-results", "coverage"]),
@@ -12,11 +37,13 @@ export default defineConfig(
   reactHooks.configs.flat.recommended,
   jsxA11y.flatConfigs.strict,
   {
+    plugins: { local: { rules: { "no-comments": noComments } } },
     languageOptions: {
       globals: globals.browser,
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
+      "local/no-comments": "error",
       "@typescript-eslint/explicit-function-return-type": [
         "error",
         { allowExpressions: true, allowTypedFunctionExpressions: true },

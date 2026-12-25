@@ -9,7 +9,7 @@ export const common = {
     contact: "Contact",
   },
   language: {
-    label: "Language",
+    switch: "Switch to Nepali",
   },
   theme: {
     toDark: "Switch to dark theme",
