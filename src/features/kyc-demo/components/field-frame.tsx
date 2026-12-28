@@ -25,14 +25,14 @@ export interface FieldFrameProps extends Pick<
   readonly children: (control: ControlProps) => ReactNode;
 }
 
-export function FieldFrame({
+export const FieldFrame = ({
   path,
   field,
   problems,
   mark,
   hint,
   children,
-}: FieldFrameProps): ReactElement {
+}: FieldFrameProps): ReactElement => {
   const { t } = useTranslation("lab");
   const problem = useProblemText(field.kind, problems[path]);
   const id = fieldId(path);
@@ -56,4 +56,4 @@ export function FieldFrame({
       <FieldNotes id={notesId} mark={mark} hint={hint} problem={problem} />
     </Field>
   );
-}
+};

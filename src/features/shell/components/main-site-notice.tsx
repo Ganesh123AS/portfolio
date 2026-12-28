@@ -8,7 +8,7 @@ export interface MainSiteNoticeProps {
   readonly href: string;
 }
 
-export function MainSiteNotice({ href }: MainSiteNoticeProps): ReactElement {
+export const MainSiteNotice = ({ href }: MainSiteNoticeProps): ReactElement => {
   const { t } = useTranslation();
   return (
     <aside aria-label={t("mainSite.label")} className="border-b bg-surface">
@@ -23,4 +23,4 @@ export function MainSiteNotice({ href }: MainSiteNoticeProps): ReactElement {
       </div>
     </aside>
   );
-}
+};

@@ -13,7 +13,11 @@ export interface RejectionFormProps {
   readonly onAction: (action: SessionAction) => void;
 }
 
-export function RejectionForm({ reason, hasProblem, onAction }: RejectionFormProps): ReactElement {
+export const RejectionForm = ({
+  reason,
+  hasProblem,
+  onAction,
+}: RejectionFormProps): ReactElement => {
   const { t } = useTranslation("lab");
   const field = useRef<HTMLTextAreaElement>(null);
 
@@ -59,4 +63,4 @@ export function RejectionForm({ reason, hasProblem, onAction }: RejectionFormPro
       </div>
     </form>
   );
-}
+};

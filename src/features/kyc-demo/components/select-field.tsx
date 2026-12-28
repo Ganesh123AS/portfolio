@@ -6,7 +6,7 @@ import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select";
 
 import { FieldFrame } from "./field-frame";
 
-export function SelectField(props: FieldProps<"select">): ReactElement {
+export const SelectField = (props: FieldProps<"select">): ReactElement => {
   const { t } = useTranslation("lab");
   const { field, value, onChange } = props;
   return (
@@ -29,4 +29,4 @@ export function SelectField(props: FieldProps<"select">): ReactElement {
       )}
     </FieldFrame>
   );
-}
+};

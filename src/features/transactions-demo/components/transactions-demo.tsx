@@ -27,7 +27,7 @@ const firstView: TableView = {
   search: "",
 };
 
-export function TransactionsDemo(): ReactElement {
+export const TransactionsDemo = (): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const { feed, isPaused, drop, reconnect, togglePause } = useTransactionFeed();
@@ -44,16 +44,16 @@ export function TransactionsDemo(): ReactElement {
   );
   const rows = viewTransactions(transactions, view);
 
-  function changeView(change: Partial<TableView>): void {
+  const changeView = (change: Partial<TableView>): void => {
     setView((current) => ({ ...current, ...change }));
-  }
+  };
 
-  function sort(column: SortColumn): void {
+  const sort = (column: SortColumn): void => {
     const isAscending = view.column === column && view.direction === "ascending";
     changeView({ column, direction: isAscending ? "descending" : "ascending" });
-  }
+  };
 
-  function exportRows(): void {
+  const exportRows = (): void => {
     const header = [
       ...columns.map((name) => t(`transactions.columns.${name}`)),
       ...(columns.includes("sent") ? [t("transactions.currency")] : []),
@@ -65,7 +65,7 @@ export function TransactionsDemo(): ReactElement {
       ...(columns.includes("sent") ? [row.currency] : []),
     ]);
     downloadCsv("himchuli-transfers", toCsv([header, ...lines]));
-  }
+  };
 
   return (
     <>
@@ -122,4 +122,4 @@ export function TransactionsDemo(): ReactElement {
       </div>
     </>
   );
-}
+};

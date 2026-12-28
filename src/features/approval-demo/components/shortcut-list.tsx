@@ -12,7 +12,7 @@ export interface ShortcutListProps {
   readonly onToggle: (isOn: boolean) => void;
 }
 
-export function ShortcutList({ isOn, onToggle }: ShortcutListProps): ReactElement {
+export const ShortcutList = ({ isOn, onToggle }: ShortcutListProps): ReactElement => {
   const { t } = useTranslation("lab");
   return (
     <section aria-labelledby="shortcuts-title">
@@ -38,4 +38,4 @@ export function ShortcutList({ isOn, onToggle }: ShortcutListProps): ReactElemen
       <p className="mt-3 text-ink-soft">{t("approval.shortcuts.note")}</p>
     </section>
   );
-}
+};

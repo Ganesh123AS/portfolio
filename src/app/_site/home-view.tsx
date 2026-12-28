@@ -15,7 +15,7 @@ export interface HomeViewProps {
   readonly code: readonly string[];
 }
 
-export function HomeView({ page, code }: HomeViewProps): ReactElement {
+export const HomeView = ({ page, code }: HomeViewProps): ReactElement => {
   const { title, sections } = page[useLocale()];
   usePageTitle(title);
   return (
@@ -23,4 +23,4 @@ export function HomeView({ page, code }: HomeViewProps): ReactElement {
       {sections.map((section) => createHomeSection(section))}
     </CodeColumnsContext>
   );
-}
+};

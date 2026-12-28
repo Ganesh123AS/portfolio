@@ -16,7 +16,7 @@ const orders: readonly Order[] = [
   { price: "510.1", buy: 28, sell: 112 },
 ];
 
-export function BrokerDrawing(): ReactElement {
+export const BrokerDrawing = (): ReactElement => {
   return (
     <Canvas>
       <rect x={24} y={18} width={352} height={204} rx={10} className="fill-plate-ink" />
@@ -48,4 +48,4 @@ export function BrokerDrawing(): ReactElement {
       })}
     </Canvas>
   );
-}
+};

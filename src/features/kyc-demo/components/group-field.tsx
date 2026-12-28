@@ -14,14 +14,14 @@ import { fieldId } from "../field-id";
 import { useRenderField } from "../render-field-context";
 import { FieldNotes } from "./field-notes";
 
-export function GroupField({
+export const GroupField = ({
   path,
   field,
   value,
   problems,
   mark,
   onChange,
-}: FieldProps<"group">): ReactElement {
+}: FieldProps<"group">): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const renderField = useRenderField();
@@ -102,4 +102,4 @@ export function GroupField({
       </div>
     </FieldSet>
   );
-}
+};

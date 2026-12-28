@@ -4,21 +4,21 @@ import { useSyncExternalStore } from "react";
 const listeners = new Set<() => void>();
 let current = "/";
 
-export function goTo(path: string): void {
+export const goTo = (path: string): void => {
   current = path;
   for (const listener of listeners) listener();
-}
+};
 
-function subscribe(listener: () => void): () => void {
+const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
-}
+};
 
-function readPathname(): string {
+const readPathname = (): string => {
   return current.split("#")[0] ?? "/";
-}
+};
 
 export class PageNotFound extends Error {
   constructor() {
@@ -46,7 +46,7 @@ interface FakeLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   readonly href: string;
 }
 
-export function FakeLink({ href, children, onClick, ...props }: FakeLinkProps): ReactElement {
+export const FakeLink = ({ href, children, onClick, ...props }: FakeLinkProps): ReactElement => {
   return (
     <a
       href={href}
@@ -60,4 +60,4 @@ export function FakeLink({ href, children, onClick, ...props }: FakeLinkProps): 
       {children}
     </a>
   );
-}
+};

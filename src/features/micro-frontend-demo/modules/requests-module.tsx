@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import type { AccountId } from "../accounts";
 import type { ModuleProps } from "../module-contract";
 
-export function RequestsModule({ account }: Pick<ModuleProps, "account">): ReactElement {
+export const RequestsModule = ({ account }: Pick<ModuleProps, "account">): ReactElement => {
   const { t } = useTranslation("lab");
   const [requests, setRequests] = useState<readonly AccountId[]>([]);
   return (
@@ -35,4 +35,4 @@ export function RequestsModule({ account }: Pick<ModuleProps, "account">): React
       )}
     </>
   );
-}
+};

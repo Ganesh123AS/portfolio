@@ -11,11 +11,11 @@ const press = async (key: string): Promise<void> => {
 };
 const rateField = (): HTMLElement => screen.getByRole("textbox", { name: /Interest rate/ });
 
-async function proposeRate(rate: string): Promise<void> {
+const proposeRate = async (rate: string): Promise<void> => {
   await userEvent.clear(rateField());
   await userEvent.type(rateField(), rate);
   await userEvent.click(screen.getByRole("button", { name: "Send for approval" }));
-}
+};
 
 test("nobody can approve their own change, but another person can", async () => {
   renderOnSite(<ApprovalDemo />);

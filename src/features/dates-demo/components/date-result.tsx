@@ -15,7 +15,7 @@ export interface DateResultProps {
   readonly date: CalendarDate;
 }
 
-export function DateResult({ id, date }: DateResultProps): ReactElement | undefined {
+export const DateResult = ({ id, date }: DateResultProps): ReactElement | undefined => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const gregorian = toGregorian(date);
@@ -41,4 +41,4 @@ export function DateResult({ id, date }: DateResultProps): ReactElement | undefi
       </div>
     </dl>
   );
-}
+};

@@ -8,11 +8,11 @@ export interface ThemeProviderProps {
   readonly children: ReactNode;
 }
 
-export function ThemeProvider({ children }: ThemeProviderProps): ReactElement {
+export const ThemeProvider = ({ children }: ThemeProviderProps): ReactElement => {
   const theme = useSyncExternalStore<ThemeName>(subscribeToTheme, readTheme, readThemeAtBuild);
   const value = useMemo<ThemeContextValue>(
     () => ({ theme, colors: themes[theme], setTheme: chooseTheme }),
     [theme],
   );
   return <ThemeContext value={value}>{children}</ThemeContext>;
-}
+};

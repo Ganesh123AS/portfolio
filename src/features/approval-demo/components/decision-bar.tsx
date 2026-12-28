@@ -12,7 +12,7 @@ export interface DecisionBarProps {
   readonly onAction: (action: SessionAction) => void;
 }
 
-export function DecisionBar({ session, onAction }: DecisionBarProps): ReactElement {
+export const DecisionBar = ({ session, onAction }: DecisionBarProps): ReactElement => {
   const { t } = useTranslation("lab");
   const { approval, person, problem, outcome, isRejecting, reason } = session;
   const { proposal, audit } = approval;
@@ -100,4 +100,4 @@ export function DecisionBar({ session, onAction }: DecisionBarProps): ReactEleme
       )}
     </div>
   );
-}
+};

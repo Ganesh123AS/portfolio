@@ -10,7 +10,7 @@ export interface JobEntryProps {
   readonly job: Job;
 }
 
-export function JobEntry({ job }: JobEntryProps): ReactElement {
+export const JobEntry = ({ job }: JobEntryProps): ReactElement => {
   const { t } = useTranslation("home");
   const locale = useLocale();
   const end = job.end === undefined ? t("experience.present") : formatYearMonth(job.end, locale);
@@ -35,4 +35,4 @@ export function JobEntry({ job }: JobEntryProps): ReactElement {
       </div>
     </article>
   );
-}
+};

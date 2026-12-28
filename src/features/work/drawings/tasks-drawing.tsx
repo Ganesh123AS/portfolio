@@ -17,7 +17,7 @@ const cards: readonly Card[] = [
   { x: 278, y: 88, tone: "fill-plate-soft" },
 ];
 
-export function TasksDrawing(): ReactElement {
+export const TasksDrawing = (): ReactElement => {
   return (
     <Canvas>
       {[24, 146, 268].map((x) => (
@@ -39,4 +39,4 @@ export function TasksDrawing(): ReactElement {
       </g>
     </Canvas>
   );
-}
+};

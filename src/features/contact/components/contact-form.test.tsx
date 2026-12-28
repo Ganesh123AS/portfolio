@@ -9,7 +9,7 @@ import { ContactForm } from "@/features/contact/components/contact-form";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { MemoryContactSender } from "@/infrastructure/contact/memory-contact-sender";
 
-function renderForm(sender: ContactSender): void {
+const renderForm = (sender: ContactSender): void => {
   render(
     <I18nProvider locale="en" messages={messages}>
       <ContactSenderContext value={sender}>
@@ -17,13 +17,13 @@ function renderForm(sender: ContactSender): void {
       </ContactSenderContext>
     </I18nProvider>,
   );
-}
+};
 
-async function fillForm(): Promise<void> {
+const fillForm = async (): Promise<void> => {
   await userEvent.type(screen.getByLabelText("Your name"), "Sita Sample");
   await userEvent.type(screen.getByLabelText("Your email"), "sita@example.com");
   await userEvent.type(screen.getByLabelText("Your message"), "Hello, I have a project.");
-}
+};
 
 const sendButton = (): HTMLElement => screen.getByRole("button", { name: "Send message" });
 

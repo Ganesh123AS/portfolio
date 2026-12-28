@@ -13,7 +13,7 @@ export interface ResultTableProps {
   readonly trips: Readonly<Record<SerializerName, RoundTrip>>;
 }
 
-export function ResultTable({ fields, trips }: ResultTableProps): ReactElement {
+export const ResultTable = ({ fields, trips }: ResultTableProps): ReactElement => {
   const { t } = useTranslation("lab");
   const results = serializerNames.map((name) => ({
     name,
@@ -62,4 +62,4 @@ export function ResultTable({ fields, trips }: ResultTableProps): ReactElement {
       </Table>
     </section>
   );
-}
+};

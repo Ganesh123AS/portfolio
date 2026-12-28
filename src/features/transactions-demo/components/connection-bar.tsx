@@ -37,13 +37,13 @@ export interface ConnectionBarProps {
   readonly onTogglePause: () => void;
 }
 
-export function ConnectionBar({
+export const ConnectionBar = ({
   feed,
   isPaused,
   onDrop,
   onReconnect,
   onTogglePause,
-}: ConnectionBarProps): ReactElement {
+}: ConnectionBarProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const { connection, caughtUp } = feed;
@@ -93,4 +93,4 @@ export function ConnectionBar({
       </div>
     </section>
   );
-}
+};

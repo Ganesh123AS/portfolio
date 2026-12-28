@@ -21,11 +21,13 @@ const seo: PageSeo = {
 
 export const metadata: Metadata = buildMetadata(seo);
 
-export default function Home(): ReactElement {
+const Home = (): ReactElement => {
   return (
     <>
       <StructuredData page={seo} />
       <HomeView page={page} code={codeReader.readColumns()} />
     </>
   );
-}
+};
+
+export default Home;

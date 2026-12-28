@@ -3,9 +3,9 @@ import { expect, test, vi } from "vitest";
 
 import { SceneBoundary } from "./scene-boundary";
 
-function BrokenScene(): never {
+const BrokenScene = (): never => {
   throw new Error("No WebGL");
-}
+};
 
 test("shows the scene when it works", () => {
   render(
@@ -27,4 +27,14 @@ test("a broken scene disappears and leaves the rest of the page", () => {
     </>,
   );
   expect(screen.getByText("Still image")).toBeVisible();
+});
+
+test("can say what is wrong instead", () => {
+  vi.spyOn(console, "error").mockReturnValue();
+  render(
+    <SceneBoundary fallback={<p>No 3D here</p>}>
+      <BrokenScene />
+    </SceneBoundary>,
+  );
+  expect(screen.getByText("No 3D here")).toBeVisible();
 });

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 
-export function NotFound(): ReactElement {
+export const NotFound = (): ReactElement => {
   const { t } = useTranslation();
   return (
     <div className="page py-24">
@@ -15,4 +15,4 @@ export function NotFound(): ReactElement {
       </Button>
     </div>
   );
-}
+};

@@ -17,7 +17,7 @@ export interface SiteShellProps {
   readonly children: ReactNode;
 }
 
-function SkipLink(): ReactElement {
+const SkipLink = (): ReactElement => {
   const { t } = useTranslation();
   return (
     <a
@@ -27,9 +27,9 @@ function SkipLink(): ReactElement {
       {t("skipToContent")}
     </a>
   );
-}
+};
 
-function TranslatedShell({ messages, mainSite, children }: SiteShellProps): ReactElement {
+const TranslatedShell = ({ messages, mainSite, children }: SiteShellProps): ReactElement => {
   const locale = useLocale();
   return (
     <I18nProvider locale={locale} messages={messages[locale]}>
@@ -42,9 +42,9 @@ function TranslatedShell({ messages, mainSite, children }: SiteShellProps): Reac
       <SiteFooter />
     </I18nProvider>
   );
-}
+};
 
-export function SiteShell(props: SiteShellProps): ReactElement {
+export const SiteShell = (props: SiteShellProps): ReactElement => {
   return (
     <ThemeProvider>
       <LanguageProvider>
@@ -52,4 +52,4 @@ export function SiteShell(props: SiteShellProps): ReactElement {
       </LanguageProvider>
     </ThemeProvider>
   );
-}
+};

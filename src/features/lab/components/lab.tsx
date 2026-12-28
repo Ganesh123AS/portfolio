@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { SectionProps } from "@/core/content/types";
 import { Section } from "@/shared/ui/section";
 
-export function Lab({ id, content }: SectionProps<"lab">): ReactElement {
+export const Lab = ({ id, content }: SectionProps<"lab">): ReactElement => {
   const { t } = useTranslation("home");
   return (
     <Section id={id} heading={content.heading} intro={content.intro}>
@@ -36,4 +36,4 @@ export function Lab({ id, content }: SectionProps<"lab">): ReactElement {
       </ul>
     </Section>
   );
-}
+};

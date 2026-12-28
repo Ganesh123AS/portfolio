@@ -1,6 +1,6 @@
 import type { Locale } from "../locale";
 import type { PageName } from "./pages";
-import type { CaseStudyProject, CaseStudySummary, Demo, HomePage, SitePage } from "./types";
+import type { CaseStudyProject, CaseStudySummary, Demo, Game, HomePage, SitePage } from "./types";
 
 export interface HomePageReader {
   getHomePage(locale: Locale): HomePage;
@@ -12,6 +12,10 @@ export interface SitePageReader {
 
 export interface DemoReader {
   getDemo(locale: Locale, slug: string): Demo | undefined;
+}
+
+export interface GameReader {
+  getGame(locale: Locale, slug: string): Game | undefined;
 }
 
 export interface CaseStudyReader {

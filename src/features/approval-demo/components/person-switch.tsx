@@ -10,7 +10,7 @@ export interface PersonSwitchProps {
   readonly onSwitch: (person: Person) => void;
 }
 
-export function PersonSwitch({ person, onSwitch }: PersonSwitchProps): ReactElement {
+export const PersonSwitch = ({ person, onSwitch }: PersonSwitchProps): ReactElement => {
   const { t } = useTranslation("lab");
   return (
     <fieldset>
@@ -41,4 +41,4 @@ export function PersonSwitch({ person, onSwitch }: PersonSwitchProps): ReactElem
       </div>
     </fieldset>
   );
-}
+};

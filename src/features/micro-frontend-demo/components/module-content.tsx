@@ -10,13 +10,13 @@ export interface ModuleContentProps extends ModuleProps {
   readonly onCrash: () => void;
 }
 
-export function ModuleContent({
+export const ModuleContent = ({
   component: Module,
   mustCrash,
   account,
   onChooseAccount,
   onCrash,
-}: ModuleContentProps): ReactElement {
+}: ModuleContentProps): ReactElement => {
   return (
     <ErrorBoundary onError={onCrash}>
       {mustCrash ? (
@@ -26,4 +26,4 @@ export function ModuleContent({
       )}
     </ErrorBoundary>
   );
-}
+};

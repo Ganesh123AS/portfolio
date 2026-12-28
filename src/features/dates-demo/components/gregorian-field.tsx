@@ -30,7 +30,7 @@ interface Draft {
 const earliest = toGregorian({ year: nepaliYears.first, month: 1, day: 1 });
 const latest = toGregorian({ year: nepaliYears.last, month: 12, day: 30 });
 
-export function GregorianField({ date, resultId, onChoose }: GregorianFieldProps): ReactElement {
+export const GregorianField = ({ date, resultId, onChoose }: GregorianFieldProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const [draft, setDraft] = useState<Draft | undefined>(undefined);
@@ -38,19 +38,19 @@ export function GregorianField({ date, resultId, onChoose }: GregorianFieldProps
   const current = gregorian === undefined ? "" : formatIsoDate(gregorian);
   const isWrong = draft?.writtenAt === current;
 
-  function choose(text: string): void {
+  const choose = (text: string): void => {
     const written = parseIsoDate(text);
     const converted = written && toNepali(written);
     setDraft(converted === undefined ? { writtenAt: current, text } : undefined);
     if (converted !== undefined) onChoose(converted);
-  }
+  };
 
-  function chooseToday(): void {
+  const chooseToday = (): void => {
     const now = new Date();
     choose(
       formatIsoDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() }),
     );
-  }
+  };
 
   return (
     <div className="space-y-2">
@@ -84,4 +84,4 @@ export function GregorianField({ date, resultId, onChoose }: GregorianFieldProps
       )}
     </div>
   );
-}
+};

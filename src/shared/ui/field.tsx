@@ -5,7 +5,10 @@ import { cn } from "cn";
 import { Label } from "@/shared/ui/label";
 import { Separator } from "@/shared/ui/separator";
 
-function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">): React.ReactElement {
+const FieldSet = ({
+  className,
+  ...props
+}: React.ComponentProps<"fieldset">): React.ReactElement => {
   return (
     <fieldset
       data-slot="field-set"
@@ -17,13 +20,13 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">): Re
       {...props}
     />
   );
-}
+};
 
-function FieldLegend({
+const FieldLegend = ({
   className,
   variant = "legend",
   ...props
-}: React.ComponentProps<"legend"> & { variant?: "legend" | "label" }): React.ReactElement {
+}: React.ComponentProps<"legend"> & { variant?: "legend" | "label" }): React.ReactElement => {
   return (
     <legend
       data-slot="field-legend"
@@ -37,9 +40,9 @@ function FieldLegend({
       {...props}
     />
   );
-}
+};
 
-function FieldGroup({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
+const FieldGroup = ({ className, ...props }: React.ComponentProps<"div">): React.ReactElement => {
   return (
     <div
       data-slot="field-group"
@@ -50,7 +53,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">): React
       {...props}
     />
   );
-}
+};
 
 const fieldVariants = cva("group/field flex w-full gap-3 data-[invalid=true]:text-destructive", {
   variants: {
@@ -73,11 +76,11 @@ const fieldVariants = cva("group/field flex w-full gap-3 data-[invalid=true]:tex
   },
 });
 
-function Field({
+const Field = ({
   className,
   orientation = "vertical",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>): React.ReactElement {
+}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>): React.ReactElement => {
   return (
     <div
       role="group"
@@ -87,9 +90,9 @@ function Field({
       {...props}
     />
   );
-}
+};
 
-function FieldContent({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
+const FieldContent = ({ className, ...props }: React.ComponentProps<"div">): React.ReactElement => {
   return (
     <div
       data-slot="field-content"
@@ -97,12 +100,12 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">): Rea
       {...props}
     />
   );
-}
+};
 
-function FieldLabel({
+const FieldLabel = ({
   className,
   ...props
-}: React.ComponentProps<typeof Label>): React.ReactElement {
+}: React.ComponentProps<typeof Label>): React.ReactElement => {
   return (
     <Label
       data-slot="field-label"
@@ -115,9 +118,9 @@ function FieldLabel({
       {...props}
     />
   );
-}
+};
 
-function FieldTitle({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
+const FieldTitle = ({ className, ...props }: React.ComponentProps<"div">): React.ReactElement => {
   return (
     <div
       data-slot="field-label"
@@ -128,9 +131,12 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">): React
       {...props}
     />
   );
-}
+};
 
-function FieldDescription({ className, ...props }: React.ComponentProps<"p">): React.ReactElement {
+const FieldDescription = ({
+  className,
+  ...props
+}: React.ComponentProps<"p">): React.ReactElement => {
   return (
     <p
       data-slot="field-description"
@@ -143,15 +149,15 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">): R
       {...props}
     />
   );
-}
+};
 
-function FieldSeparator({
+const FieldSeparator = ({
   children,
   className,
   ...props
 }: React.ComponentProps<"div"> & {
   children?: React.ReactNode;
-}): React.ReactElement {
+}): React.ReactElement => {
   return (
     <div
       data-slot="field-separator"
@@ -173,16 +179,16 @@ function FieldSeparator({
       )}
     </div>
   );
-}
+};
 
-function FieldError({
+const FieldError = ({
   className,
   children,
   errors,
   ...props
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>;
-}): React.ReactElement | null {
+}): React.ReactElement | null => {
   const content = useMemo(() => {
     if (children) {
       return children;
@@ -219,7 +225,7 @@ function FieldError({
       {content}
     </div>
   );
-}
+};
 
 export {
   Field,

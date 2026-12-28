@@ -28,7 +28,7 @@ const createField = createFieldFactory({
   group: () => null,
 });
 
-function renderGroup(start: GroupValues): void {
+const renderGroup = (start: GroupValues): void => {
   renderOnSite(
     <RenderFieldContext value={createField}>
       <Controlled start={start}>
@@ -45,7 +45,7 @@ function renderGroup(start: GroupValues): void {
       </Controlled>
     </RenderFieldContext>,
   );
-}
+};
 
 test("adds rows up to the limit", async () => {
   renderGroup([{ name: "First" }]);

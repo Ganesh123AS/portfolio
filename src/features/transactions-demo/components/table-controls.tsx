@@ -19,13 +19,13 @@ export interface TableControlsProps {
   readonly onExport: () => void;
 }
 
-export function TableControls({
+export const TableControls = ({
   view,
   columns,
   onView,
   onColumns,
   onExport,
-}: TableControlsProps): ReactElement {
+}: TableControlsProps): ReactElement => {
   const { t } = useTranslation("lab");
 
   return (
@@ -92,4 +92,4 @@ export function TableControls({
       </fieldset>
     </div>
   );
-}
+};

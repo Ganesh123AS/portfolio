@@ -24,13 +24,13 @@ const badgeVariants = cva(
   },
 );
 
-function Badge({
+const Badge = ({
   className,
   variant = "default",
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }): React.ReactElement {
+  VariantProps<typeof badgeVariants> & { asChild?: boolean }): React.ReactElement => {
   const Comp = asChild ? Slot.Root : "span";
 
   return (
@@ -41,6 +41,6 @@ function Badge({
       {...props}
     />
   );
-}
+};
 
 export { Badge, badgeVariants };

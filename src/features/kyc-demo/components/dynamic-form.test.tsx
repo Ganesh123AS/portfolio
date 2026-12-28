@@ -15,13 +15,13 @@ import { DynamicForm } from "./dynamic-form";
 const onChange = vi.fn<(name: string, value: FieldValue) => void>();
 const onCheck = vi.fn<() => void>();
 
-function renderForm(form: FormState): void {
+const renderForm = (form: FormState): void => {
   renderOnSite(
     <RenderFieldContext value={({ path }) => <input key={path} id={fieldId(path)} name={path} />}>
       <DynamicForm form={form} onChange={onChange} onCheck={onCheck} />
     </RenderFieldContext>,
   );
-}
+};
 
 const listFields = (): (string | null)[] =>
   screen.getAllByRole("textbox").map((input) => input.getAttribute("name"));

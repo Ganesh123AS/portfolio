@@ -9,7 +9,7 @@ export interface ArrowLinkProps {
   readonly className?: string;
 }
 
-export function ArrowLink({ href, children, className }: ArrowLinkProps): ReactElement {
+export const ArrowLink = ({ href, children, className }: ArrowLinkProps): ReactElement => {
   return (
     <Link
       href={href}
@@ -21,4 +21,4 @@ export function ArrowLink({ href, children, className }: ArrowLinkProps): ReactE
       </span>
     </Link>
   );
-}
+};

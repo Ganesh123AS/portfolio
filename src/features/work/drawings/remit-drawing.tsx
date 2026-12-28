@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { Canvas } from "./canvas";
 
-export function RemitDrawing(): ReactElement {
+export const RemitDrawing = (): ReactElement => {
   return (
     <Canvas>
       <path
@@ -37,4 +37,4 @@ export function RemitDrawing(): ReactElement {
       </text>
     </Canvas>
   );
-}
+};

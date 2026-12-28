@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 
 import { CodeColumnsContext } from "../code-columns-context";
 
-export function CodeRain(): ReactElement {
+export const CodeRain = (): ReactElement => {
   const { t } = useTranslation("home");
   const codeColumns = use(CodeColumnsContext);
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -44,4 +44,4 @@ export function CodeRain(): ReactElement {
       </Button>
     </>
   );
-}
+};

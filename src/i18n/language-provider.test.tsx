@@ -7,7 +7,7 @@ import { useLanguage } from "./language-context";
 import { LanguageProvider } from "./language-provider";
 import { languageStorageKey } from "./language-store";
 
-function Reader(): ReactElement {
+const Reader = (): ReactElement => {
   const { locale, setLocale } = useLanguage();
   return (
     <button
@@ -19,7 +19,7 @@ function Reader(): ReactElement {
       {locale}
     </button>
   );
-}
+};
 
 beforeEach(() => {
   localStorage.clear();

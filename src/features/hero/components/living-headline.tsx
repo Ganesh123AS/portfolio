@@ -12,20 +12,20 @@ const heaviest = 750;
 const lightest = 180;
 const reach = 230;
 
-function weightAt(distance: number): number {
+const weightAt = (distance: number): number => {
   const closeness = Math.max(0, 1 - distance / reach);
   return Math.round(heaviest - (heaviest - lightest) * closeness);
-}
+};
 
-export function LivingHeadline({ id, text, className }: LivingHeadlineProps): ReactElement {
+export const LivingHeadline = ({ id, text, className }: LivingHeadlineProps): ReactElement => {
   const hasLetters = latinOnly.test(text);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  function listLetters(): HTMLElement[] {
+  const listLetters = (): HTMLElement[] => {
     return [...(heading.current?.querySelectorAll<HTMLElement>("[data-letter]") ?? [])];
-  }
+  };
 
-  function followPointer(event: PointerEvent): void {
+  const followPointer = (event: PointerEvent): void => {
     if (event.pointerType === "touch") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const letters = listLetters();
@@ -40,14 +40,14 @@ export function LivingHeadline({ id, text, className }: LivingHeadlineProps): Re
       if (letter.style.width === "") letter.style.width = `${box.width}px`;
       letter.style.fontWeight = String(weightAt(distance));
     });
-  }
+  };
 
-  function rest(): void {
+  const rest = (): void => {
     for (const letter of listLetters()) {
       letter.style.fontWeight = "";
       letter.style.width = "";
     }
-  }
+  };
 
   return (
     <h1
@@ -84,4 +84,4 @@ export function LivingHeadline({ id, text, className }: LivingHeadlineProps): Re
       )}
     </h1>
   );
-}
+};

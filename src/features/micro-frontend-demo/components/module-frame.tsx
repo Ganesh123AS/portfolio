@@ -41,7 +41,7 @@ export interface ModuleFrameProps {
   readonly onAction: (action: ShellAction) => void;
 }
 
-export function ModuleFrame({ name, state, account, onAction }: ModuleFrameProps): ReactElement {
+export const ModuleFrame = ({ name, state, account, onAction }: ModuleFrameProps): ReactElement => {
   const { t } = useTranslation("lab");
   const { status, attempt, fault } = state;
   const component = useModule(name, state, (event, loadedAttempt) => {
@@ -124,4 +124,4 @@ export function ModuleFrame({ name, state, account, onAction }: ModuleFrameProps
       </div>
     </section>
   );
-}
+};

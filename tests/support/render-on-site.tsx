@@ -11,31 +11,31 @@ import { ThemeProvider } from "@/shared/theme";
 import { goTo, navigationModule } from "./navigation";
 
 const messages = inEveryLocale((locale) =>
-  loadMessages(locale, ["common", "home", "caseStudy", "lab"]),
+  loadMessages(locale, ["common", "home", "caseStudy", "lab", "games"]),
 );
 
-function CurrentPath(): ReactElement {
+const CurrentPath = (): ReactElement => {
   return <span data-testid="path">{navigationModule.usePathname()}</span>;
-}
+};
 
-function Translated({ children }: { readonly children: ReactNode }): ReactElement {
+const Translated = ({ children }: { readonly children: ReactNode }): ReactElement => {
   const locale = useLocale();
   return (
     <I18nProvider locale={locale} messages={messages[locale]}>
       {children}
     </I18nProvider>
   );
-}
+};
 
 export interface SiteOptions {
   readonly path?: string;
   readonly locale?: Locale;
 }
 
-export function renderOnSite(
+export const renderOnSite = (
   component: ReactElement,
   { path = "/", locale = defaultLocale }: SiteOptions = {},
-): RenderResult {
+): RenderResult => {
   document.documentElement.lang = locale;
   goTo(path);
   return render(
@@ -48,4 +48,4 @@ export function renderOnSite(
       </LanguageProvider>
     </ThemeProvider>,
   );
-}
+};

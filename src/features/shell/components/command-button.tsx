@@ -9,16 +9,16 @@ const CommandMenu = lazy(async () => {
   return { default: menu.CommandMenu };
 });
 
-export function CommandButton(): ReactElement {
+export const CommandButton = (): ReactElement => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    function openWithKeys(event: KeyboardEvent): void {
+    const openWithKeys = (event: KeyboardEvent): void => {
       if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
       setIsOpen(true);
-    }
+    };
     window.addEventListener("keydown", openWithKeys);
     return () => {
       window.removeEventListener("keydown", openWithKeys);
@@ -51,4 +51,4 @@ export function CommandButton(): ReactElement {
       )}
     </>
   );
-}
+};

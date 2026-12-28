@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 
 import { revealFrom } from "../reveal-from";
 
-export function ThemeToggle(): ReactElement {
+export const ThemeToggle = (): ReactElement => {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const isDark = theme === "dark";
@@ -26,4 +26,4 @@ export function ThemeToggle(): ReactElement {
       {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
     </Button>
   );
-}
+};

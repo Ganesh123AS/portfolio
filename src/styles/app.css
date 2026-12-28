@@ -514,3 +514,8 @@ html[data-translating] body {
     }
   }
 }
+
+.merge-tile {
+  background: color-mix(in srgb, var(--panel) var(--strength), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--panel) 60%, transparent);
+}

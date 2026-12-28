@@ -13,7 +13,7 @@ interface ReadySignalProps {
   readonly onReady: () => void;
 }
 
-function ReadySignal({ onReady }: ReadySignalProps): null {
+const ReadySignal = ({ onReady }: ReadySignalProps): null => {
   useEffect(() => {
     const frame = requestAnimationFrame(onReady);
     return () => {
@@ -21,15 +21,15 @@ function ReadySignal({ onReady }: ReadySignalProps): null {
     };
   }, [onReady]);
   return null;
-}
+};
 
-export function SceneCanvas({
+export const SceneCanvas = ({
   cameraPosition,
   fieldOfView,
   isActive,
   onReady,
   children,
-}: SceneCanvasProps): ReactElement {
+}: SceneCanvasProps): ReactElement => {
   return (
     <Canvas
       frameloop={isActive ? "demand" : "never"}
@@ -43,4 +43,4 @@ export function SceneCanvas({
       </Suspense>
     </Canvas>
   );
-}
+};

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { gameIds, gameLevels } from "../games/games";
 import { demoIds } from "../lab/demos";
 import { pageNames } from "./pages";
 
@@ -157,6 +158,31 @@ export const labContentSchema = z
   })
   .readonly();
 
+export const gameSchema = z
+  .strictObject({
+    slug: z.enum(gameIds),
+    name: text,
+    level: z.enum(gameLevels),
+    summary: text.max(170),
+    how: text,
+    search: searchTextSchema.optional(),
+  })
+  .readonly();
+
+export const gamesContentSchema = z
+  .strictObject({
+    heading: text,
+    intro: text,
+    games: z
+      .array(gameSchema)
+      .refine(
+        (games) => new Set(games.map((game) => game.slug)).size === gameIds.length,
+        "Every game needs a description",
+      )
+      .readonly(),
+  })
+  .readonly();
+
 export const experienceContentSchema = z
   .strictObject({
     heading: text,
@@ -191,6 +217,7 @@ const homeSectionSchema = z.discriminatedUnion("kind", [
 const pageSectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("work"), id, content: workSourceSchema }),
   z.strictObject({ kind: z.literal("lab"), id, content: labContentSchema }),
+  z.strictObject({ kind: z.literal("games"), id, content: gamesContentSchema }),
   z.strictObject({ kind: z.literal("experience"), id, content: experienceContentSchema }),
   z.strictObject({ kind: z.literal("approach"), id, content: approachContentSchema }),
   z.strictObject({ kind: z.literal("skills"), id, content: skillsContentSchema }),

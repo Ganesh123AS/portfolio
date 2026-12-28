@@ -9,9 +9,9 @@ import { KycFormDemo } from "./kyc-form-demo";
 const nameField = (): HTMLElement => screen.getByRole("textbox", { name: "Full name" });
 const phoneField = (): HTMLElement => screen.getByRole("textbox", { name: "Phone number" });
 
-async function loadClient(): Promise<void> {
+const loadClient = async (): Promise<void> => {
   await userEvent.click(screen.getByRole("button", { name: "Load client data" }));
-}
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 60 });

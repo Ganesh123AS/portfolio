@@ -17,7 +17,7 @@ const icons: Readonly<Record<AuditEntry["event"], LucideIcon>> = {
   withdrawn: Undo2,
 };
 
-export function AuditTrail({ entries }: AuditTrailProps): ReactElement {
+export const AuditTrail = ({ entries }: AuditTrailProps): ReactElement => {
   const { t } = useTranslation("lab");
 
   return (
@@ -61,4 +61,4 @@ export function AuditTrail({ entries }: AuditTrailProps): ReactElement {
       )}
     </section>
   );
-}
+};

@@ -25,16 +25,16 @@ export interface TransactionsTableProps {
 
 const sortIcons = { ascending: ArrowUp, descending: ArrowDown, none: ChevronsUpDown } as const;
 
-export function TransactionsTable({
+export const TransactionsTable = ({
   rows,
   columns,
   view,
   onSort,
-}: TransactionsTableProps): ReactElement {
+}: TransactionsTableProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
 
-  function renderCell(transaction: Transaction, name: ColumnName): ReactElement | string {
+  const renderCell = (transaction: Transaction, name: ColumnName): ReactElement | string => {
     switch (name) {
       case "status":
         return (
@@ -55,7 +55,7 @@ export function TransactionsTable({
       case "receiver":
         return transaction[name];
     }
-  }
+  };
 
   return (
     <div className="mt-2 rounded-lg border bg-card [&>[data-slot=table-container]]:max-h-[34rem]">
@@ -116,4 +116,4 @@ export function TransactionsTable({
       </Table>
     </div>
   );
-}
+};

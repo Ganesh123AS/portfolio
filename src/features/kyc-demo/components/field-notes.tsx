@@ -14,7 +14,7 @@ export interface FieldNotesProps {
 
 const icons = { filled: Database, kept: UserRoundCheck } as const;
 
-export function FieldNotes({ id, mark, hint, problem }: FieldNotesProps): ReactElement {
+export const FieldNotes = ({ id, mark, hint, problem }: FieldNotesProps): ReactElement => {
   const { t } = useTranslation("lab");
   const Icon = mark === undefined ? undefined : icons[mark];
 
@@ -30,4 +30,4 @@ export function FieldNotes({ id, mark, hint, problem }: FieldNotesProps): ReactE
       <FieldError>{problem}</FieldError>
     </div>
   );
-}
+};

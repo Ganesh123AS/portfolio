@@ -8,7 +8,7 @@ import { useLocale } from "@/i18n/use-locale";
 import { accountIds, accounts, balanceOf } from "../accounts";
 import type { ModuleProps } from "../module-contract";
 
-export function AccountsModule({ account, onChooseAccount }: ModuleProps): ReactElement {
+export const AccountsModule = ({ account, onChooseAccount }: ModuleProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   return (
@@ -44,4 +44,4 @@ export function AccountsModule({ account, onChooseAccount }: ModuleProps): React
       ))}
     </fieldset>
   );
-}
+};

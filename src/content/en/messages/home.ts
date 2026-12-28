@@ -19,6 +19,9 @@ export const home = {
   lab: {
     open: "Open the demo",
   },
+  games: {
+    open: "Open and play",
+  },
   experience: {
     present: "present",
     range: "{{start}} to {{end}}",

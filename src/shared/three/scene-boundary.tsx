@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from "react";
 
 export interface SceneBoundaryProps {
+  readonly fallback?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -16,6 +17,6 @@ export class SceneBoundary extends Component<SceneBoundaryProps, SceneBoundarySt
   }
 
   override render(): ReactNode {
-    return this.state.hasFailed ? null : this.props.children;
+    return this.state.hasFailed ? (this.props.fallback ?? null) : this.props.children;
   }
 }

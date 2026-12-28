@@ -9,6 +9,8 @@ import type {
   diagramSchema,
   educationSchema,
   experienceContentSchema,
+  gameSchema,
+  gamesContentSchema,
   heroContentSchema,
   highlightsSourceSchema,
   homeSourceSchema,
@@ -42,6 +44,8 @@ export type SkillGroup = z.infer<typeof skillGroupSchema>;
 
 export type HeroContent = z.infer<typeof heroContentSchema>;
 export type LabContent = z.infer<typeof labContentSchema>;
+export type GamesContent = z.infer<typeof gamesContentSchema>;
+export type Game = z.infer<typeof gameSchema>;
 export type Demo = z.infer<typeof demoSchema>;
 export type ExperienceContent = z.infer<typeof experienceContentSchema>;
 export type ApproachContent = z.infer<typeof approachContentSchema>;
@@ -80,6 +84,7 @@ export interface SectionContentMap {
   readonly highlights: HighlightsContent;
   readonly work: WorkContent;
   readonly lab: LabContent;
+  readonly games: GamesContent;
   readonly experience: ExperienceContent;
   readonly approach: ApproachContent;
   readonly skills: SkillsContent;

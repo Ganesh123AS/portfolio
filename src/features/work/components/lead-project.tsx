@@ -12,7 +12,7 @@ export interface LeadProjectProps {
   readonly project: ProjectSummary;
 }
 
-export function LeadProject({ project }: LeadProjectProps): ReactElement {
+export const LeadProject = ({ project }: LeadProjectProps): ReactElement => {
   const { t } = useTranslation("home");
   return (
     <article className="group grid items-center gap-x-12 gap-y-8 rounded-xl border bg-surface p-4 md:p-8 lg:grid-cols-2">
@@ -38,4 +38,4 @@ export function LeadProject({ project }: LeadProjectProps): ReactElement {
       </div>
     </article>
   );
-}
+};

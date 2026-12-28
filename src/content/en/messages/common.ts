@@ -6,6 +6,7 @@ export const common = {
     home: "Home",
     work: "Work",
     lab: "Lab",
+    games: "Games",
     experience: "Experience",
     skills: "Skills",
     contact: "Contact",
@@ -25,6 +26,8 @@ export const common = {
     email: "Write me an email",
     github: "Open my GitHub",
   },
+  levels: { easy: "Easy", medium: "Medium", advanced: "Advanced" },
+  drawer: { open: "Open the menu", title: "Menu", close: "Close the menu" },
   mainSite: {
     label: "Main site",
     text: "My main site is {{address}}",

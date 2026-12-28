@@ -1,7 +1,11 @@
 import type * as React from "react";
 import { cn } from "cn";
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">): React.ReactElement {
+const Input = ({
+  className,
+  type,
+  ...props
+}: React.ComponentProps<"input">): React.ReactElement => {
   return (
     <input
       type={type}
@@ -15,6 +19,6 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">): Re
       {...props}
     />
   );
-}
+};
 
 export { Input };

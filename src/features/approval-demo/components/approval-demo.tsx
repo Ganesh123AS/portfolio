@@ -9,7 +9,7 @@ import { DecisionBar } from "./decision-bar";
 import { PersonSwitch } from "./person-switch";
 import { ShortcutList } from "./shortcut-list";
 
-export function ApprovalDemo(): ReactElement {
+export const ApprovalDemo = (): ReactElement => {
   const { t } = useTranslation("lab");
   const [session, dispatch] = useReducer(updateSession, firstSession);
   const [hasShortcuts, setHasShortcuts] = useState<boolean>(true);
@@ -48,4 +48,4 @@ export function ApprovalDemo(): ReactElement {
       </div>
     </>
   );
-}
+};

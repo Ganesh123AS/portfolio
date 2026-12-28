@@ -18,22 +18,22 @@ export interface ClientLookupProps {
   readonly onLoad: (code: ClientCode) => void;
 }
 
-export function ClientLookup({
+export const ClientLookup = ({
   status,
   definition,
   loaded,
   onLoad,
-}: ClientLookupProps): ReactElement {
+}: ClientLookupProps): ReactElement => {
   const { t } = useTranslation("lab");
   const [code, setCode] = useState<ClientCode>(clientCodes[0]);
   const isLoading = status.kind === "loading";
 
-  function listLabels(names: readonly string[]): string {
+  const listLabels = (names: readonly string[]): string => {
     return definition.fields
       .filter((field) => names.includes(field.name))
       .map((field) => field.label)
       .join(", ");
-  }
+  };
 
   return (
     <section aria-labelledby="lookup-title" className="rounded-lg border bg-card p-5 md:p-6">
@@ -104,4 +104,4 @@ export function ClientLookup({
       </div>
     </section>
   );
-}
+};

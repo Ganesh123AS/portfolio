@@ -39,12 +39,12 @@ export interface ModelFrameProps {
   readonly className?: string;
 }
 
-export function ModelFrame({
+export const ModelFrame = ({
   model,
   label,
   isEager = false,
   className,
-}: ModelFrameProps): ReactElement {
+}: ModelFrameProps): ReactElement => {
   const frame = useRef<HTMLDivElement>(null);
   const { isWanted, isActive } = useSceneActivity(frame);
   const [isReady, setIsReady] = useState<boolean>(false);
@@ -89,4 +89,4 @@ export function ModelFrame({
       )}
     </div>
   );
-}
+};

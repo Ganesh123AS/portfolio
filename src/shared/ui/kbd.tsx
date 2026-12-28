@@ -2,7 +2,7 @@ import type * as React from "react";
 
 import { cn } from "cn";
 
-function Kbd({ className, ...props }: React.ComponentProps<"kbd">): React.ReactElement {
+const Kbd = ({ className, ...props }: React.ComponentProps<"kbd">): React.ReactElement => {
   return (
     <kbd
       data-slot="kbd"
@@ -15,9 +15,9 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">): React.ReactE
       {...props}
     />
   );
-}
+};
 
-function KbdGroup({ className, ...props }: React.ComponentProps<"div">): React.ReactElement {
+const KbdGroup = ({ className, ...props }: React.ComponentProps<"div">): React.ReactElement => {
   return (
     <kbd
       data-slot="kbd-group"
@@ -25,6 +25,6 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"div">): React.R
       {...props}
     />
   );
-}
+};
 
 export { Kbd, KbdGroup };

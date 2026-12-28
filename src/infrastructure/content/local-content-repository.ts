@@ -4,6 +4,7 @@ import { pagePaths } from "@/content/page-paths";
 import type {
   CaseStudyReader,
   DemoReader,
+  GameReader,
   HomePageReader,
   SitePageReader,
 } from "@/core/content/content-repository";
@@ -15,6 +16,7 @@ import type {
   CaseStudyProject,
   CaseStudySummary,
   Demo,
+  Game,
   HomePage,
   Job,
   Project,
@@ -52,7 +54,7 @@ function listJobs({ pages }: SiteSource): readonly Job[] {
 }
 
 export class LocalContentRepository
-  implements HomePageReader, SitePageReader, DemoReader, CaseStudyReader
+  implements HomePageReader, SitePageReader, DemoReader, GameReader, CaseStudyReader
 {
   readonly #sites: Readonly<Record<Locale, SiteSource>>;
 
@@ -100,6 +102,12 @@ export class LocalContentRepository
     return this.#sites[locale].pages.lab.sections
       .flatMap((section) => (section.kind === "lab" ? section.content.demos : []))
       .find((demo) => demo.slug === slug);
+  }
+
+  getGame(locale: Locale, slug: string): Game | undefined {
+    return this.#sites[locale].pages.games.sections
+      .flatMap((section) => (section.kind === "games" ? section.content.games : []))
+      .find((game) => game.slug === slug);
   }
 
   getCaseStudy(locale: Locale, slug: string): CaseStudyProject | undefined {

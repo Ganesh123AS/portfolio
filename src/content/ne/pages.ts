@@ -2,6 +2,7 @@ import type { SiteSource } from "@/core/content/types";
 
 import { cvFile, email, github } from "@/core/profile";
 import { experience } from "./experience";
+import { games } from "./games";
 import { lab } from "./lab";
 import { projects } from "./projects";
 
@@ -31,6 +32,17 @@ export const pages: SiteSource["pages"] = {
     intro:
       "मेरो धेरैजसो काम निजी छ, त्यसैले त्यसका केही भाग साना डेमोका रूपमा फेरि बनाएको छु। सबै यहीँ चलाउन सकिन्छ।",
     sections: [{ kind: "lab", id: "demos", content: lab }],
+  },
+  games: {
+    heading: "खेल",
+    search: {
+      title: "React र Three.js का खेल | Ganesh Bhatt",
+      description:
+        "Ganesh Bhatt का छ वटा निःशुल्क ब्राउजर खेल: टिक-ट्याक-टो, जोडी मिलाउने, २०४८, सर्प, इँटा फोर्ने र थ्रीडी उडान।",
+    },
+    intro:
+      "React मा बनाएका छ वटा साना खेल, टिक-ट्याक-टोदेखि Three.js को थ्रीडी उडानसम्म। एउटा छान्नुहोस् र खेल्नुहोस्।",
+    sections: [{ kind: "games", id: "list", content: games }],
   },
   experience: {
     heading: "अनुभव",

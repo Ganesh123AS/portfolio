@@ -23,7 +23,7 @@ export interface StatusLabelProps {
   readonly status: TransactionStatus;
 }
 
-export function StatusLabel({ status }: StatusLabelProps): ReactElement {
+export const StatusLabel = ({ status }: StatusLabelProps): ReactElement => {
   const { t } = useTranslation("lab");
   const Icon = icons[status];
   return (
@@ -32,4 +32,4 @@ export function StatusLabel({ status }: StatusLabelProps): ReactElement {
       {t(`transactions.statuses.${status}`)}
     </span>
   );
-}
+};

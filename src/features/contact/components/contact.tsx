@@ -9,7 +9,7 @@ import { Section } from "@/shared/ui/section";
 
 import { ContactForm } from "./contact-form";
 
-export function Contact({ id, content }: SectionProps<"contact">): ReactElement {
+export const Contact = ({ id, content }: SectionProps<"contact">): ReactElement => {
   const { t } = useTranslation("home");
   const links = [
     { label: t("contact.direct"), text: content.email, href: `mailto:${content.email}` },
@@ -57,4 +57,4 @@ export function Contact({ id, content }: SectionProps<"contact">): ReactElement 
       </div>
     </Section>
   );
-}
+};

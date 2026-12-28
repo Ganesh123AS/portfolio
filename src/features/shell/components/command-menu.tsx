@@ -15,14 +15,14 @@ export interface CommandMenuProps {
   readonly onClose: () => void;
 }
 
-function openLink(href: string, download?: string): void {
+const openLink = (href: string, download?: string): void => {
   const link = document.createElement("a");
   link.href = href;
   if (download !== undefined) link.download = download;
   link.click();
-}
+};
 
-export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
+export const CommandMenu = ({ onClose }: CommandMenuProps): ReactElement => {
   const { t } = useTranslation();
   const { locale, setLocale } = useLanguage();
   const router = useRouter();
@@ -83,12 +83,12 @@ export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
   const matches = filterCommands(commands, query);
   const current = matches[position];
 
-  function choose(command: Command): void {
+  const choose = (command: Command): void => {
     dialog.current?.close();
     command.run();
-  }
+  };
 
-  function handleKey(event: KeyboardEvent): void {
+  const handleKey = (event: KeyboardEvent): void => {
     if (event.key === "Enter" && current !== undefined) {
       event.preventDefault();
       choose(current);
@@ -102,7 +102,7 @@ export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
     document.getElementById(`${listId}-${matches[next]?.id ?? ""}`)?.scrollIntoView({
       block: "nearest",
     });
-  }
+  };
 
   return (
     <dialog
@@ -159,4 +159,4 @@ export function CommandMenu({ onClose }: CommandMenuProps): ReactElement {
       </p>
     </dialog>
   );
-}
+};

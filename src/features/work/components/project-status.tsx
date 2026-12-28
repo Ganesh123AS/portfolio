@@ -16,7 +16,7 @@ export interface ProjectStatusProps {
   readonly status: Status;
 }
 
-export function ProjectStatus({ status }: ProjectStatusProps): ReactElement {
+export const ProjectStatus = ({ status }: ProjectStatusProps): ReactElement => {
   const { t } = useTranslation();
   const Icon = icons[status];
   return (
@@ -25,4 +25,4 @@ export function ProjectStatus({ status }: ProjectStatusProps): ReactElement {
       {t(`project.status.${status}`)}
     </Badge>
   );
-}
+};

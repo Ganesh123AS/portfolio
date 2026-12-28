@@ -6,7 +6,7 @@ export interface ArcBandProps {
 
 const circle = "M -880 1800 A 1600 1600 0 0 1 2320 1800";
 
-export function ArcBand({ words }: ArcBandProps): ReactElement {
+export const ArcBand = ({ words }: ArcBandProps): ReactElement => {
   const pathId = useId();
   const line = `${words.join("  /  ")}  /  `;
   return (
@@ -28,4 +28,4 @@ export function ArcBand({ words }: ArcBandProps): ReactElement {
       </svg>
     </div>
   );
-}
+};

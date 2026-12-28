@@ -11,7 +11,7 @@ export interface DecisionOptionsProps {
   readonly options: Options;
 }
 
-export function DecisionOptions({ options }: DecisionOptionsProps): ReactElement {
+export const DecisionOptions = ({ options }: DecisionOptionsProps): ReactElement => {
   const { t } = useTranslation("caseStudy");
   return (
     <ul className="max-w-3xl border-b">
@@ -37,4 +37,4 @@ export function DecisionOptions({ options }: DecisionOptionsProps): ReactElement
       ))}
     </ul>
   );
-}
+};

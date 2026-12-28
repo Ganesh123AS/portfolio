@@ -12,7 +12,7 @@ import { SamplePicker } from "./sample-picker";
 const firstNames: readonly SampleName[] = ["middleName", "average", "openedOn", "rates", "roles"];
 const allNames: readonly SampleName[] = [...lossyNames, ...brokenNames];
 
-export function SerializerDemo(): ReactElement {
+export const SerializerDemo = (): ReactElement => {
   const { t } = useTranslation("lab");
   const [chosen, setChosen] = useState<readonly SampleName[]>(firstNames);
 
@@ -25,11 +25,11 @@ export function SerializerDemo(): ReactElement {
     [fields],
   );
 
-  function toggle(name: SampleName, isChosen: boolean): void {
+  const toggle = (name: SampleName, isChosen: boolean): void => {
     setChosen((current) =>
       allNames.filter((item) => (item === name ? isChosen : current.includes(item))),
     );
-  }
+  };
 
   return (
     <>
@@ -63,4 +63,4 @@ export function SerializerDemo(): ReactElement {
       </div>
     </>
   );
-}
+};

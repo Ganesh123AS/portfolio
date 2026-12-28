@@ -8,9 +8,9 @@ import { CaseStudyPage } from "./case-study-page";
 
 const next = { ...bankProject, slug: "next-project", name: "Next project" };
 
-function readParts(): (string | null)[] {
+const readParts = (): (string | null)[] => {
   return screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-}
+};
 
 test("tells the whole story of private work without links", () => {
   renderOnSite(<CaseStudyPage project={bankProject} next={next} />);

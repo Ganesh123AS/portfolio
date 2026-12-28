@@ -7,7 +7,7 @@ export interface ArchitectureDiagramProps {
   readonly diagram: Diagram;
 }
 
-export function ArchitectureDiagram({ diagram }: ArchitectureDiagramProps): ReactElement {
+export const ArchitectureDiagram = ({ diagram }: ArchitectureDiagramProps): ReactElement => {
   return (
     <figure className="mt-8 max-w-3xl">
       <ol className="blueprint rounded-xl border bg-surface p-5 md:p-8">
@@ -36,4 +36,4 @@ export function ArchitectureDiagram({ diagram }: ArchitectureDiagramProps): Reac
       <figcaption className="prose-width mt-4 text-ink-soft">{diagram.summary}</figcaption>
     </figure>
   );
-}
+};

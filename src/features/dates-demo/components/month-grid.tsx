@@ -22,7 +22,7 @@ export interface MonthGridProps {
 
 const saturday = 6;
 
-export function MonthGrid({ date, onChoose }: MonthGridProps): ReactElement {
+export const MonthGrid = ({ date, onChoose }: MonthGridProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const chosen = useRef<HTMLButtonElement>(null);
@@ -34,7 +34,7 @@ export function MonthGrid({ date, onChoose }: MonthGridProps): ReactElement {
     chosen.current?.focus();
   }, [date]);
 
-  function renderDay(day: CalendarDate, weekday: number): ReactElement {
+  const renderDay = (day: CalendarDate, weekday: number): ReactElement => {
     const isChosen = day.day === date.day;
     const gregorian = toGregorian(day);
     const nepaliText = formatNepaliDate(day, locale);
@@ -71,7 +71,7 @@ export function MonthGrid({ date, onChoose }: MonthGridProps): ReactElement {
         </span>
       </button>
     );
-  }
+  };
 
   return (
     <>
@@ -115,4 +115,4 @@ export function MonthGrid({ date, onChoose }: MonthGridProps): ReactElement {
       </p>
     </>
   );
-}
+};

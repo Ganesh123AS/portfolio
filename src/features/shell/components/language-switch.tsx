@@ -11,7 +11,7 @@ const flags: Readonly<Record<Locale, (props: FlagProps) => ReactElement>> = {
   ne: NepalFlag,
 };
 
-export function LanguageSwitch(): ReactElement {
+export const LanguageSwitch = (): ReactElement => {
   const { t } = useTranslation();
   const { locale, setLocale } = useLanguage();
   const Flag = flags[locale];
@@ -25,8 +25,8 @@ export function LanguageSwitch(): ReactElement {
       }}
     >
       <Flag className="size-6" />
-      <span className="font-system">{localeNames[locale]}</span>
+      <span className="font-system max-sm:sr-only">{localeNames[locale]}</span>
       <span className="sr-only">{t("language.switch")}</span>
     </Button>
   );
-}
+};

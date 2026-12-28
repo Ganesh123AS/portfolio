@@ -10,7 +10,7 @@ import { firstShell, updateShell } from "../shell-state";
 import { ModuleFrame } from "./module-frame";
 import { ShellLog } from "./shell-log";
 
-export function MicroFrontendDemo(): ReactElement {
+export const MicroFrontendDemo = (): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const [shell, dispatch] = useReducer(updateShell, firstShell);
@@ -57,4 +57,4 @@ export function MicroFrontendDemo(): ReactElement {
       </div>
     </>
   );
-}
+};

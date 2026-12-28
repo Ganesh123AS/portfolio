@@ -7,7 +7,7 @@ import { FieldFrame } from "./field-frame";
 
 const inputTypes = { any: "text", email: "email", phone: "tel" } as const;
 
-export function TextField(props: FieldProps<"text">): ReactElement {
+export const TextField = (props: FieldProps<"text">): ReactElement => {
   const { field, value, onChange } = props;
   return (
     <FieldFrame {...props}>
@@ -24,4 +24,4 @@ export function TextField(props: FieldProps<"text">): ReactElement {
       )}
     </FieldFrame>
   );
-}
+};

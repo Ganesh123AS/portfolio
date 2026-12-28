@@ -18,6 +18,6 @@ const createField = createFieldFactory({
   group: GroupField,
 });
 
-export function KycFormDemo(): ReactElement {
+export const KycFormDemo = (): ReactElement => {
   return <KycDemo createField={createField} />;
-}
+};

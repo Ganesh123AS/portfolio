@@ -14,7 +14,7 @@ export interface ContactFieldProps {
   readonly onChange: (value: string) => void;
 }
 
-export function ContactField({
+export const ContactField = ({
   name,
   label,
   value,
@@ -22,7 +22,7 @@ export function ContactField({
   kind,
   autoComplete,
   onChange,
-}: ContactFieldProps): ReactElement {
+}: ContactFieldProps): ReactElement => {
   const id = `contact-${name}`;
   const problemId = `${id}-problem`;
   const shared = {
@@ -58,4 +58,4 @@ export function ContactField({
       <FieldError id={problemId}>{problem}</FieldError>
     </Field>
   );
-}
+};

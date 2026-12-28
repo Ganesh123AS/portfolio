@@ -5,7 +5,7 @@ export interface ControlledProps<T> {
   readonly children: (value: T, change: (next: T) => void) => ReactElement;
 }
 
-export function Controlled<T>({ start, children }: ControlledProps<T>): ReactElement {
+export const Controlled = <T,>({ start, children }: ControlledProps<T>): ReactElement => {
   const [value, setValue] = useState<T>(start);
   return children(value, setValue);
-}
+};

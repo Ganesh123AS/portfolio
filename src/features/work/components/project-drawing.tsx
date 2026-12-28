@@ -10,7 +10,7 @@ export interface ProjectDrawingProps {
   readonly className?: string;
 }
 
-export function ProjectDrawing({ slug, className }: ProjectDrawingProps): ReactElement {
+export const ProjectDrawing = ({ slug, className }: ProjectDrawingProps): ReactElement => {
   const drawing = drawingOf(slug);
   return (
     <ViewTransition name={`drawing-${slug}`}>
@@ -25,4 +25,4 @@ export function ProjectDrawing({ slug, className }: ProjectDrawingProps): ReactE
       </WindowFrame>
     </ViewTransition>
   );
-}
+};

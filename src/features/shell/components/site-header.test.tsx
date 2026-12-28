@@ -5,10 +5,10 @@ import { renderOnSite } from "@tests/support/render-on-site";
 
 import { SiteHeader } from "./site-header";
 
-function readMenu(name: string): (string | null)[][] {
+const readMenu = (name: string): (string | null)[][] => {
   const links = within(screen.getByRole("navigation", { name })).getAllByRole("link");
   return links.map((link) => [link.textContent, link.getAttribute("href")]);
-}
+};
 
 test("each menu item leads to its own page", () => {
   renderOnSite(<SiteHeader />);
@@ -16,6 +16,7 @@ test("each menu item leads to its own page", () => {
     ["Home", "/"],
     ["Work", "/work"],
     ["Lab", "/lab"],
+    ["Games", "/games"],
     ["Experience", "/experience"],
     ["Skills", "/skills"],
     ["Contact", "/contact"],

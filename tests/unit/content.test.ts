@@ -8,6 +8,7 @@ import { site as english } from "@/content/en/site";
 import { site as nepali } from "@/content/ne/site";
 import { pagePaths } from "@/content/page-paths";
 import { pageNameFromPathname, pageNames } from "@/core/content/pages";
+import { gameIds } from "@/core/games/games";
 import { demoIds } from "@/core/lab/demos";
 import { LocalContentRepository } from "@/infrastructure/content/local-content-repository";
 
@@ -68,6 +69,7 @@ describe("content", () => {
     const texts = [
       ...pageNames.map((name) => repository.getPage("en", name).search),
       ...demoIds.map((id) => repository.getDemo("en", id)?.search),
+      ...gameIds.map((id) => repository.getGame("en", id)?.search),
       ...repository.listCaseStudySlugs().map((slug) => repository.getCaseStudy("en", slug)?.search),
     ];
     for (const search of texts) {
@@ -76,6 +78,13 @@ describe("content", () => {
     }
     expect(new Set(texts.map((search) => search?.title)).size).toBe(texts.length);
     expect(new Set(texts.map((search) => search?.description)).size).toBe(texts.length);
+  });
+
+  test.each(gameIds)("the %s game has its own address and explains how to play", (id) => {
+    expect(pagePaths).toContain(`/games/${id}`);
+    for (const locale of ["en", "ne"] as const) {
+      expect(repository.getGame(locale, id)?.how).not.toBe("");
+    }
   });
 
   test("a demo that does not exist is undefined", () => {

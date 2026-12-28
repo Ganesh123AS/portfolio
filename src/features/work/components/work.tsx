@@ -10,7 +10,7 @@ import { ProjectLinks } from "./project-links";
 import { ProjectRow } from "./project-row";
 import { ProjectStatus } from "./project-status";
 
-export function Work({ id, content }: SectionProps<"work">): ReactElement {
+export const Work = ({ id, content }: SectionProps<"work">): ReactElement => {
   const { t } = useTranslation("home");
   const [lead, ...professional] = content.projects.filter((project) => !isPersonalProject(project));
   const personal = content.projects.filter(isPersonalProject);
@@ -43,4 +43,4 @@ export function Work({ id, content }: SectionProps<"work">): ReactElement {
       </div>
     </Section>
   );
-}
+};

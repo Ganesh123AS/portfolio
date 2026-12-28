@@ -7,7 +7,7 @@ import { useLocale } from "@/i18n/use-locale";
 import { accounts, balanceOf } from "../accounts";
 import type { ModuleProps } from "../module-contract";
 
-export function StatementModule({ account }: Pick<ModuleProps, "account">): ReactElement {
+export const StatementModule = ({ account }: Pick<ModuleProps, "account">): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   return (
@@ -27,4 +27,4 @@ export function StatementModule({ account }: Pick<ModuleProps, "account">): Reac
       </dl>
     </>
   );
-}
+};

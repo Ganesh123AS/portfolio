@@ -6,10 +6,10 @@ import { expect, test } from "vitest";
 import { I18nProvider } from "./i18n-provider";
 import { loadMessages } from "./load-messages";
 
-function Greeting(): ReactElement {
+const Greeting = (): ReactElement => {
   const { t } = useTranslation();
   return <p>{t("nav.work")}</p>;
-}
+};
 
 test("gives its children the messages of the language", () => {
   const { rerender } = render(

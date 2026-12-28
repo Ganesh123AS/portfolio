@@ -29,7 +29,7 @@ export interface RootLayoutProps {
   readonly children: ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps): ReactElement {
+const RootLayout = ({ children }: RootLayoutProps): ReactElement => {
   return (
     <html lang={defaultLocale} suppressHydrationWarning>
       <head>
@@ -43,4 +43,6 @@ export default function RootLayout({ children }: RootLayoutProps): ReactElement 
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

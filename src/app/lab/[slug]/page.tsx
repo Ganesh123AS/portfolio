@@ -22,17 +22,17 @@ export interface DemoProps {
   readonly params: Promise<SlugParams>;
 }
 
-export function generateStaticParams(): SlugParams[] {
+export const generateStaticParams = (): SlugParams[] => {
   return demoIds.map((slug) => ({ slug }));
-}
+};
 
-function readContent(locale: Locale, slug: string): DemoContent {
+const readContent = (locale: Locale, slug: string): DemoContent => {
   const demo = demoReader.getDemo(locale, slug);
   if (demo === undefined) notFound();
   return { demo, messages: loadMessages(locale, ["common", "lab"]) };
-}
+};
 
-function describe({ demo }: DemoContent): PageSeo {
+const describe = ({ demo }: DemoContent): PageSeo => {
   return {
     path: `/lab/${demo.slug}`,
     name: demo.name,
@@ -40,13 +40,13 @@ function describe({ demo }: DemoContent): PageSeo {
     description: demo.search?.description ?? demo.proves,
     kind: "demo",
   };
-}
+};
 
-export async function generateMetadata({ params }: DemoProps): Promise<Metadata> {
+export const generateMetadata = async ({ params }: DemoProps): Promise<Metadata> => {
   return buildMetadata(describe(readContent(defaultLocale, (await params).slug)));
-}
+};
 
-export default async function Demo({ params }: DemoProps): Promise<ReactElement> {
+const Demo = async ({ params }: DemoProps): Promise<ReactElement> => {
   const { slug } = await params;
   const content = inEveryLocale((locale) => readContent(locale, slug));
   return (
@@ -55,4 +55,6 @@ export default async function Demo({ params }: DemoProps): Promise<ReactElement>
       <DemoView content={content} />
     </>
   );
-}
+};
+
+export default Demo;

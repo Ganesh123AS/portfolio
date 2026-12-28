@@ -13,7 +13,7 @@ export interface I18nProviderProps {
   readonly children: ReactNode;
 }
 
-export function I18nProvider({ locale, messages, children }: I18nProviderProps): ReactElement {
+export const I18nProvider = ({ locale, messages, children }: I18nProviderProps): ReactElement => {
   const instance = useMemo<I18n>(() => createI18n(locale, messages), [locale, messages]);
   return <I18nextProvider i18n={instance}>{children}</I18nextProvider>;
-}
+};

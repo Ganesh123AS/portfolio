@@ -11,7 +11,7 @@ export interface ProjectRowProps {
   readonly project: ProjectSummary;
 }
 
-export function ProjectRow({ project }: ProjectRowProps): ReactElement {
+export const ProjectRow = ({ project }: ProjectRowProps): ReactElement => {
   return (
     <article className="group rise grid items-center gap-x-14 gap-y-6 py-10 lg:grid-cols-2">
       <ProjectDrawing slug={project.slug} />
@@ -30,4 +30,4 @@ export function ProjectRow({ project }: ProjectRowProps): ReactElement {
       </div>
     </article>
   );
-}
+};

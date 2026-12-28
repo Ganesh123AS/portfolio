@@ -3,15 +3,15 @@ import { expect, test } from "vitest";
 
 import { Guilloche, type GuillocheProps } from "./guilloche";
 
-function draw(props: GuillocheProps): SVGSVGElement {
+const draw = (props: GuillocheProps): SVGSVGElement => {
   const picture = render(<Guilloche {...props} />).container.querySelector("svg");
   if (picture === null) throw new Error("Nothing was drawn");
   return picture;
-}
+};
 
-function readShape(picture: SVGSVGElement): (string | null)[] {
+const readShape = (picture: SVGSVGElement): (string | null)[] => {
   return [...picture.querySelectorAll("path")].map((path) => path.getAttribute("d"));
-}
+};
 
 test("the same name always gives the same pattern, and another name another one", () => {
   const first = readShape(draw({ seed: "sample-bank" }));

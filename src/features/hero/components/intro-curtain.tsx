@@ -4,7 +4,7 @@ export interface IntroCurtainProps {
   readonly name: string;
 }
 
-export function IntroCurtain({ name }: IntroCurtainProps): ReactElement {
+export const IntroCurtain = ({ name }: IntroCurtainProps): ReactElement => {
   return (
     <div
       aria-hidden="true"
@@ -23,4 +23,4 @@ export function IntroCurtain({ name }: IntroCurtainProps): ReactElement {
       </p>
     </div>
   );
-}
+};

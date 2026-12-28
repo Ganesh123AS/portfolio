@@ -11,7 +11,7 @@ export interface ProjectLinksProps {
   readonly project: ProjectSummary;
 }
 
-export function ProjectLinks({ project }: ProjectLinksProps): ReactElement | null {
+export const ProjectLinks = ({ project }: ProjectLinksProps): ReactElement | null => {
   const { t } = useTranslation(["home", "common"]);
   const isCaseStudy = project.tier === "case-study";
   const demo = isDemoId(project.demo) ? project.demo : undefined;
@@ -48,4 +48,4 @@ export function ProjectLinks({ project }: ProjectLinksProps): ReactElement | nul
       ))}
     </div>
   );
-}
+};

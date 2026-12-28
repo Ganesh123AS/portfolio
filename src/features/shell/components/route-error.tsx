@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 
-export function RouteError(): ReactElement {
+export const RouteError = (): ReactElement => {
   const { t } = useTranslation();
 
   return (
@@ -19,4 +19,4 @@ export function RouteError(): ReactElement {
       </Button>
     </div>
   );
-}
+};

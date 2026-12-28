@@ -8,7 +8,7 @@ export interface PageIntroProps {
   readonly intro: string;
 }
 
-export function PageIntro({ seed, heading, intro }: PageIntroProps): ReactElement {
+export const PageIntro = ({ seed, heading, intro }: PageIntroProps): ReactElement => {
   return (
     <header
       key={seed}
@@ -26,4 +26,4 @@ export function PageIntro({ seed, heading, intro }: PageIntroProps): ReactElemen
       </div>
     </header>
   );
-}
+};

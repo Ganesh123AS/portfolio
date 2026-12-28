@@ -13,7 +13,7 @@ export interface CareerTimelineProps {
   readonly jobs: readonly Job[];
 }
 
-export function CareerTimeline({ jobs }: CareerTimelineProps): ReactElement {
+export const CareerTimeline = ({ jobs }: CareerTimelineProps): ReactElement => {
   const { t } = useTranslation("home");
   const locale = useLocale();
   const [today] = useState<Date>(() => new Date());
@@ -70,4 +70,4 @@ export function CareerTimeline({ jobs }: CareerTimelineProps): ReactElement {
       ))}
     </Tabs.Root>
   );
-}
+};

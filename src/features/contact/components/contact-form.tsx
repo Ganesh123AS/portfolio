@@ -13,16 +13,16 @@ export interface ContactFormProps {
   readonly fallbackEmail: string;
 }
 
-export function ContactForm({ fallbackEmail }: ContactFormProps): ReactElement {
+export const ContactForm = ({ fallbackEmail }: ContactFormProps): ReactElement => {
   const { t } = useTranslation("home");
   const form = useContactForm();
   const { status } = form;
   const isSending = status.kind === "sending";
 
-  function problemText(field: FieldName): string | undefined {
+  const problemText = (field: FieldName): string | undefined => {
     const problem = form.problems[field];
     return problem === undefined ? undefined : t(`contact.problems.${problem}`);
-  }
+  };
 
   if (status.kind === "sent") {
     return (
@@ -114,4 +114,4 @@ export function ContactForm({ fallbackEmail }: ContactFormProps): ReactElement {
       </FieldGroup>
     </form>
   );
-}
+};

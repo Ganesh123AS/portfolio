@@ -10,7 +10,13 @@ export interface SectionProps {
   readonly children: ReactNode;
 }
 
-export function Section({ id, heading, intro, className, children }: SectionProps): ReactElement {
+export const Section = ({
+  id,
+  heading,
+  intro,
+  className,
+  children,
+}: SectionProps): ReactElement => {
   const headingId = `${id}-heading`;
   return (
     <section id={id} aria-labelledby={headingId} className={cn("page py-14 md:py-20", className)}>
@@ -21,4 +27,4 @@ export function Section({ id, heading, intro, className, children }: SectionProp
       {children}
     </section>
   );
-}
+};

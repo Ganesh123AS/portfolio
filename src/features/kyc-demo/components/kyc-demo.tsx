@@ -15,7 +15,7 @@ export interface KycDemoProps {
   readonly createField: RenderField;
 }
 
-export function KycDemo({ createField }: KycDemoProps): ReactElement {
+export const KycDemo = ({ createField }: KycDemoProps): ReactElement => {
   const { t } = useTranslation("lab");
   const [form, dispatch] = useReducer(updateForm, useSampleDefinition(), startForm);
   const definition = useDefinitionText((next) => {
@@ -53,4 +53,4 @@ export function KycDemo({ createField }: KycDemoProps): ReactElement {
       </div>
     </RenderFieldContext>
   );
-}
+};

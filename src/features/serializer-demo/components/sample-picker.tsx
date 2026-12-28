@@ -12,7 +12,12 @@ export interface SamplePickerProps {
   readonly onToggle: (name: SampleName, isChosen: boolean) => void;
 }
 
-export function SamplePicker({ title, names, chosen, onToggle }: SamplePickerProps): ReactElement {
+export const SamplePicker = ({
+  title,
+  names,
+  chosen,
+  onToggle,
+}: SamplePickerProps): ReactElement => {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-lg font-semibold">{title}</legend>
@@ -31,4 +36,4 @@ export function SamplePicker({ title, names, chosen, onToggle }: SamplePickerPro
       ))}
     </fieldset>
   );
-}
+};

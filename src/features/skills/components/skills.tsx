@@ -10,7 +10,7 @@ import { SkillUsesPanel } from "./skill-uses-panel";
 
 const chip = "inline-flex min-h-11 items-center rounded-full border px-4 font-medium";
 
-export function Skills({ id, content }: SectionProps<"skills">): ReactElement {
+export const Skills = ({ id, content }: SectionProps<"skills">): ReactElement => {
   const { t } = useTranslation("home");
   const { groups, uses } = content;
   const skills = groups.flatMap((group) => group.items);
@@ -65,4 +65,4 @@ export function Skills({ id, content }: SectionProps<"skills">): ReactElement {
       </div>
     </Section>
   );
-}
+};

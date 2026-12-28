@@ -11,6 +11,7 @@ const neverShownAsText = new Set([
   "kind",
   "tier",
   "status",
+  "level",
   "href",
   "to",
   "demo",
@@ -32,6 +33,8 @@ const namesThatStay = new Set([
   "nepali-sambat",
   "delite-stringify",
   "GitHub",
+  "X",
+  "O",
 ]);
 
 const listsOfTechnology = new Set(["stack", "items"]);

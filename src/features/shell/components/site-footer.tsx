@@ -13,7 +13,7 @@ const contacts = [
 const source = "https://github.com/Ganesh123AS/portfolio";
 const linkStyle = "underline underline-offset-4 hover:text-engrave";
 
-export function SiteFooter(): ReactElement {
+export const SiteFooter = (): ReactElement => {
   const { t } = useTranslation();
   return (
     <footer className="relative isolate mt-10 overflow-hidden pt-28 [clip-path:polygon(0_5rem,100%_0,100%_100%,0_100%)] bg-surface">
@@ -46,4 +46,4 @@ export function SiteFooter(): ReactElement {
       </div>
     </footer>
   );
-}
+};

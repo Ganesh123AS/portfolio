@@ -12,7 +12,7 @@ const candles: readonly (readonly [x: number, top: number, height: number])[] = 
   [332, 66, 50],
 ];
 
-export function SharesDrawing(): ReactElement {
+export const SharesDrawing = (): ReactElement => {
   return (
     <Canvas>
       <path
@@ -47,4 +47,4 @@ export function SharesDrawing(): ReactElement {
       ))}
     </Canvas>
   );
-}
+};

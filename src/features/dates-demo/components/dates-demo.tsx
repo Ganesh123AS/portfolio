@@ -13,7 +13,7 @@ import { MonthPicker } from "./month-picker";
 const firstDate: CalendarDate = { year: 2083, month: 9, day: 10 };
 const resultId = "converted-date";
 
-export function DatesDemo(): ReactElement {
+export const DatesDemo = (): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const [date, setDate] = useState<CalendarDate>(firstDate);
@@ -42,4 +42,4 @@ export function DatesDemo(): ReactElement {
       </div>
     </>
   );
-}
+};

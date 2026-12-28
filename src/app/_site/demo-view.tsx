@@ -22,7 +22,7 @@ export interface DemoViewProps {
   readonly content: InEveryLocale<DemoContent>;
 }
 
-export function DemoView({ content }: DemoViewProps): ReactElement {
+export const DemoView = ({ content }: DemoViewProps): ReactElement => {
   const locale = useLocale();
   const { demo, messages } = content[locale];
   usePageTitle(toPageTitle(demo.name, demo.search));
@@ -33,4 +33,4 @@ export function DemoView({ content }: DemoViewProps): ReactElement {
       </DemoPage>
     </I18nProvider>
   );
-}
+};

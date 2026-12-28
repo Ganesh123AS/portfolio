@@ -21,7 +21,7 @@ export interface VerdictLabelProps {
   readonly verdict: Verdict;
 }
 
-export function VerdictLabel({ verdict }: VerdictLabelProps): ReactElement {
+export const VerdictLabel = ({ verdict }: VerdictLabelProps): ReactElement => {
   const { t } = useTranslation("lab");
   const { icon: Icon, tone } = looks[verdict];
   return (
@@ -30,4 +30,4 @@ export function VerdictLabel({ verdict }: VerdictLabelProps): ReactElement {
       {t(`serializer.verdicts.${verdict}`)}
     </span>
   );
-}
+};

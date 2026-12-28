@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { Canvas } from "./canvas";
 
-export function BankDrawing(): ReactElement {
+export const BankDrawing = (): ReactElement => {
   return (
     <Canvas>
       <rect x={30} y={18} width={340} height={204} rx={10} className="fill-plate-ink" />
@@ -51,4 +51,4 @@ export function BankDrawing(): ReactElement {
       </g>
     </Canvas>
   );
-}
+};

@@ -17,7 +17,7 @@ export interface SitePageViewProps {
   readonly page: InEveryLocale<SitePage>;
 }
 
-export function SitePageView({ page }: SitePageViewProps): ReactElement {
+export const SitePageView = ({ page }: SitePageViewProps): ReactElement => {
   const { name, heading, intro, search, sections } = page[useLocale()];
   usePageTitle(toPageTitle(heading, search));
   return (
@@ -26,4 +26,4 @@ export function SitePageView({ page }: SitePageViewProps): ReactElement {
       {sections.map((section) => createPageSection(section))}
     </ContactSenderContext>
   );
-}
+};

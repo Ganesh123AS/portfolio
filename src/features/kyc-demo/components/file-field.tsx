@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { FieldFrame } from "./field-frame";
 
-export function FileField(props: FieldProps<"file">): ReactElement {
+export const FileField = (props: FieldProps<"file">): ReactElement => {
   const { t } = useTranslation("lab");
   const { value, onChange } = props;
   const removeButton = useRef<HTMLButtonElement>(null);
@@ -72,4 +72,4 @@ export function FileField(props: FieldProps<"file">): ReactElement {
       }
     </FieldFrame>
   );
-}
+};

@@ -2,13 +2,13 @@ import type { ReactElement, SVGProps } from "react";
 
 export type FlagProps = SVGProps<SVGSVGElement>;
 
-function star(
+const star = (
   cx: number,
   cy: number,
   rays: number,
   outerRadius: number,
   innerRadius: number,
-): string {
+): string => {
   return Array.from({ length: rays * 2 }, (_, index) => {
     const radius = index % 2 === 0 ? outerRadius : innerRadius;
     const angle = (Math.PI * index) / rays - Math.PI / 2;
@@ -16,9 +16,9 @@ function star(
     const y = cy + radius * Math.sin(angle);
     return `${x.toFixed(2)},${y.toFixed(2)}`;
   }).join(" ");
-}
+};
 
-export function NepalFlag(props: FlagProps): ReactElement {
+export const NepalFlag = (props: FlagProps): ReactElement => {
   return (
     <svg viewBox="0 0 24 28" aria-hidden="true" focusable="false" {...props}>
       <path
@@ -33,9 +33,9 @@ export function NepalFlag(props: FlagProps): ReactElement {
       <polygon points={star(7.2, 20.6, 12, 3.4, 2)} fill="#FFFFFF" />
     </svg>
   );
-}
+};
 
-export function UnitedKingdomFlag(props: FlagProps): ReactElement {
+export const UnitedKingdomFlag = (props: FlagProps): ReactElement => {
   return (
     <svg viewBox="0 0 60 36" aria-hidden="true" focusable="false" {...props}>
       <path d="M0 0H60V36H0Z" fill="#012169" />
@@ -45,4 +45,4 @@ export function UnitedKingdomFlag(props: FlagProps): ReactElement {
       <path d="M30 0V36M0 18H60" stroke="#C8102E" strokeWidth="7.2" />
     </svg>
   );
-}
+};

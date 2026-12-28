@@ -19,11 +19,11 @@ const years = Array.from(
   (_, index) => nepaliYears.first + index,
 );
 
-export function MonthPicker({ date, onChoose }: MonthPickerProps): ReactElement {
+export const MonthPicker = ({ date, onChoose }: MonthPickerProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
 
-  function renderStep(months: -1 | 1): ReactElement {
+  const renderStep = (months: -1 | 1): ReactElement => {
     const target = addMonths(date, months);
     const Icon = months === 1 ? ChevronRight : ChevronLeft;
     return (
@@ -40,12 +40,12 @@ export function MonthPicker({ date, onChoose }: MonthPickerProps): ReactElement 
         <Icon aria-hidden="true" />
       </Button>
     );
-  }
+  };
 
-  function goTo(change: Partial<Pick<CalendarDate, "year" | "month">>): void {
+  const goTo = (change: Partial<Pick<CalendarDate, "year" | "month">>): void => {
     const target = addMonths({ ...date, ...change }, 0);
     if (target !== undefined) onChoose(target);
-  }
+  };
 
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
@@ -79,4 +79,4 @@ export function MonthPicker({ date, onChoose }: MonthPickerProps): ReactElement 
       {renderStep(1)}
     </div>
   );
-}
+};

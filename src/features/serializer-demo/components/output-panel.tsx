@@ -13,7 +13,7 @@ export interface OutputPanelProps {
   readonly trip: RoundTrip;
 }
 
-export function OutputPanel({ name, trip }: OutputPanelProps): ReactElement {
+export const OutputPanel = ({ name, trip }: OutputPanelProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const titleId = `output-${name}`;
@@ -51,4 +51,4 @@ export function OutputPanel({ name, trip }: OutputPanelProps): ReactElement {
       )}
     </section>
   );
-}
+};

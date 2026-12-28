@@ -11,7 +11,7 @@ export type CreateField = <K extends FieldKind>(
   config: { readonly kind: K } & FieldProps<K>,
 ) => ReactElement;
 
-export function createFieldFactory(registry: FieldRegistry): CreateField {
+export const createFieldFactory = (registry: FieldRegistry): CreateField => {
   return function createField<K extends FieldKind>({
     kind,
     ...props
@@ -30,4 +30,4 @@ export function createFieldFactory(registry: FieldRegistry): CreateField {
       />
     );
   };
-}
+};

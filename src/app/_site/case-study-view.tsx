@@ -19,8 +19,8 @@ export interface CaseStudyViewProps {
   readonly content: InEveryLocale<CaseStudyContent>;
 }
 
-export function CaseStudyView({ content }: CaseStudyViewProps): ReactElement {
+export const CaseStudyView = ({ content }: CaseStudyViewProps): ReactElement => {
   const { project, next } = content[useLocale()];
   usePageTitle(toPageTitle(project.name, project.search));
   return <CaseStudyPage project={project} next={next} />;
-}
+};

@@ -2,13 +2,13 @@ import type * as React from "react";
 import { cn } from "cn";
 import { Switch as SwitchPrimitive } from "radix-ui";
 
-function Switch({
+const Switch = ({
   className,
   size = "default",
   ...props
 }: React.ComponentProps<typeof SwitchPrimitive.Root> & {
   size?: "sm" | "default";
-}): React.ReactElement {
+}): React.ReactElement => {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
@@ -27,6 +27,6 @@ function Switch({
       />
     </SwitchPrimitive.Root>
   );
-}
+};
 
 export { Switch };

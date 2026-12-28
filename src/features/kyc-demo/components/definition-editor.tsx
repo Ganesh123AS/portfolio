@@ -11,7 +11,7 @@ export interface DefinitionEditorProps {
   readonly definition: DefinitionText;
 }
 
-export function DefinitionEditor({ definition }: DefinitionEditorProps): ReactElement {
+export const DefinitionEditor = ({ definition }: DefinitionEditorProps): ReactElement => {
   const { t } = useTranslation("lab");
   const { text, problem, canAddField } = definition;
 
@@ -65,4 +65,4 @@ export function DefinitionEditor({ definition }: DefinitionEditorProps): ReactEl
       </div>
     </section>
   );
-}
+};

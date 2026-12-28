@@ -34,18 +34,18 @@ const years = Array.from(
   (_, index) => nepaliYears.first + index,
 );
 
-function countTo(last: number): readonly number[] {
+const countTo = (last: number): readonly number[] => {
   return Array.from({ length: last }, (_, index) => index + 1);
-}
+};
 
-export function NepaliDateField({
+export const NepaliDateField = ({
   path,
   field,
   value,
   problems,
   mark,
   onChange,
-}: FieldProps<"nepali-date">): ReactElement {
+}: FieldProps<"nepali-date">): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const [draft, setDraft] = useState<DateParts>(nothingChosen);
@@ -57,14 +57,14 @@ export function NepaliDateField({
   const days = daysInNepaliMonth(chosen.year, chosen.month) ?? longestMonth;
   const gregorian = toGregorian(chosen);
 
-  function choose(name: PartName, part: number): void {
+  const choose = (name: PartName, part: number): void => {
     const next = { ...chosen, [name]: part };
     const most = daysInNepaliMonth(next.year, next.month) ?? longestMonth;
     const fitted = next.day > most ? { ...next, day: 0 } : next;
     const isWhole = fitted.year > 0 && fitted.month > 0 && fitted.day > 0;
     setDraft(fitted);
     onChange(isWhole ? formatIsoDate(fitted) : "");
-  }
+  };
 
   const options: Readonly<Record<PartName, readonly (readonly [number, string])[]>> = {
     year: years.map((year) => [year, localizeDigits(year, locale)]),
@@ -112,4 +112,4 @@ export function NepaliDateField({
       />
     </FieldSet>
   );
-}
+};

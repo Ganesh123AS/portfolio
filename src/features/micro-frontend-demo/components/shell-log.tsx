@@ -7,7 +7,7 @@ export interface ShellLogProps {
   readonly entries: readonly LogEntry[];
 }
 
-export function ShellLog({ entries }: ShellLogProps): ReactElement {
+export const ShellLog = ({ entries }: ShellLogProps): ReactElement => {
   const { t } = useTranslation("lab");
   return (
     <section aria-labelledby="shell-log-title">
@@ -23,4 +23,4 @@ export function ShellLog({ entries }: ShellLogProps): ReactElement {
       </ol>
     </section>
   );
-}
+};

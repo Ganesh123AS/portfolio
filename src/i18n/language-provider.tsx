@@ -15,7 +15,7 @@ export interface LanguageProviderProps {
   readonly children: ReactNode;
 }
 
-export function LanguageProvider({ children }: LanguageProviderProps): ReactElement {
+export const LanguageProvider = ({ children }: LanguageProviderProps): ReactElement => {
   const locale = useSyncExternalStore<Locale>(
     subscribeToLanguage,
     readLanguage,
@@ -31,4 +31,4 @@ export function LanguageProvider({ children }: LanguageProviderProps): ReactElem
   }, [locale]);
 
   return <LanguageContext value={value}>{children}</LanguageContext>;
-}
+};

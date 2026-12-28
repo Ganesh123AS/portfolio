@@ -14,7 +14,7 @@ const [onDrop, onReconnect, onTogglePause] = [
   vi.fn<() => void>(),
 ];
 
-function renderBar(feed: Partial<FeedState>, isPaused = false): void {
+const renderBar = (feed: Partial<FeedState>, isPaused = false): void => {
   renderOnSite(
     <ConnectionBar
       feed={{ ...emptyFeed, ...feed }}
@@ -24,7 +24,7 @@ function renderBar(feed: Partial<FeedState>, isPaused = false): void {
       onTogglePause={onTogglePause}
     />,
   );
-}
+};
 
 test("a live connection can be dropped or paused", async () => {
   renderBar({ connection: "live" });

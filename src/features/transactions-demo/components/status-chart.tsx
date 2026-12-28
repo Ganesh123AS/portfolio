@@ -15,7 +15,7 @@ export interface StatusChartProps {
   readonly transactions: readonly Transaction[];
 }
 
-export function StatusChart({ transactions }: StatusChartProps): ReactElement {
+export const StatusChart = ({ transactions }: StatusChartProps): ReactElement => {
   const { t } = useTranslation("lab");
   const locale = useLocale();
   const counts = countByStatus(transactions);
@@ -53,4 +53,4 @@ export function StatusChart({ transactions }: StatusChartProps): ReactElement {
       </dl>
     </section>
   );
-}
+};

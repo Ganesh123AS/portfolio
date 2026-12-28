@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { Canvas } from "./canvas";
 
-export function TravelDrawing(): ReactElement {
+export const TravelDrawing = (): ReactElement => {
   return (
     <Canvas>
       <circle cx={302} cy={74} r={36} className="fill-plate-soft group-hover:-translate-y-3" />
@@ -27,4 +27,4 @@ export function TravelDrawing(): ReactElement {
       </g>
     </Canvas>
   );
-}
+};

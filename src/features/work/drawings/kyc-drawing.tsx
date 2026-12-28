@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { Canvas } from "./canvas";
 
-export function KycDrawing(): ReactElement {
+export const KycDrawing = (): ReactElement => {
   return (
     <Canvas>
       <rect x={30} y={18} width={214} height={204} rx={12} className="fill-plate-ink" />
@@ -39,4 +39,4 @@ export function KycDrawing(): ReactElement {
       </g>
     </Canvas>
   );
-}
+};

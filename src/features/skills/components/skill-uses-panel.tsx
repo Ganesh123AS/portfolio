@@ -12,7 +12,7 @@ export interface SkillUsesPanelProps {
 
 const kinds = ["job", "project"] as const;
 
-export function SkillUsesPanel({ skill, uses }: SkillUsesPanelProps): ReactElement {
+export const SkillUsesPanel = ({ skill, uses }: SkillUsesPanelProps): ReactElement => {
   const { t } = useTranslation("home");
   return (
     <aside
@@ -49,4 +49,4 @@ export function SkillUsesPanel({ skill, uses }: SkillUsesPanelProps): ReactEleme
       })}
     </aside>
   );
-}
+};

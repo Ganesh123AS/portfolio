@@ -20,18 +20,18 @@ export interface CaseStudyProps {
   readonly params: Promise<SlugParams>;
 }
 
-export function generateStaticParams(): SlugParams[] {
+export const generateStaticParams = (): SlugParams[] => {
   return caseStudyReader.listCaseStudySlugs().map((slug) => ({ slug }));
-}
+};
 
-function readContent(locale: Locale, slug: string): CaseStudyContent {
+const readContent = (locale: Locale, slug: string): CaseStudyContent => {
   const project = caseStudyReader.getCaseStudy(locale, slug);
   const next = caseStudyReader.getNextCaseStudy(locale, slug);
   if (project === undefined || next === undefined) notFound();
   return { project, next };
-}
+};
 
-function describe({ project }: CaseStudyContent): PageSeo {
+const describe = ({ project }: CaseStudyContent): PageSeo => {
   return {
     path: `/work/${project.slug}`,
     name: project.name,
@@ -39,13 +39,13 @@ function describe({ project }: CaseStudyContent): PageSeo {
     description: project.search?.description ?? project.summary,
     kind: "article",
   };
-}
+};
 
-export async function generateMetadata({ params }: CaseStudyProps): Promise<Metadata> {
+export const generateMetadata = async ({ params }: CaseStudyProps): Promise<Metadata> => {
   return buildMetadata(describe(readContent(defaultLocale, (await params).slug)));
-}
+};
 
-export default async function CaseStudy({ params }: CaseStudyProps): Promise<ReactElement> {
+const CaseStudy = async ({ params }: CaseStudyProps): Promise<ReactElement> => {
   const { slug } = await params;
   const content = inEveryLocale((locale) => readContent(locale, slug));
   return (
@@ -54,4 +54,6 @@ export default async function CaseStudy({ params }: CaseStudyProps): Promise<Rea
       <CaseStudyView content={content} />
     </>
   );
-}
+};
+
+export default CaseStudy;

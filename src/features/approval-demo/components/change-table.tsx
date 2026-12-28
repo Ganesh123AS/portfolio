@@ -15,7 +15,7 @@ export interface ChangeTableProps {
   readonly onEdit: (field: SettingName, value: string) => void;
 }
 
-export function ChangeTable({ approval, draft, onEdit }: ChangeTableProps): ReactElement {
+export const ChangeTable = ({ approval, draft, onEdit }: ChangeTableProps): ReactElement => {
   const { t } = useTranslation("lab");
   const { current, proposal } = approval;
   const changes = proposal?.changes ?? compareValues(current, draft);
@@ -73,4 +73,4 @@ export function ChangeTable({ approval, draft, onEdit }: ChangeTableProps): Reac
       </TableBody>
     </Table>
   );
-}
+};

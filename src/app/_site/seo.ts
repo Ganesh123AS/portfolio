@@ -18,7 +18,7 @@ export interface PageLink {
 export interface PageSeo extends PageLink {
   readonly title: string;
   readonly description: string;
-  readonly kind: "profile" | "page" | "collection" | "contact" | "article" | "demo";
+  readonly kind: "profile" | "page" | "collection" | "contact" | "article" | "demo" | "game";
   readonly items?: readonly PageLink[];
 }
 
@@ -98,6 +98,25 @@ function listLinks(type: "BreadcrumbList" | "ItemList", links: readonly PageLink
   };
 }
 
+function describeApplication(
+  { name, path }: PageSeo,
+  type: string | readonly string[],
+  category: string,
+): JsonLd {
+  return {
+    "@type": "WebPage",
+    mainEntity: {
+      "@type": type,
+      name,
+      url: absoluteUrl(path),
+      applicationCategory: category,
+      operatingSystem: "Any",
+      author: { "@id": personId },
+      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+    },
+  };
+}
+
 export function describePage(page: PageSeo): JsonLd {
   const url = absoluteUrl(page.path);
   const website: JsonLd = {
@@ -127,18 +146,8 @@ export function describePage(page: PageSeo): JsonLd {
       publisher: person,
       mainEntityOfPage: url,
     },
-    demo: {
-      "@type": "WebPage",
-      mainEntity: {
-        "@type": "WebApplication",
-        name: page.name,
-        url,
-        applicationCategory: "DeveloperApplication",
-        operatingSystem: "Any",
-        author: person,
-        offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
-      },
-    },
+    demo: describeApplication(page, "WebApplication", "DeveloperApplication"),
+    game: describeApplication(page, ["VideoGame", "WebApplication"], "GameApplication"),
   };
   return {
     "@context": "https://schema.org",

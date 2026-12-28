@@ -8,7 +8,7 @@ import { Section } from "@/shared/ui/section";
 
 import { CareerTimeline } from "./career-timeline";
 
-export function Experience({ id, content }: SectionProps<"experience">): ReactElement {
+export const Experience = ({ id, content }: SectionProps<"experience">): ReactElement => {
   const { t } = useTranslation("home");
   const locale = useLocale();
   return (
@@ -35,4 +35,4 @@ export function Experience({ id, content }: SectionProps<"experience">): ReactEl
       </div>
     </Section>
   );
-}
+};

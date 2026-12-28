@@ -5,7 +5,7 @@ const rows = [
   "Formik / Zod / WebRTC / Socket.io / Firebase / Tailwind CSS / ",
 ] as const;
 
-export function ToolRows(): ReactElement {
+export const ToolRows = (): ReactElement => {
   return (
     <div
       aria-hidden="true"
@@ -18,4 +18,4 @@ export function ToolRows(): ReactElement {
       ))}
     </div>
   );
-}
+};

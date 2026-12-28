@@ -3,10 +3,10 @@ import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 
-function Checkbox({
+const Checkbox = ({
   className,
   ...props
-}: React.ComponentProps<typeof CheckboxPrimitive.Root>): React.ReactElement {
+}: React.ComponentProps<typeof CheckboxPrimitive.Root>): React.ReactElement => {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
@@ -24,6 +24,6 @@ function Checkbox({
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );
-}
+};
 
 export { Checkbox };

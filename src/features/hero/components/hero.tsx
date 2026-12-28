@@ -13,7 +13,7 @@ import { IntroCurtain } from "./intro-curtain";
 import { LivingHeadline } from "./living-headline";
 import { ToolRows } from "./tool-rows";
 
-export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
+export const Hero = ({ id, content }: SectionProps<"hero">): ReactElement => {
   const { t } = useTranslation("home");
   return (
     <section id={id} aria-labelledby={`${id}-heading`}>
@@ -63,4 +63,4 @@ export function Hero({ id, content }: SectionProps<"hero">): ReactElement {
       <ToolRows />
     </section>
   );
-}
+};

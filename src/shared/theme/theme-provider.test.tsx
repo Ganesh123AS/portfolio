@@ -5,7 +5,7 @@ import { beforeEach, expect, test } from "vitest";
 
 import { ThemeProvider, themes, useTheme } from "@/shared/theme";
 
-function Probe(): ReactElement {
+const Probe = (): ReactElement => {
   const { theme, colors, setTheme } = useTheme();
   return (
     <button
@@ -16,7 +16,7 @@ function Probe(): ReactElement {
       {theme} {colors.paper}
     </button>
   );
-}
+};
 
 beforeEach(() => {
   localStorage.clear();

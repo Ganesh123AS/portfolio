@@ -13,12 +13,12 @@ export interface GuillocheProps {
 const copiesFor = { mark: 9, large: 16 } as const;
 const centre = guillocheSize / 2;
 
-export function Guilloche({
+export const Guilloche = ({
   seed,
   className,
   detail = "mark",
   isDrawn = false,
-}: GuillocheProps): ReactElement {
+}: GuillocheProps): ReactElement => {
   const id = useId();
   const rings = useMemo(() => createGuilloche(seed, copiesFor[detail]), [seed, detail]);
 
@@ -54,4 +54,4 @@ export function Guilloche({
       ))}
     </svg>
   );
-}
+};

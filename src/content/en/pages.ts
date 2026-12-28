@@ -2,6 +2,7 @@ import type { SiteSource } from "@/core/content/types";
 
 import { cvFile, email, github } from "@/core/profile";
 import { experience } from "./experience";
+import { games } from "./games";
 import { lab } from "./lab";
 import { projects } from "./projects";
 
@@ -31,6 +32,17 @@ export const pages: SiteSource["pages"] = {
     intro:
       "Most of my work is private, so I rebuilt parts of it as small demos. You can use each one here.",
     sections: [{ kind: "lab", id: "demos", content: lab }],
+  },
+  games: {
+    heading: "Games",
+    search: {
+      title: "Browser Games in React & Three.js | Ganesh Bhatt",
+      description:
+        "Play six free browser games by Ganesh Bhatt: tic-tac-toe, memory, 2048, snake, brick breaker and a 3D flight, built with React, canvas and Three.js.",
+    },
+    intro:
+      "Six small games I built in React, from tic-tac-toe to a 3D flight in Three.js. Choose one and press Play.",
+    sections: [{ kind: "games", id: "list", content: games }],
   },
   experience: {
     heading: "Experience",

@@ -8,7 +8,7 @@ import { Section } from "@/shared/ui/section";
 
 import { ProjectTile } from "./project-tile";
 
-export function Highlights({ id, content }: SectionProps<"highlights">): ReactElement {
+export const Highlights = ({ id, content }: SectionProps<"highlights">): ReactElement => {
   const { t } = useTranslation("home");
   const names = content.projects.map((project) => project.name);
   const tools = [...new Set(content.projects.flatMap((project) => project.stack))];
@@ -36,4 +36,4 @@ export function Highlights({ id, content }: SectionProps<"highlights">): ReactEl
       <ArcBand words={tools} />
     </>
   );
-}
+};

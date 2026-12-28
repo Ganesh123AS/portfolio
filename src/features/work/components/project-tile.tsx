@@ -14,13 +14,13 @@ export interface ProjectTileProps {
 const shownTags = 4;
 const coverTile = "outline-none after:absolute after:inset-0";
 
-export function ProjectTile({ project }: ProjectTileProps): ReactElement {
+export const ProjectTile = ({ project }: ProjectTileProps): ReactElement => {
   const { slug, name, summary, links } = project;
   const site = links.find((link) => link.kind === "site");
   const isCaseStudy = project.tier === "case-study";
   const Arrow = isCaseStudy ? ArrowRight : ArrowUpRight;
 
-  function renderName(): ReactElement | string {
+  const renderName = (): ReactElement | string => {
     if (isCaseStudy) {
       return (
         <Link href={`/work/${slug}`} className={coverTile}>
@@ -34,7 +34,7 @@ export function ProjectTile({ project }: ProjectTileProps): ReactElement {
         {name}
       </a>
     );
-  }
+  };
 
   return (
     <li className="py-[5svh] first:pt-0">
@@ -53,4 +53,4 @@ export function ProjectTile({ project }: ProjectTileProps): ReactElement {
       </article>
     </li>
   );
-}
+};

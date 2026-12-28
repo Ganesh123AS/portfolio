@@ -4,7 +4,7 @@ import { Canvas } from "./canvas";
 
 const rows = ["ppppp-l", "pplpp-p", "ppppl-p", "lpppp-p"] as const;
 
-export function StaffDrawing(): ReactElement {
+export const StaffDrawing = (): ReactElement => {
   return (
     <Canvas>
       {rows.map((row, line) => (
@@ -34,4 +34,4 @@ export function StaffDrawing(): ReactElement {
       ))}
     </Canvas>
   );
-}
+};

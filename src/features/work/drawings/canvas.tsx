@@ -4,7 +4,7 @@ export interface CanvasProps {
   readonly children: ReactNode;
 }
 
-export function Canvas({ children }: CanvasProps): ReactElement {
+export const Canvas = ({ children }: CanvasProps): ReactElement => {
   return (
     <svg
       viewBox="0 0 400 240"
@@ -17,4 +17,4 @@ export function Canvas({ children }: CanvasProps): ReactElement {
       {children}
     </svg>
   );
-}
+};

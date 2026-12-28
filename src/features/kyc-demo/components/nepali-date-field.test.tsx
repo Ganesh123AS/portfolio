@@ -9,10 +9,10 @@ import { renderOnSite } from "@tests/support/render-on-site";
 
 import { NepaliDateField } from "./nepali-date-field";
 
-function renderDate(
+const renderDate = (
   start: string,
   locale: Locale = "en",
-): ReturnType<typeof vi.fn<(value: string) => void>> {
+): ReturnType<typeof vi.fn<(value: string) => void>> => {
   const onChange = vi.fn<(value: string) => void>();
   renderOnSite(
     <Controlled start={start}>
@@ -33,7 +33,7 @@ function renderDate(
     { locale },
   );
   return onChange;
-}
+};
 
 const choose = (name: string, option: string): Promise<void> =>
   userEvent.selectOptions(screen.getByRole("combobox", { name }), option);

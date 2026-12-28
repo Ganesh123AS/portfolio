@@ -5,7 +5,7 @@ import type { SectionProps } from "@/core/content/types";
 import { Button } from "@/shared/ui/button";
 import { Section } from "@/shared/ui/section";
 
-export function Approach({ id, content }: SectionProps<"approach">): ReactElement {
+export const Approach = ({ id, content }: SectionProps<"approach">): ReactElement => {
   return (
     <div className="bg-panel text-on-panel">
       <Section id={id} heading={content.heading}>
@@ -31,4 +31,4 @@ export function Approach({ id, content }: SectionProps<"approach">): ReactElemen
       </Section>
     </div>
   );
-}
+};

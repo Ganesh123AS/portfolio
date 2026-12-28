@@ -17,17 +17,17 @@ export interface DynamicFormProps {
   readonly onCheck: () => void;
 }
 
-export function DynamicForm({ form, onChange, onCheck }: DynamicFormProps): ReactElement {
+export const DynamicForm = ({ form, onChange, onCheck }: DynamicFormProps): ReactElement => {
   const { t } = useTranslation("lab");
   const renderField = useRenderField();
   const { definition, values, problems, marks, isComplete } = form;
 
-  function check(event: SubmitEvent<HTMLFormElement>): void {
+  const check = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     flushSync(onCheck);
     const [first] = Object.keys(checkValues(definition, values));
     if (first !== undefined) document.getElementById(fieldId(first))?.focus();
-  }
+  };
 
   return (
     <form
@@ -75,4 +75,4 @@ export function DynamicForm({ form, onChange, onCheck }: DynamicFormProps): Reac
       </div>
     </form>
   );
-}
+};

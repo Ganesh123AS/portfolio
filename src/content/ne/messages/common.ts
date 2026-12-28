@@ -10,6 +10,7 @@ export const common: TranslationOf<typeof english> = {
     home: "गृहपृष्ठ",
     work: "काम",
     lab: "ल्याब",
+    games: "खेल",
     experience: "अनुभव",
     skills: "सीप",
     contact: "सम्पर्क",
@@ -29,6 +30,8 @@ export const common: TranslationOf<typeof english> = {
     email: "मलाई इमेल लेख्नुहोस्",
     github: "मेरो GitHub खोल्नुहोस्",
   },
+  levels: { easy: "सजिलो", medium: "मध्यम", advanced: "गाह्रो" },
+  drawer: { open: "मेनु खोल्नुहोस्", title: "मेनु", close: "मेनु बन्द गर्नुहोस्" },
   mainSite: {
     label: "मुख्य साइट",
     text: "मेरो मुख्य साइट {{address}} हो",

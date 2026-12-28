@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import SitePage from "@/app/[page]/page";
 import { SiteShell } from "@/app/_site/site-shell";
+import Game from "@/app/games/[slug]/page";
 import Demo from "@/app/lab/[slug]/page";
 import NotFound from "@/app/not-found";
 import Home from "@/app/page";
@@ -15,38 +16,39 @@ import { goTo, navigationModule, PageNotFound } from "./navigation";
 
 const messages = inEveryLocale((locale) => loadMessages(locale, ["common", "home", "caseStudy"]));
 
-async function openPage(path: string): Promise<ReactElement> {
+const openPage = async (path: string): Promise<ReactElement> => {
   const [, first = "", slug] = path.split("/");
   if (first === "") return <Home />;
   if (slug === undefined) return SitePage({ params: Promise.resolve({ page: first }) });
   const params = Promise.resolve({ slug });
+  if (first === "games") return Game({ params });
   return first === "work" ? CaseStudy({ params }) : Demo({ params });
-}
+};
 
-async function openPageOrExplain(path: string): Promise<ReactElement> {
+const openPageOrExplain = async (path: string): Promise<ReactElement> => {
   try {
     return await openPage(path);
   } catch (error) {
     if (error instanceof PageNotFound) return <NotFound />;
     throw error;
   }
-}
+};
 
-export async function renderSite(
+export const renderSite = async (
   path: string,
   locale: Locale = defaultLocale,
-): Promise<RenderResult> {
+): Promise<RenderResult> => {
   const paths = [...new Set(["/", ...pageNames.map((name) => `/${name}`), path])];
   const pages = new Map(
     await Promise.all(paths.map(async (each) => [each, await openPageOrExplain(each)] as const)),
   );
 
-  function Site(): ReactElement {
+  const Site = (): ReactElement => {
     const page = pages.get(navigationModule.usePathname());
     return <SiteShell messages={messages}>{page}</SiteShell>;
-  }
+  };
 
   document.documentElement.lang = locale;
   goTo(path);
   return render(<Site />);
-}
+};

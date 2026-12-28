@@ -24,21 +24,25 @@ export interface SitePageProps {
   readonly params: Promise<PageParams>;
 }
 
-export function generateStaticParams(): PageParams[] {
+export const generateStaticParams = (): PageParams[] => {
   return pageNames.map((page) => ({ page }));
-}
+};
 
 const pageKinds: Readonly<Record<PageName, PageSeo["kind"]>> = {
   work: "collection",
   lab: "collection",
+  games: "collection",
   experience: "page",
   skills: "page",
   contact: "contact",
 };
 
-function listItems(section: SitePageSection): readonly PageLink[] {
+const listItems = (section: SitePageSection): readonly PageLink[] => {
   if (section.kind === "lab") {
     return section.content.demos.map(({ name, slug }) => ({ name, path: `/lab/${slug}` }));
+  }
+  if (section.kind === "games") {
+    return section.content.games.map(({ name, slug }) => ({ name, path: `/games/${slug}` }));
   }
   if (section.kind === "work") {
     return section.content.projects
@@ -46,13 +50,13 @@ function listItems(section: SitePageSection): readonly PageLink[] {
       .map(({ name, slug }) => ({ name, path: `/work/${slug}` }));
   }
   return [];
-}
+};
 
-async function readName(params: Promise<PageParams>): Promise<PageName> {
+const readName = async (params: Promise<PageParams>): Promise<PageName> => {
   return pageNameFromPathname(`/${(await params).page}`) ?? notFound();
-}
+};
 
-function describe(name: PageName): PageSeo {
+const describe = (name: PageName): PageSeo => {
   const { heading, intro, search, sections } = sitePageReader.getPage(defaultLocale, name);
   return {
     path: `/${name}`,
@@ -62,13 +66,13 @@ function describe(name: PageName): PageSeo {
     kind: pageKinds[name],
     items: sections.flatMap(listItems),
   };
-}
+};
 
-export async function generateMetadata({ params }: SitePageProps): Promise<Metadata> {
+export const generateMetadata = async ({ params }: SitePageProps): Promise<Metadata> => {
   return buildMetadata(describe(await readName(params)));
-}
+};
 
-export default async function SitePage({ params }: SitePageProps): Promise<ReactElement> {
+const SitePage = async ({ params }: SitePageProps): Promise<ReactElement> => {
   const name = await readName(params);
   return (
     <>
@@ -76,4 +80,6 @@ export default async function SitePage({ params }: SitePageProps): Promise<React
       <SitePageView page={inEveryLocale((locale) => sitePageReader.getPage(locale, name))} />
     </>
   );
-}
+};
+
+export default SitePage;

@@ -13,7 +13,7 @@ export interface DemoPageProps {
   readonly children: ReactNode;
 }
 
-export function DemoPage({ demo, children }: DemoPageProps): ReactElement {
+export const DemoPage = ({ demo, children }: DemoPageProps): ReactElement => {
   const { t } = useTranslation("lab");
   const [run, setRun] = useState<number>(0);
 
@@ -65,4 +65,4 @@ export function DemoPage({ demo, children }: DemoPageProps): ReactElement {
       </div>
     </article>
   );
-}
+};

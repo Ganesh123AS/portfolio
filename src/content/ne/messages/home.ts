@@ -23,6 +23,9 @@ export const home: TranslationOf<typeof english> = {
   lab: {
     open: "डेमो खोल्नुहोस्",
   },
+  games: {
+    open: "खोलेर खेल्नुहोस्",
+  },
   experience: {
     present: "हालसम्म",
     range: "{{start}} देखि {{end}}",

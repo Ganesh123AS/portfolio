@@ -8,7 +8,7 @@ export interface TagListProps {
   readonly className?: string;
 }
 
-export function TagList({ tags, className }: TagListProps): ReactElement | null {
+export const TagList = ({ tags, className }: TagListProps): ReactElement | null => {
   if (tags.length === 0) return null;
   return (
     <ul className={cn("flex flex-wrap gap-2", className)}>
@@ -21,4 +21,4 @@ export function TagList({ tags, className }: TagListProps): ReactElement | null 
       ))}
     </ul>
   );
-}
+};

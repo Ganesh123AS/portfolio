@@ -19,21 +19,21 @@ interface FactProps {
   readonly children: ReactNode;
 }
 
-function Fact({ label, children }: FactProps): ReactElement {
+const Fact = ({ label, children }: FactProps): ReactElement => {
   return (
     <div className="border-r border-b border-dashed border-ink-soft p-5">
       <dt className="text-ink-soft">{label}</dt>
       <dd className="mt-1 font-semibold">{children}</dd>
     </div>
   );
-}
+};
 
 export interface CaseStudyPageProps {
   readonly project: CaseStudyProject;
   readonly next: CaseStudySummary;
 }
 
-export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactElement {
+export const CaseStudyPage = ({ project, next }: CaseStudyPageProps): ReactElement => {
   const { t } = useTranslation(["caseStudy", "common", "home"]);
   const { caseStudy } = project;
   const { hardestPart, howItWorks, whatIDid, whatIWouldChange } = caseStudy;
@@ -144,4 +144,4 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
       </div>
     </article>
   );
-}
+};
