@@ -1,25 +1,71 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
+import { endAnimation } from "@tests/support/frames";
 import { renderOnSite } from "@tests/support/render-on-site";
 
 import { NumberMerge } from "./number-merge";
 
-const board = (): HTMLElement => screen.getByRole("img", { name: /Number board/ });
+const column = (number: number): HTMLElement =>
+  screen.getByRole("button", { name: new RegExp(`in column ${number}\\.`) });
+const score = (): string => screen.getByText("Score").nextElementSibling?.textContent ?? "";
+const settled = async (drops: number): Promise<void> => {
+  await waitFor(() => {
+    expect(document.querySelectorAll(".tile-fall")).toHaveLength(1);
+  });
+  expect(drops).toBeGreaterThan(0);
+};
 
-test("merges with the arrow keys and with a swipe, but only while playing", () => {
+test("a tap drops the number in that column, and equal numbers join and score", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0);
   renderOnSite(<NumberMerge />);
-  fireEvent.keyDown(window, { code: "ArrowLeft" });
-  expect(board()).toHaveAccessibleName("Number board with these tiles: 2, 2");
+  fireEvent.click(column(1));
+  expect(column(1)).toHaveAccessibleName(/0 numbers there/);
 
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
-  fireEvent.keyDown(window, { code: "ArrowLeft" });
-  expect(board()).toHaveAccessibleName("Number board with these tiles: 4, 2");
-  expect(screen.getByText("Score").nextElementSibling).toHaveTextContent("4");
+  fireEvent.click(column(1));
+  await settled(1);
+  expect(column(1)).toHaveAccessibleName(/1 numbers there/);
+  fireEvent.click(column(1));
+  await settled(2);
+  expect(column(1)).toHaveAccessibleName(/1 numbers there/);
+  expect(score()).toBe("4");
+});
 
-  const before = board().textContent;
-  fireEvent.pointerDown(board(), { clientX: 10, clientY: 10, buttons: 1 });
-  fireEvent.pointerMove(board(), { clientX: 12, clientY: 90, buttons: 1 });
-  expect(board().textContent).not.toBe(before);
+test("the arrow keys aim and drop, and a number that is left alone lands by itself", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  renderOnSite(<NumberMerge />);
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  fireEvent.keyDown(window, { code: "ArrowRight" });
+  fireEvent.keyDown(window, { code: "ArrowDown" });
+  await settled(1);
+  expect(column(4)).toHaveAccessibleName(/1 numbers there/);
+
+  fireEvent.keyDown(window, { code: "ArrowLeft" });
+  fireEvent.keyDown(window, { code: "ArrowLeft" });
+  const falling = document.querySelector(".tile-fall");
+  if (falling) endAnimation(falling);
+  await settled(2);
+  expect(column(2)).toHaveAccessibleName(/1 numbers there/);
+});
+
+test("a bonus joins any two chosen numbers", async () => {
+  const values = [0, 0.4, 0.9, 0, 0.4, 0.9, 0, 0.4, 0.9];
+  let turn = 0;
+  vi.spyOn(Math, "random").mockImplementation(() => values[turn++ % values.length] ?? 0);
+  renderOnSite(<NumberMerge />);
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  expect(screen.getByRole("button", { name: "Bonus 0" })).toBeDisabled();
+  for (let drop = 1; drop <= 6; drop += 1) {
+    fireEvent.click(column(drop <= 3 ? 1 : 3));
+    await settled(drop);
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Bonus 1" }));
+  expect(screen.getByText("Choose the first number")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "2 in column 1, row 1" }));
+  expect(screen.getByText("Choose the second number")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "8 in column 3, row 3" }));
+  await settled(7);
+  expect(score()).toBe("16");
+  expect(screen.getByRole("button", { name: "Bonus 0" })).toBeDisabled();
 });

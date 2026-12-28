@@ -7,10 +7,10 @@ test("each menu page is built with its own title and address", async () => {
   expect(pages.map(({ page }) => page)).toEqual([
     "work",
     "lab",
-    "games",
     "experience",
     "skills",
     "contact",
+    "games",
   ]);
   const metadata = await generateMetadata({ params: Promise.resolve({ page: "skills" }) });
   expect(metadata.title).toBe("React, Next.js & TypeScript Skills | Ganesh Bhatt");

@@ -1,4 +1,4 @@
-export const pageNames = ["work", "lab", "games", "experience", "skills", "contact"] as const;
+export const pageNames = ["work", "lab", "experience", "skills", "contact", "games"] as const;
 export type PageName = (typeof pageNames)[number];
 
 export function pageNameFromPathname(pathname: string): PageName | undefined {

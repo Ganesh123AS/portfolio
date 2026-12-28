@@ -12,6 +12,7 @@ export interface GameStageProps {
   readonly session: GameSession;
   readonly message?: string | undefined;
   readonly status?: ReactNode;
+  readonly gauge?: ReactNode;
   readonly className?: string;
   readonly onWarmUp?: () => void;
   readonly children: ReactNode;
@@ -40,6 +41,7 @@ export const GameStage = ({
   session,
   message,
   status,
+  gauge,
   className,
   onWarmUp,
   children,
@@ -47,18 +49,22 @@ export const GameStage = ({
   const { t } = useTranslation("games");
   const isReady = useIsReady();
   const stage = useRef<HTMLDivElement>(null);
+  const whole = useRef<HTMLDivElement>(null);
   const { phase, score, best, play, pause } = session;
   const labels = { ready: "play", paused: "resume", over: "again" } as const;
 
   return (
-    <div className={cn("mx-auto w-full max-w-xl", className)}>
+    <div
+      ref={whole}
+      className={cn("mx-auto w-full max-w-xl scroll-my-3 lg:scroll-mt-24", className)}
+    >
       <div className="flex min-h-14 items-center justify-between gap-3 pb-3">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
           <GameCounter label={t("score")} value={score} />
           <GameCounter
             label={t("best")}
             value={best}
-            icon={<Trophy aria-hidden="true" className="size-5 text-engrave" />}
+            icon={<Trophy aria-hidden="true" className="size-5 text-engrave max-sm:hidden" />}
           />
           {status}
         </div>
@@ -71,6 +77,7 @@ export const GameStage = ({
           {t("pause")}
         </Button>
       </div>
+      {gauge}
       <div
         ref={stage}
         tabIndex={-1}
@@ -90,6 +97,7 @@ export const GameStage = ({
               onClick={() => {
                 play();
                 stage.current?.focus({ preventScroll: true });
+                whole.current?.scrollIntoView({ block: "nearest" });
               }}
             >
               {phase === "over" ? (

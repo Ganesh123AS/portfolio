@@ -14,10 +14,10 @@ test("lists every page, marks the current one and closes after a choice", async 
     "Home",
     "Work",
     "Lab",
-    "Games",
     "Experience",
     "Skills",
     "Contact",
+    "Games",
     "Download CV",
   ]);
   expect(menu.getByRole("link", { name: "Games" })).toHaveAttribute("aria-current", "page");

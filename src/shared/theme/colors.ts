@@ -8,6 +8,7 @@ export interface ThemeColors {
   readonly onEngrave: string;
   readonly stamp: string;
   readonly onStamp: string;
+  readonly caution: string;
   readonly hold: string;
   readonly panel: string;
   readonly onPanel: string;
@@ -44,6 +45,7 @@ export const themes: Readonly<Record<ThemeName, ThemeColors>> = {
     onEngrave: "#FFFFFF",
     stamp: "#B42318",
     onStamp: "#FFFFFF",
+    caution: "#D99A00",
     hold: "#3F5688",
     ...blocks,
   },
@@ -57,6 +59,7 @@ export const themes: Readonly<Record<ThemeName, ThemeColors>> = {
     onEngrave: "#0E1D4A",
     stamp: "#FF8A80",
     onStamp: "#0E1D4A",
+    caution: "#FFD23F",
     hold: "#B9C7E6",
     ...blocks,
   },

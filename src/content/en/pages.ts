@@ -38,7 +38,7 @@ export const pages: SiteSource["pages"] = {
     search: {
       title: "Browser Games in React & Three.js | Ganesh Bhatt",
       description:
-        "Play six free browser games by Ganesh Bhatt: tic-tac-toe, memory, 2048, snake, brick breaker and a 3D flight, built with React, canvas and Three.js.",
+        "Play six free browser games by Ganesh Bhatt: tic-tac-toe, memory, number merge, snake, brick breaker and a 3D flight, built with React, canvas and Three.js.",
     },
     intro:
       "Six small games I built in React, from tic-tac-toe to a 3D flight in Three.js. Choose one and press Play.",

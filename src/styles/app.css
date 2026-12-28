@@ -17,6 +17,7 @@
   --color-on-engrave: var(--on-engrave);
   --color-stamp: var(--stamp);
   --color-on-stamp: var(--on-stamp);
+  --color-caution: var(--caution);
   --color-hold: var(--hold);
   --color-panel: var(--panel);
   --color-on-panel: var(--on-panel);
@@ -518,4 +519,65 @@ html[data-translating] body {
 .merge-tile {
   background: color-mix(in srgb, var(--panel) var(--strength), var(--surface));
   border: 1px solid color-mix(in srgb, var(--panel) 60%, transparent);
+}
+
+.number-board {
+  aspect-ratio: 5 / 7;
+}
+
+.number-place {
+  width: 20%;
+  height: calc(100% / 7);
+}
+
+.number-slots {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--line) 45%, transparent) calc(600% / 7),
+    transparent 0
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile-fall {
+    animation: tile-fall linear both;
+  }
+
+  .tile-drop {
+    animation: tile-drop 130ms ease-in both;
+  }
+}
+
+@keyframes tile-fall {
+  to {
+    transform: translateY(var(--fall));
+  }
+}
+
+@keyframes tile-drop {
+  from {
+    transform: translateY(-160%);
+  }
+}
+
+.damage-note {
+  animation: damage-note 1.1s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .damage-note {
+    animation-timing-function: step-end;
+  }
+}
+
+@keyframes damage-note {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1.35);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(1);
+  }
 }

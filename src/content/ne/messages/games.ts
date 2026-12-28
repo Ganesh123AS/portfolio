@@ -40,15 +40,20 @@ export const games: TranslationOf<typeof english> = {
     done: "तपाईंले सबै जोडी भेट्टाउनुभयो",
   },
   merge: {
-    board: "अङ्कको बोर्ड, टायल: {{tiles}}",
+    next: "अर्को",
+    column: "{{falling}} लाई स्तम्भ {{column}} मा खसाल्नुहोस्। त्यहाँ {{height}} वटा अङ्क छन्",
+    bonus: "बोनस {{bonuses}}",
+    first: "पहिलो अङ्क छान्नुहोस्",
+    second: "दोस्रो अङ्क छान्नुहोस्",
+    pick: "स्तम्भ {{column}}, पङ्क्ति {{row}} मा {{value}}",
     goal: "तपाईं २०४८ मा पुग्नुभयो",
   },
   snake: { board: "सर्पको मैदान" },
   bricks: { board: "इँटा, प्याडल र बल भएको मैदान", level: "तह", lives: "जीवन" },
   sky: {
     board: "पहाडबीच उडिरहेको यान",
-    shields: "कवच",
-    crystals: "क्रिस्टल",
+    life: "जीवन",
+    power: "शक्ति",
     noScene: "यो ब्राउजरले थ्रीडी देखाउन सक्दैन। अरू खेल भने चल्छन्।",
   },
 };

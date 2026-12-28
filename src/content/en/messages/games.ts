@@ -36,15 +36,20 @@ export const games = {
     done: "You found every pair",
   },
   merge: {
-    board: "Number board with these tiles: {{tiles}}",
+    next: "Next",
+    column: "Drop {{falling}} in column {{column}}. {{height}} numbers there",
+    bonus: "Bonus {{bonuses}}",
+    first: "Choose the first number",
+    second: "Choose the second number",
+    pick: "{{value}} in column {{column}}, row {{row}}",
     goal: "You reached 2048",
   },
   snake: { board: "Snake field" },
   bricks: { board: "Brick field with a paddle and a ball", level: "Level", lives: "Lives" },
   sky: {
     board: "A ship flying between mountains",
-    shields: "Shields",
-    crystals: "Crystals",
+    life: "Life",
+    power: "Power",
     noScene: "This browser cannot show 3D. The other games still work.",
   },
 } as const;

@@ -28,9 +28,11 @@ const SampleGame = (): ReactElement => {
 };
 
 test("plays, pauses, ends and keeps the best score for the next visit", async () => {
+  const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
   const { unmount } = renderOnSite(<SampleGame />);
   await userEvent.click(screen.getByRole("button", { name: "Play" }));
   expect(onStart).toHaveBeenCalledOnce();
+  expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
 
   await userEvent.click(screen.getByRole("button", { name: "Pause" }));
   expect(screen.getByRole("status")).toHaveTextContent("Paused");

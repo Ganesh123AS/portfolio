@@ -13,7 +13,7 @@ export interface GameCanvasProps {
   readonly label: string;
   readonly isRunning: boolean;
   readonly className?: string;
-  readonly onStep: (seconds: number) => void;
+  readonly onStep: (seconds: number) => boolean;
   readonly onDraw: (context: CanvasRenderingContext2D, colors: ThemeColors) => void;
   readonly onPointerDown?: (event: PointerEvent<HTMLCanvasElement>) => void;
   readonly onPointerMove?: (event: PointerEvent<HTMLCanvasElement>) => void;
@@ -53,8 +53,7 @@ export const GameCanvas = ({
   }, [colors, isRunning]);
 
   useGameLoop(isRunning, (seconds) => {
-    onStep(seconds);
-    if (context.current !== null) onDraw(context.current, colors);
+    if (onStep(seconds) && context.current !== null) onDraw(context.current, colors);
   });
 
   return (

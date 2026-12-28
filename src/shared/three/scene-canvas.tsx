@@ -1,3 +1,5 @@
+import "./quiet-clock";
+
 import { Canvas } from "@react-three/fiber";
 import { type ReactElement, type ReactNode, Suspense, useEffect } from "react";
 

@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 
 import {
   flight,
+  fullLife,
   scoreFlight,
   type SkyGame,
   skyLimits,
@@ -21,6 +22,7 @@ import { GameCounter, GameStage, useGameSession, useSteering } from "@/shared/ga
 import { useTheme } from "@/shared/theme";
 import { SceneBoundary } from "@/shared/three/scene-boundary";
 
+import { LifeBar } from "./life-bar";
 import type * as SceneModule from "./sky-scene";
 
 const loadScene = (): Promise<typeof SceneModule> => import("./sky-scene");
@@ -30,14 +32,25 @@ const warmUp = (): void => {
   void loadScene();
 };
 
+type Plane = Pick<SkyGame, "life" | "power" | "hits" | "lastDamage">;
+
+const newPlane: Plane = { life: fullLife, power: 0, hits: 0, lastDamage: 0 };
+
+const readPlane = ({ life, power, hits, lastDamage }: SkyGame): Plane => ({
+  life,
+  power,
+  hits,
+  lastDamage,
+});
+
 export const SkyRunner = (): ReactElement => {
   const { t } = useTranslation("games");
   const { colors } = useTheme();
   const game = useRef<SkyGame>(null);
-  const [shields, setShields] = useState<number>(3);
-  const [crystals, setCrystals] = useState<number>(0);
+  const [plane, setPlane] = useState<Plane>(newPlane);
   const session = useGameSession("sky-runner", () => {
     game.current = startFlight(Math.random);
+    setPlane(newPlane);
   });
   const isPlaying = session.phase === "playing";
   const steering = useSteering(isPlaying);
@@ -45,8 +58,11 @@ export const SkyRunner = (): ReactElement => {
 
   const report = useCallback(
     (current: SkyGame): void => {
-      setShields(current.shields);
-      setCrystals(current.collected);
+      setPlane((shown) =>
+        shown.life === current.life && shown.power === current.power && shown.hits === current.hits
+          ? shown
+          : readPlane(current),
+      );
       if (current.isOver) finish(scoreFlight(current));
       else setScore(scoreFlight(current));
     },
@@ -72,12 +88,8 @@ export const SkyRunner = (): ReactElement => {
       session={session}
       className="max-w-5xl"
       onWarmUp={warmUp}
-      status={
-        <>
-          <GameCounter label={t("sky.shields")} value={shields} />
-          <GameCounter label={t("sky.crystals")} value={crystals} />
-        </>
-      }
+      gauge={<LifeBar life={plane.life} hits={plane.hits} damage={plane.lastDamage} />}
+      status={<GameCounter label={t("sky.power")} value={plane.power} />}
     >
       <div
         role="img"

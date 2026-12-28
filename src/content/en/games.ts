@@ -33,12 +33,12 @@ export const games: GamesContent = {
       slug: "number-merge",
       name: "Number merge",
       level: "medium",
-      summary: "Slide equal numbers together until you reach 2048.",
-      how: "Use the arrow keys or swipe. Every tile slides as far as it can, and two equal numbers become one. The game ends when nothing can move.",
+      summary: "Drop even numbers, join equal ones and use the bonus.",
+      how: "Even numbers fall from the top. Tap the column where each one should land, or aim with the arrow keys. Equal numbers that touch join, double and score. Now and then you get a bonus: press it and choose any two numbers to merge. The game ends when every column is full.",
       search: {
-        title: "Number Merge: a 2048 Game in React | Ganesh Bhatt",
+        title: "Number Merge Drop Game in React | Ganesh Bhatt",
         description:
-          "Slide equal numbers together and reach 2048, with the arrow keys or by swiping. A free puzzle game built in React and TypeScript by Ganesh Bhatt.",
+          "Drop even numbers into columns, join equal ones and use a bonus to merge any two. A free number puzzle built in React by Ganesh Bhatt.",
       },
     },
     {
@@ -69,12 +69,12 @@ export const games: GamesContent = {
       slug: "sky-runner",
       name: "Sky runner 3D",
       level: "advanced",
-      summary: "Fly between the mountains, dodge rocks and collect crystals.",
-      how: "Steer with the mouse, your finger or the arrow keys. Each crystal is worth 25 points. You have three shields, and the ship flies faster the longer you last.",
+      summary: "Fly between the mountains, catch water drops and shoot the rocks.",
+      how: "Steer with the mouse, your finger or the arrow keys. The first water drop gives you a gun that fires by itself, and each new drop makes it stronger, up to level 10. Big rocks need more hits. Every hit takes some life, a big rock more, and at 0% the plane crashes.",
       search: {
         title: "Sky Runner: a 3D Game in Three.js | Ganesh Bhatt",
         description:
-          "Fly a ship between mountains, dodge rocks and collect crystals in 3D, right in the browser. Built with React and Three.js by Ganesh Bhatt.",
+          "Fly between mountains, catch water drops to power up your gun and break the rocks in 3D, in your browser. Built with React and Three.js by Ganesh Bhatt.",
       },
     },
   ],

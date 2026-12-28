@@ -19,22 +19,29 @@ import {
   scoreTurns,
 } from "@/core/games/memory-match";
 import {
-  canMove,
+  aimAt,
+  columnCount,
+  dropNumber,
   hasReachedGoal,
+  landNumber,
   type MergeGame,
-  playMove,
-  slideTiles,
+  rowCount,
+  settleStep,
+  spendBonus,
   startMerge,
 } from "@/core/games/number-merge";
 import {
   flight,
   flightSpeed,
+  readGun,
+  readLifeState,
   scoreFlight,
   type SkyGame,
   skyLimits,
   startFlight,
   steerShip,
   stepFlight,
+  type Swarm,
 } from "@/core/games/sky-runner";
 import { fieldSize, secondsPerStep, startSnake, stepSnake, turnSnake } from "@/core/games/snake";
 import {
@@ -127,46 +134,86 @@ describe("memory match", () => {
 });
 
 describe("number merge", () => {
-  const gameOf = (...rows: readonly (readonly number[])[]): MergeGame => ({
-    tiles: rows.flatMap((values, row) =>
-      values.flatMap((value, column) =>
-        value === 0 ? [] : [{ id: row * 4 + column + 1, value, row, column }],
-      ),
+  const gameOf = (columns: readonly (readonly number[])[], falling = 2): MergeGame => ({
+    ...startMerge(repeatable()),
+    falling,
+    fallingId: 100,
+    tiles: columns.flatMap((values, column) =>
+      values.map((value, row) => ({ id: column * 10 + row + 1, value, row, column })),
     ),
-    score: 0,
-    nextId: 100,
   });
-  const rowOf = ({ tiles }: MergeGame, row: number): number[] => {
-    const values = [0, 0, 0, 0];
-    for (const tile of tiles) if (tile.row === row) values[tile.column] = tile.value;
-    return values;
+  const settle = (game: MergeGame): MergeGame => {
+    let current = game;
+    while (current.isSettling) current = settleStep(current);
+    return current;
   };
+  const columnOf = ({ tiles }: MergeGame, column: number): number[] =>
+    tiles
+      .filter((tile) => tile.column === column)
+      .sort((first, second) => first.row - second.row)
+      .map(({ value }) => value);
 
-  test("merges each tile once and adds the score", () => {
-    const next = slideTiles(gameOf([2, 2, 2, 2]), "left");
-    expect(rowOf(next, 0)).toEqual([4, 4, 0, 0]);
-    expect(next.score).toBe(8);
-    expect(rowOf(slideTiles(gameOf([4, 2, 2, 0]), "right"), 0)).toEqual([0, 0, 4, 4]);
+  test("equal numbers that touch join in a chain and score", () => {
+    const game = settle(dropNumber(gameOf([[8, 4, 2]]), 0, repeatable()));
+    expect([columnOf(game, 0), game.score]).toEqual([[16], 4 + 8 + 16]);
   });
 
-  test("moves up and down as well", () => {
-    const game = gameOf([2, 0, 0, 0], [0, 0, 0, 0], [2, 4, 0, 0]);
-    expect(rowOf(slideTiles(game, "up"), 0)).toEqual([4, 4, 0, 0]);
-    expect(rowOf(slideTiles(game, "down"), 3)).toEqual([4, 4, 0, 0]);
+  test("joins on three sides at once, and the numbers above fall down", () => {
+    const three = settle(dropNumber(gameOf([[16, 2], [4], [8, 2]]), 1, repeatable()));
+    expect([0, 1, 2].map((column) => columnOf(three, column))).toEqual([[16], [4, 8], [8]]);
   });
 
-  test("adds a tile only after a real move", () => {
-    const stuck = gameOf([2, 4, 0, 0]);
-    expect(playMove(stuck, "left", repeatable())).toBe(stuck);
-    expect(playMove(stuck, "right", repeatable()).tiles).toHaveLength(3);
-    expect(startMerge(repeatable()).tiles).toHaveLength(2);
+  test("a full column takes only a number that joins its top", () => {
+    const full = [2, 4, 2, 4, 2, 8];
+    const wrong = gameOf([full], 2);
+    expect(dropNumber(wrong, 0, repeatable())).toBe(wrong);
+    expect(columnOf(settle(dropNumber(gameOf([full], 8), 0, repeatable())), 0)).toEqual([
+      2, 4, 2, 4, 2, 16,
+    ]);
   });
 
-  test("knows when nothing can move and when the goal is reached", () => {
-    const full = gameOf([2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]);
-    expect(canMove(full)).toBe(false);
-    expect(canMove(gameOf([2, 4, 2, 4], [2, 8, 4, 2], [4, 2, 8, 4], [2, 4, 2, 8]))).toBe(true);
-    expect([hasReachedGoal(full), hasReachedGoal(gameOf([2048, 0, 0, 0]))]).toEqual([false, true]);
+  test("a number that is left alone lands in its column, or in the lowest open one", () => {
+    const full = [2, 4, 2, 4, 2, 8];
+    const game = gameOf([[4], [4, 8], full, [4], []], 2);
+    expect(landNumber(game, repeatable()).tiles.at(-1)?.column).toBe(4);
+    expect(landNumber({ ...game, column: 1 }, repeatable()).tiles.at(-1)?.column).toBe(1);
+  });
+
+  test("the bonus joins any two numbers into double the larger one", () => {
+    const game = { ...gameOf([[2], [], [], [64]]), bonuses: 1 };
+    const next = settle(spendBonus(game, 1, 31));
+    expect([columnOf(next, 0), columnOf(next, 3), next.bonuses, next.score]).toEqual([
+      [],
+      [128],
+      0,
+      128,
+    ]);
+    expect(spendBonus(next, 1, 31)).toBe(next);
+  });
+
+  test("the game ends only when every column is full and no bonus is left", () => {
+    const first = [2, 4, 2, 4, 2, 4];
+    const second = [4, 2, 4, 2, 4, 2];
+    const full = { ...gameOf([first, second, first, second, first], 32), isSettling: true };
+    expect(settleStep(full).isOver).toBe(true);
+    expect(settleStep({ ...full, bonuses: 1 }).isOver).toBe(false);
+  });
+
+  test("a whole random game gives only even numbers, some bonuses, and comes to an end", () => {
+    const random = repeatable();
+    let game = startMerge(random);
+    let bonuses = 0;
+    while (!game.isOver && game.drops < 5000) {
+      const before = game.bonuses;
+      game = settle(landNumber(aimAt(game, Math.floor(random() * columnCount)), random));
+      if (game.bonuses > before) bonuses += 1;
+      expect(game.tiles.every(({ value, row }) => value % 2 === 0 && row <= rowCount)).toBe(true);
+      const [one, two] = game.tiles;
+      if (game.bonuses > 0 && one && two) game = settle(spendBonus(game, one.id, two.id));
+    }
+    expect(game.isOver).toBe(true);
+    expect(bonuses).toBeGreaterThan(0);
+    expect(hasReachedGoal(gameOf([[2048]]))).toBe(true);
   });
 });
 
@@ -269,9 +316,16 @@ describe("brick breaker", () => {
 });
 
 describe("sky runner", () => {
+  const frame = 1 / 60;
   const clearSky = (game: SkyGame): void => {
     game.rocks.x.fill(100);
-    game.crystals.x.fill(100);
+    game.drops.x.fill(100);
+  };
+  const putAhead = (game: SkyGame, swarm: Swarm, z: number): void => {
+    clearSky(game);
+    swarm.x[0] = game.shipX;
+    swarm.y[0] = game.shipY;
+    swarm.z[0] = z;
   };
 
   test("flies faster with distance and stays inside the limits", () => {
@@ -279,49 +333,102 @@ describe("sky runner", () => {
     clearSky(game);
     const speed = flightSpeed(game);
     steerShip(game, 99, 99);
-    for (let step = 0; step < 60; step += 1) stepFlight(game, 1 / 60, repeatable());
+    for (let step = 0; step < 60; step += 1) stepFlight(game, frame, repeatable());
     expect(flightSpeed(game)).toBeGreaterThan(speed);
     expect(game.shipX).toBeLessThanOrEqual(flight.halfWidth);
     expect(game.shipY).toBeLessThanOrEqual(skyLimits.top);
     expect(game.shipX).toBeGreaterThan(5);
   });
 
-  test("collects a crystal", () => {
+  test("each water drop adds one level of power, up to ten", () => {
     const game = startFlight(repeatable());
-    clearSky(game);
-    game.crystals.x[0] = game.shipX;
-    game.crystals.y[0] = game.shipY;
-    game.crystals.z[0] = -0.1;
-    stepFlight(game, 1 / 60, repeatable());
-    expect([game.collected, scoreFlight(game)]).toEqual([1, 25]);
+    const powers = Array.from({ length: 12 }, () => {
+      putAhead(game, game.drops, -0.1);
+      stepFlight(game, frame, repeatable());
+      return game.power;
+    });
+    expect(powers).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10]);
+    expect(scoreFlight(game)).toBeGreaterThanOrEqual(300);
   });
 
-  test("a rock costs one shield, then the ship is safe for a moment, and three end the game", () => {
+  test("every level makes the gun stronger", () => {
+    const strength = Array.from({ length: 10 }, (_, level) => {
+      const { barrels, shotsPerSecond, damage } = readGun(level + 1);
+      return barrels * shotsPerSecond * damage;
+    });
+    expect(strength).toEqual([...new Set(strength)].sort((first, second) => first - second));
+  });
+
+  test("cannot shoot without a drop, and then breaks a big rock after several hits", () => {
     const game = startFlight(repeatable());
-    const crash = (): void => {
-      clearSky(game);
-      game.rocks.x[0] = game.shipX;
-      game.rocks.y[0] = game.shipY;
-      game.rocks.z[0] = -0.1;
-      stepFlight(game, 1 / 60, repeatable());
+    putAhead(game, game.rocks, -40);
+    game.rocks.size[0] = 2;
+    game.rockHealth[0] = 3;
+    stepFlight(game, frame, repeatable());
+    expect(game.bullets.size.some((size) => size > 0)).toBe(false);
+
+    game.power = 1;
+    let steps = 0;
+    while (game.bonus === 0 && steps < 120) {
+      stepFlight(game, frame, repeatable());
+      steps += 1;
+      if (steps === 25) expect([game.bonus, game.rockHealth[0]]).toEqual([0, 2]);
+    }
+    expect(game.bonus).toBe(10);
+    expect(game.life).toBe(100);
+    expect(game.rocks.z[0]).toBeLessThan(-100);
+    expect(game.sparks.size.some((size) => size > 0)).toBe(true);
+  });
+
+  test("a big rock takes more life than a small one, and then the ship is safe for a moment", () => {
+    const lose = (size: number): number => {
+      const game = startFlight(repeatable());
+      putAhead(game, game.rocks, -0.1);
+      game.rocks.size[0] = size;
+      stepFlight(game, frame, repeatable());
+      expect([game.hits, 100 - game.life]).toEqual([1, game.lastDamage]);
+      putAhead(game, game.rocks, -0.1);
+      stepFlight(game, frame, repeatable());
+      expect(game.hits).toBe(1);
+      return game.lastDamage;
     };
-    crash();
-    crash();
-    expect(game.shields).toBe(2);
-    game.safeFor = 0;
-    crash();
-    game.safeFor = 0;
-    crash();
-    expect([game.shields, game.isOver]).toEqual([0, true]);
+    expect([lose(0.6), lose(2)]).toEqual([8, 28]);
   });
 
-  test("reuses the same rocks for ever and always leaves them in front or beside", () => {
+  test("the life is good, then low, then critical under 30%", () => {
+    expect([100, 61, 60, 30, 29, 0].map(readLifeState)).toEqual([
+      "good",
+      "good",
+      "low",
+      "low",
+      "critical",
+      "critical",
+    ]);
+  });
+
+  test("at zero the plane falls down first, and only then the game is over", () => {
+    const game = startFlight(repeatable());
+    game.life = 5;
+    game.power = 3;
+    putAhead(game, game.rocks, -0.1);
+    stepFlight(game, frame, repeatable());
+    expect([game.life, game.isOver]).toEqual([0, false]);
+    clearSky(game);
+    const height = game.shipY;
+    for (let step = 0; step < 40; step += 1) stepFlight(game, frame, repeatable());
+    expect(game.shipY).toBeLessThan(height);
+    expect(game.bullets.size.some((size) => size > 0)).toBe(false);
+    for (let step = 0; step < 80; step += 1) stepFlight(game, frame, repeatable());
+    expect(game.isOver).toBe(true);
+  });
+
+  test("reuses the same rocks for ever and removes them soon after they pass", () => {
     const game = startFlight(repeatable());
     const { z } = game.rocks;
     const random = repeatable();
     for (let step = 0; step < 2000; step += 1) {
       game.safeFor = 1;
-      stepFlight(game, 1 / 60, random);
+      stepFlight(game, frame, random);
     }
     expect(game.rocks.z).toBe(z);
     expect(Math.max(...z)).toBeLessThanOrEqual(flight.behind);

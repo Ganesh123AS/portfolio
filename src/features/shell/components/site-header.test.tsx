@@ -16,10 +16,10 @@ test("each menu item leads to its own page", () => {
     ["Home", "/"],
     ["Work", "/work"],
     ["Lab", "/lab"],
-    ["Games", "/games"],
     ["Experience", "/experience"],
     ["Skills", "/skills"],
     ["Contact", "/contact"],
+    ["Games", "/games"],
   ]);
 });
 

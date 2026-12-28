@@ -1,84 +1,175 @@
-import type { Direction, Random } from "./games";
+import type { Random } from "./games";
 
-export const boardSize = 4;
+export const columnCount = 5;
+export const rowCount = 6;
 export const goalValue = 2048;
+export const mostBonuses = 3;
+
+const startValues = [2, 4, 8] as const;
+const highestDrop = 64;
+const firstBonus = 6;
+const bonusEvery = 10;
 
 export interface Tile {
   readonly id: number;
   readonly value: number;
-  readonly row: number;
   readonly column: number;
+  readonly row: number;
 }
 
 export interface MergeGame {
   readonly tiles: readonly Tile[];
+  readonly fallingId: number;
+  readonly falling: number;
+  readonly next: number;
+  readonly column: number;
+  readonly active: number | undefined;
+  readonly drops: number;
+  readonly bonuses: number;
   readonly score: number;
-  readonly nextId: number;
+  readonly isSettling: boolean;
+  readonly isOver: boolean;
 }
 
-function findFreeSpots(tiles: readonly Tile[]): readonly Pick<Tile, "row" | "column">[] {
-  const taken = new Set(tiles.map(({ row, column }) => row * boardSize + column));
-  return Array.from({ length: boardSize ** 2 }, (_, index) => index)
-    .filter((index) => !taken.has(index))
-    .map((index) => ({ row: Math.floor(index / boardSize), column: index % boardSize }));
-}
-
-function addTile(game: MergeGame, random: Random): MergeGame {
-  const spots = findFreeSpots(game.tiles);
-  const spot = spots[Math.floor(random() * spots.length)];
-  if (spot === undefined) return game;
-  const tile: Tile = { id: game.nextId, value: random() < 0.9 ? 2 : 4, ...spot };
-  return { ...game, tiles: [...game.tiles, tile], nextId: game.nextId + 1 };
+function pickValue(tiles: readonly Tile[], random: Random): number {
+  const highest = Math.max(0, ...tiles.map(({ value }) => value));
+  const limit = Math.min(highestDrop, Math.max(startValues.at(-1) ?? 2, highest / 4));
+  const choices = Math.floor(Math.log2(limit));
+  return 2 ** (1 + Math.floor(random() * choices));
 }
 
 export function startMerge(random: Random): MergeGame {
-  return addTile(addTile({ tiles: [], score: 0, nextId: 1 }, random), random);
+  return {
+    tiles: [],
+    fallingId: 1,
+    falling: pickValue([], random),
+    next: pickValue([], random),
+    column: Math.floor(columnCount / 2),
+    active: undefined,
+    drops: 0,
+    bonuses: 0,
+    score: 0,
+    isSettling: false,
+    isOver: false,
+  };
 }
 
-export function slideTiles(game: MergeGame, direction: Direction): MergeGame {
-  const isVertical = direction === "up" || direction === "down";
-  const isReversed = direction === "down" || direction === "right";
-  const lineOf = (tile: Tile): number => (isVertical ? tile.column : tile.row);
-  const placeOf = (tile: Tile): number => (isVertical ? tile.row : tile.column);
-  const sign = isReversed ? -1 : 1;
-  let gained = 0;
-  let hasMoved = false;
+export function heightOf({ tiles }: MergeGame, column: number): number {
+  return tiles.reduce((height, tile) => height + (tile.column === column ? 1 : 0), 0);
+}
 
-  const tiles: Tile[] = [];
+export function canDrop(game: MergeGame, column: number): boolean {
+  const height = heightOf(game, column);
+  if (height < rowCount) return true;
+  return game.tiles.some(
+    (tile) => tile.column === column && tile.row === height - 1 && tile.value === game.falling,
+  );
+}
 
-  for (let line = 0; line < boardSize; line += 1) {
-    const waiting = game.tiles
-      .filter((tile) => lineOf(tile) === line)
-      .sort((first, second) => sign * (placeOf(first) - placeOf(second)));
-    const placed: Tile[] = [];
-    let canMerge = false;
-    for (const tile of waiting) {
-      const last = placed.at(-1);
-      if (canMerge && last?.value === tile.value) {
-        placed[placed.length - 1] = { ...last, value: last.value * 2 };
-        gained += last.value * 2;
-        hasMoved = true;
-        canMerge = false;
-        continue;
-      }
-      const place = isReversed ? boardSize - 1 - placed.length : placed.length;
-      if (place !== placeOf(tile)) hasMoved = true;
-      placed.push(isVertical ? { ...tile, row: place } : { ...tile, column: place });
-      canMerge = true;
-    }
-    tiles.push(...placed);
+export function aimAt(game: MergeGame, column: number): MergeGame {
+  const aimed = Math.min(columnCount - 1, Math.max(0, column));
+  return aimed === game.column ? game : { ...game, column: aimed };
+}
+
+export function dropNumber(game: MergeGame, column: number, random: Random): MergeGame {
+  if (game.isSettling || game.isOver || !canDrop(game, column)) return game;
+  const drops = game.drops + 1;
+  const isBonusDue = drops >= firstBonus && (drops - firstBonus) % bonusEvery === 0;
+  const dropped: Tile = {
+    id: game.fallingId,
+    value: game.falling,
+    column,
+    row: heightOf(game, column),
+  };
+  const tiles = [...game.tiles, dropped];
+  return {
+    ...game,
+    tiles,
+    column,
+    drops,
+    bonuses: Math.min(mostBonuses, game.bonuses + (isBonusDue ? 1 : 0)),
+    active: dropped.id,
+    fallingId: game.fallingId + 1,
+    falling: game.next,
+    next: pickValue(tiles, random),
+    isSettling: true,
+  };
+}
+
+export function landNumber(game: MergeGame, random: Random): MergeGame {
+  const columns = Array.from({ length: columnCount }, (_, column) => column);
+  const target = canDrop(game, game.column)
+    ? game.column
+    : columns
+        .filter((column) => canDrop(game, column))
+        .sort((first, second) => heightOf(game, first) - heightOf(game, second))[0];
+  return target === undefined ? game : dropNumber(game, target, random);
+}
+
+function areNeighbours(first: Tile, second: Tile): boolean {
+  return Math.abs(first.column - second.column) + Math.abs(first.row - second.row) === 1;
+}
+
+function settle(tiles: readonly Tile[]): readonly Tile[] {
+  return tiles.map((tile) => {
+    const row = tiles.reduce(
+      (below, other) => below + (other.column === tile.column && other.row < tile.row ? 1 : 0),
+      0,
+    );
+    return row === tile.row ? tile : { ...tile, row };
+  });
+}
+
+function joinInto(
+  game: MergeGame,
+  target: Tile,
+  joined: readonly Tile[],
+  value: number,
+): MergeGame {
+  const gone = new Set(joined.map(({ id }) => id));
+  const tiles = game.tiles
+    .filter(({ id }) => !gone.has(id))
+    .map((tile) => (tile.id === target.id ? { ...tile, value } : tile));
+  return {
+    ...game,
+    tiles: settle(tiles),
+    active: target.id,
+    score: game.score + value,
+    isSettling: true,
+  };
+}
+
+function findEqual({ tiles }: MergeGame, target: Tile): readonly Tile[] {
+  return tiles.filter((tile) => tile.value === target.value && areNeighbours(tile, target));
+}
+
+export function settleStep(game: MergeGame): MergeGame {
+  if (!game.isSettling) return game;
+  const newestFirst = [...game.tiles].sort(
+    (first, second) =>
+      Number(second.id === game.active) - Number(first.id === game.active) || second.id - first.id,
+  );
+  for (const tile of newestFirst) {
+    const equal = findEqual(game, tile);
+    if (equal.length > 0) return joinInto(game, tile, equal, tile.value * 2 ** equal.length);
   }
-  return hasMoved ? { ...game, tiles, score: game.score + gained } : game;
+  const settled = { ...game, active: undefined, isSettling: false };
+  const hasRoom = Array.from({ length: columnCount }, (_, column) => column).some((column) =>
+    canDrop(settled, column),
+  );
+  return { ...settled, isOver: !hasRoom && settled.bonuses === 0 };
 }
 
-export function playMove(game: MergeGame, direction: Direction, random: Random): MergeGame {
-  const moved = slideTiles(game, direction);
-  return moved === game ? game : addTile(moved, random);
+export function spendBonus(game: MergeGame, firstId: number, secondId: number): MergeGame {
+  const first = game.tiles.find(({ id }) => id === firstId);
+  const second = game.tiles.find(({ id }) => id === secondId);
+  if (game.bonuses === 0 || game.isSettling || !first || !second || first === second) return game;
+  const merged = joinInto(game, second, [first], Math.max(first.value, second.value) * 2);
+  return { ...merged, bonuses: game.bonuses - 1 };
 }
 
-export function canMove(game: MergeGame): boolean {
-  if (game.tiles.length < boardSize ** 2) return true;
-  return (["up", "left"] as const).some((direction) => slideTiles(game, direction) !== game);
+export function secondsToFall({ drops }: MergeGame): number {
+  return Math.max(2.4, 7 - drops * 0.05);
 }
 
 export function hasReachedGoal({ tiles }: MergeGame): boolean {

@@ -9,7 +9,7 @@ import { GameCanvas } from "./game-canvas";
 test("paints once while still and runs only while the game is on", () => {
   fakeCanvas();
   const frames = controlFrames();
-  const onStep = vi.fn<(seconds: number) => void>();
+  const onStep = vi.fn<(seconds: number) => boolean>(() => true);
   const onDraw = vi.fn();
   renderOnSite(
     <GameCanvas
@@ -30,7 +30,7 @@ test("paints once while still and runs only while the game is on", () => {
 test("never reports a frame longer than a twentieth of a second", () => {
   fakeCanvas();
   const frames = controlFrames();
-  const onStep = vi.fn<(seconds: number) => void>();
+  const onStep = vi.fn<(seconds: number) => boolean>(() => true);
   const { unmount } = renderOnSite(
     <GameCanvas width={9} height={9} label="A field" isRunning onStep={onStep} onDraw={vi.fn()} />,
   );
@@ -41,4 +41,23 @@ test("never reports a frame longer than a twentieth of a second", () => {
   unmount();
   frames.run(2);
   expect(onStep).toHaveBeenCalledTimes(3);
+});
+
+test("does not paint again when nothing has moved", () => {
+  fakeCanvas();
+  const frames = controlFrames();
+  const onDraw = vi.fn();
+  renderOnSite(
+    <GameCanvas
+      width={9}
+      height={9}
+      label="A field"
+      isRunning
+      onStep={() => false}
+      onDraw={onDraw}
+    />,
+  );
+  const painted = onDraw.mock.calls.length;
+  frames.run(10);
+  expect(onDraw).toHaveBeenCalledTimes(painted);
 });

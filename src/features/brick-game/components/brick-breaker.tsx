@@ -11,7 +11,7 @@ import {
 } from "@/core/games/brick-breaker";
 import { GameCanvas, GameCounter, GameStage, useGameSession, useSteering } from "@/shared/game";
 
-import { drawBricks } from "../draw-bricks";
+import { createBrickPainter, type DrawBricks } from "../draw-bricks";
 
 const slice = 1 / 120;
 const paddleSpeed = 620;
@@ -20,6 +20,8 @@ export const BrickBreaker = (): ReactElement => {
   const { t } = useTranslation("games");
   const game = useRef<BrickGame>(null);
   const waited = useRef<number>(0);
+  const painter = useRef<DrawBricks>(null);
+  const drawnPaddle = useRef<number>(-1);
   const [lives, setLives] = useState<number>(3);
   const [level, setLevel] = useState<number>(1);
   const session = useGameSession("brick-breaker", () => {
@@ -42,9 +44,9 @@ export const BrickBreaker = (): ReactElement => {
     };
   }, [isPlaying]);
 
-  const step = (seconds: number): void => {
+  const step = (seconds: number): boolean => {
     const current = game.current;
-    if (current === null) return;
+    if (current === null) return false;
     waited.current += seconds;
     while (waited.current >= slice) {
       waited.current -= slice;
@@ -56,6 +58,7 @@ export const BrickBreaker = (): ReactElement => {
     setLevel(current.level);
     if (current.lives === 0) session.finish(current.score);
     else session.setScore(current.score);
+    return !current.isServing || current.paddleX !== drawnPaddle.current;
   };
 
   const follow = ({ currentTarget, clientX }: PointerEvent<HTMLCanvasElement>): void => {
@@ -84,7 +87,9 @@ export const BrickBreaker = (): ReactElement => {
         onStep={step}
         onDraw={(context, colors) => {
           game.current ??= startBricks();
-          drawBricks(context, game.current, colors);
+          painter.current ??= createBrickPainter();
+          painter.current(context, game.current, colors);
+          drawnPaddle.current = game.current.paddleX;
         }}
         onPointerMove={follow}
         onPointerDown={(event) => {

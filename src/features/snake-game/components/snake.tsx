@@ -29,16 +29,20 @@ export const Snake = (): ReactElement => {
     },
   });
 
-  const step = (seconds: number): void => {
+  const step = (seconds: number): boolean => {
     const current = game.current;
-    if (current === null) return;
+    if (current === null) return false;
+    let hasMoved = false;
     waited.current += seconds;
     while (waited.current >= secondsPerStep(current) && !current.isOver) {
       waited.current -= secondsPerStep(current);
       stepSnake(current, Math.random);
+      hasMoved = true;
     }
+    if (!hasMoved) return false;
     if (current.isOver) session.finish(current.score);
     else session.setScore(current.score);
+    return true;
   };
 
   return (

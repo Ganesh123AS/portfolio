@@ -1,4 +1,4 @@
-import { act } from "@testing-library/react";
+import { act, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
 
 export interface FakeFrames {
@@ -41,6 +41,8 @@ export function fakeCanvas(): { readonly fill: ReturnType<typeof vi.fn<() => voi
     roundRect: vi.fn(),
     arc: vi.fn(),
     scale: vi.fn(),
+    drawImage: vi.fn(),
+    canvas: { width: 10, height: 10 },
     fillStyle: "",
   };
   Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
@@ -48,4 +50,9 @@ export function fakeCanvas(): { readonly fill: ReturnType<typeof vi.fn<() => voi
     value: () => context,
   });
   return { fill };
+}
+
+export function endAnimation(element: Element): void {
+  const name = "AnimationEvent" in window ? "animationend" : "webkitAnimationEnd";
+  fireEvent(element, new Event(name, { bubbles: true }));
 }

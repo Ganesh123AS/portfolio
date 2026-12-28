@@ -1,89 +1,169 @@
 import { cn } from "cn";
-import { type CSSProperties, type ReactElement, useState } from "react";
+import { Combine } from "lucide-react";
+import { type ReactElement, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Direction } from "@/core/games/games";
 import {
-  boardSize,
-  canMove,
+  aimAt,
+  columnCount,
+  dropNumber,
   hasReachedGoal,
+  heightOf,
+  landNumber,
   type MergeGame,
-  playMove,
+  rowCount,
+  secondsToFall,
+  settleStep,
+  spendBonus,
   startMerge,
-  type Tile,
 } from "@/core/games/number-merge";
-import { GameStage, useDirections, useGameSession } from "@/shared/game";
+import { GameCounter, GameStage, useDirections, useGameSession } from "@/shared/game";
+import { Button } from "@/shared/ui/button";
 
-const spots = Array.from({ length: boardSize ** 2 }, (_, index) => index);
-const firstRandom = (): number => 0.4;
+import { FallingNumber } from "./falling-number";
+import { NumberTile } from "./number-tile";
 
-const styleOf = ({ value, row, column }: Tile): CSSProperties => ({
-  transform: `translate(${column * 100}%, ${row * 100}%)`,
-  ["--strength" as string]: `${Math.min(100, Math.log2(value) * 11)}%`,
-});
+const columns = Array.from({ length: columnCount }, (_, column) => column);
+const settleTime = 170;
+const inOrder = (): number => 0;
 
 export const NumberMerge = (): ReactElement => {
   const { t } = useTranslation("games");
-  const [game, setGame] = useState<MergeGame>(() => startMerge(firstRandom));
+  const [game, setGame] = useState<MergeGame>(() => startMerge(inOrder));
+  const [isChoosing, setIsChoosing] = useState<boolean>(false);
+  const [chosen, setChosen] = useState<number>();
   const session = useGameSession("number-merge", () => {
     setGame(startMerge(Math.random));
+    setIsChoosing(false);
+    setChosen(undefined);
+  });
+  const { finish, setScore } = session;
+  const isPlaying = session.phase === "playing";
+  const isFalling = isPlaying && !game.isSettling && !isChoosing;
+
+  useEffect(() => {
+    if (!isPlaying || !game.isSettling) return;
+    const timer = setTimeout(() => {
+      const next = settleStep(game);
+      setGame(next);
+      if (next.isOver) finish(next.score);
+      else setScore(next.score);
+    }, settleTime);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [game, isPlaying, finish, setScore]);
+
+  const drop = (column: number): void => {
+    if (isFalling) setGame(dropNumber(game, column, Math.random));
+  };
+
+  useDirections({
+    isActive: isFalling,
+    isRepeatable: true,
+    onDirection: (direction) => {
+      if (direction === "left") setGame(aimAt(game, game.column - 1));
+      if (direction === "right") setGame(aimAt(game, game.column + 1));
+      if (direction === "down") drop(game.column);
+    },
   });
 
-  const move = (direction: Direction): void => {
-    const next = playMove(game, direction, Math.random);
-    if (next === game) return;
-    setGame(next);
-    if (canMove(next)) session.setScore(next.score);
-    else session.finish(next.score);
+  const choose = (id: number): void => {
+    if (chosen === undefined || chosen === id) {
+      setChosen(chosen === id ? undefined : id);
+      return;
+    }
+    setGame(spendBonus(game, chosen, id));
+    setChosen(undefined);
+    setIsChoosing(false);
   };
-  const swipe = useDirections({
-    isActive: session.phase === "playing",
-    isRepeatable: false,
-    onDirection: move,
-  });
 
   return (
-    <GameStage session={session} message={hasReachedGoal(game) ? t("merge.goal") : undefined}>
-      <div
-        role="img"
-        aria-label={t("merge.board", {
-          tiles: [...game.tiles]
-            .sort((first, second) => second.value - first.value)
-            .map(({ value }) => value)
-            .join(", "),
-        })}
-        className="aspect-square touch-none p-1.5 select-none sm:p-2"
-        {...swipe}
-      >
-        <div className="relative size-full">
-          <div className="grid size-full grid-cols-4">
-            {spots.map((spot) => (
-              <span key={spot} className="p-1 sm:p-1.5">
-                <span className="block size-full rounded-lg bg-line/45" />
-              </span>
-            ))}
-          </div>
-          {[...game.tiles]
-            .sort((first, second) => first.id - second.id)
-            .map((tile) => (
-              <span
-                key={tile.id}
-                className="absolute top-0 left-0 size-1/4 p-1 motion-safe:transition-transform motion-safe:duration-120 sm:p-1.5"
-                style={styleOf(tile)}
-              >
-                <span
-                  key={tile.value}
-                  className={cn(
-                    "merge-tile grid size-full place-items-center rounded-lg font-display text-3xl font-bold tabular-nums motion-safe:animate-in motion-safe:duration-150 motion-safe:zoom-in-75 sm:text-5xl",
-                    tile.value >= 1024 && "text-2xl sm:text-4xl",
-                    tile.value >= 128 ? "text-on-panel" : "text-ink",
-                  )}
-                >
-                  {tile.value}
-                </span>
-              </span>
-            ))}
+    <GameStage
+      session={session}
+      className="max-w-sm"
+      status={<GameCounter label={t("merge.next")} value={game.next} />}
+      message={hasReachedGoal(game) ? t("merge.goal") : undefined}
+    >
+      <div className="number-board relative m-1.5 overflow-hidden select-none">
+        <div className="grid size-full grid-cols-5">
+          {columns.map((column) => (
+            <button
+              key={column}
+              type="button"
+              disabled={isChoosing}
+              aria-label={t("merge.column", {
+                column: column + 1,
+                falling: game.falling,
+                height: heightOf(game, column),
+              })}
+              className={cn(
+                "touch-manipulation p-1 focus-visible:-outline-offset-2",
+                isFalling && "hover:bg-line/40",
+                isFalling && game.column === column && "bg-line/40",
+              )}
+              onClick={() => {
+                drop(column);
+              }}
+            >
+              <span className="number-slots block size-full rounded-lg" />
+            </button>
+          ))}
         </div>
+        {game.tiles.map((tile) => (
+          <NumberTile
+            key={tile.id}
+            value={tile.value}
+            column={tile.column}
+            row={tile.row}
+            isDropped={tile.id === game.fallingId - 1}
+            isChosen={tile.id === chosen}
+          />
+        ))}
+        {!game.isSettling && !game.isOver && (
+          <FallingNumber
+            key={game.fallingId}
+            value={game.falling}
+            column={game.column}
+            height={heightOf(game, game.column)}
+            seconds={secondsToFall(game)}
+            isMoving={isFalling}
+            onLand={() => {
+              setGame(landNumber(game, Math.random));
+            }}
+          />
+        )}
+        {isChoosing &&
+          game.tiles.map(({ id, value, column, row }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === chosen}
+              aria-label={t("merge.pick", { value, column: column + 1, row: row + 1 })}
+              className="number-place absolute top-0 left-0 z-10 rounded-xl hover:bg-ink/10"
+              style={{ transform: `translate(${column * 100}%, ${(rowCount - row) * 100}%)` }}
+              onClick={() => {
+                choose(id);
+              }}
+            />
+          ))}
+      </div>
+      <div className="flex items-center gap-3 border-t p-3">
+        <Button
+          variant={isChoosing ? "default" : "outline"}
+          aria-pressed={isChoosing}
+          disabled={game.bonuses === 0 || game.tiles.length < 2 || game.isSettling}
+          onClick={() => {
+            setIsChoosing(!isChoosing);
+            setChosen(undefined);
+          }}
+        >
+          <Combine aria-hidden="true" />
+          {t("merge.bonus", { bonuses: game.bonuses })}
+        </Button>
+        <p role="status" className="text-sm leading-snug text-ink-soft">
+          {isChoosing ? t(chosen === undefined ? "merge.first" : "merge.second") : ""}
+        </p>
       </div>
     </GameStage>
   );
