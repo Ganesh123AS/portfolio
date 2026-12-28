@@ -35,7 +35,7 @@ const warmUp = (): void => {
 
 type Plane = Pick<SkyGame, "life" | "power" | "hits" | "lastDamage">;
 
-const newPlane: Plane = { life: fullLife, power: 0, hits: 0, lastDamage: 0 };
+const newPlane: Plane = { life: fullLife, power: flight.minPower, hits: 0, lastDamage: 0 };
 
 const readPlane = ({ life, power, hits, lastDamage }: SkyGame): Plane => ({
   life,

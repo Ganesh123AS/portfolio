@@ -77,7 +77,7 @@ test("moves the ship with the keys and the rocks with the flight", () => {
   const swarms = scene?.children.filter(
     (child): child is InstancedMesh => "isInstancedMesh" in child,
   );
-  expect(swarms?.map(({ count }) => count)).toEqual([34, readLevel(0).rocks, 0, 11, 0, 0]);
+  expect(swarms?.map(({ count }) => count)).toEqual([34, readLevel(0).rocks, 0, 0, 3, 0]);
   unmount();
   expect(dispose).toHaveBeenCalledOnce();
 });

@@ -13,12 +13,12 @@ function countVisible(object: Object3D): number {
 
 test("the plane gains parts with its power and is complete at level ten", () => {
   const plane = createPlane(themes.dark);
-  const parts = [0, 1, 3, 5, 7, 9, 10].map((power) => {
+  const parts = [1, 3, 5, 7, 9, 10].map((power) => {
     plane.upgrade(power);
     return countVisible(plane.group);
   });
   expect(parts).toEqual([...new Set(parts)].sort((first, second) => first - second));
-  plane.upgrade(0);
+  plane.upgrade(1);
   expect(countVisible(plane.group)).toBe(parts[0]);
   plane.dispose();
 });

@@ -324,7 +324,7 @@ describe("sky runner", () => {
   const frame = 1 / 60;
   const clearSky = (game: SkyGame): void => {
     game.rocks.x.fill(100);
-    game.drops.x.fill(100);
+    game.drops.size.fill(0);
     game.blackRocks.size.fill(0);
     game.nextBlackRockAt = Infinity;
   };
@@ -351,11 +351,12 @@ describe("sky runner", () => {
     const game = startFlight(repeatable());
     const powers = Array.from({ length: 12 }, () => {
       putAhead(game, game.drops, -0.1);
+      game.drops.size[0] = 0.6;
       stepFlight(game, frame, repeatable());
       return game.power;
     });
     expect(game.upgradeFor).toBeGreaterThan(0);
-    expect(powers).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10]);
+    expect(powers).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10]);
     expect(scoreFlight(game)).toBeGreaterThanOrEqual(300);
   });
 
@@ -367,20 +368,51 @@ describe("sky runner", () => {
     expect(strength).toEqual([...new Set(strength)].sort((first, second) => first - second));
   });
 
-  test("cannot shoot without a drop, and then breaks a big rock after several hits", () => {
+  test("a hit takes one level of the gun away, but never the last one", () => {
+    const loseLevel = (power: number): number => {
+      const game = startFlight(repeatable());
+      game.power = power;
+      game.reloadFor = 1;
+      putAhead(game, game.rocks, -0.1);
+      stepFlight(game, frame, repeatable());
+      expect(game.hits).toBe(1);
+      return game.power;
+    };
+    expect([10, 4, 2, 1].map(loseLevel)).toEqual([9, 3, 1, 1]);
+  });
+
+  test("water drops come only out of destroyed rocks: always a big one, sometimes a small one", () => {
+    const game = startFlight(repeatable());
+    expect(game.drops.size.every((size) => size === 0)).toBe(true);
+    const countDrops = (size: number, chance: number): number => {
+      clearSky(game);
+      game.reloadFor = 1;
+      game.rocks.x[0] = 9;
+      game.rocks.y[0] = 3;
+      game.rocks.z[0] = -40;
+      game.rocks.size[0] = size;
+      game.rockHealth[0] = 1;
+      game.bullets.x[0] = 9;
+      game.bullets.y[0] = 3;
+      game.bullets.z[0] = -40;
+      game.bullets.size[0] = 1;
+      stepFlight(game, 0.001, () => chance);
+      return game.drops.size.filter((value) => value > 0).length;
+    };
+    expect([countDrops(1.6, 0.9), countDrops(0.7, 0.9), countDrops(0.7, 0.1)]).toEqual([1, 0, 1]);
+    expect(game.drops.x[0]).toBe(flight.halfWidth);
+  });
+
+  test("breaks a big rock after several hits", () => {
     const game = startFlight(repeatable());
     putAhead(game, game.rocks, -40);
     game.rocks.size[0] = 2;
     game.rockHealth[0] = 3;
-    stepFlight(game, frame, repeatable());
-    expect(game.bullets.size.some((size) => size > 0)).toBe(false);
-
-    game.power = 1;
     let steps = 0;
     while (game.bonus === 0 && steps < 120) {
       stepFlight(game, frame, repeatable());
       steps += 1;
-      if (steps === 25) expect([game.bonus, game.rockHealth[0]]).toEqual([0, 2]);
+      if (steps === 25) expect([game.bonus, game.rockHealth[0]]).toEqual([0, 1]);
     }
     expect(game.bonus).toBe(10);
     expect(game.life).toBe(100);
@@ -400,7 +432,7 @@ describe("sky runner", () => {
       expect(game.hits).toBe(1);
       return game.lastDamage;
     };
-    expect([lose(0.6), lose(2)]).toEqual([8, 28]);
+    expect([lose(0.6), lose(2)]).toEqual([8, 35]);
   });
 
   test("the life is good, then low, then critical under 30%", () => {
@@ -452,6 +484,7 @@ describe("sky runner", () => {
       expect(level.rocks).toBeGreaterThan(easier.rocks);
       expect(level.toughness).toBeGreaterThan(easier.toughness);
       expect(level.blackRockEvery).toBeLessThan(easier.blackRockEvery);
+      expect(level.dropShare).toBeLessThan(easier.dropShare);
     });
     expect(Math.max(...skyLevels.map(({ rocks }) => rocks))).toBe(flight.rockCount);
   });
@@ -475,7 +508,7 @@ describe("sky runner", () => {
       steerShip(game, x, y);
       for (let step = 0; step < 60 * 240; step += 1) {
         game.life = 100;
-        game.power = 0;
+        game.bullets.size.fill(0);
         stepFlight(game, frame, random);
       }
       return game.hits;
