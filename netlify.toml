@@ -4,6 +4,7 @@ publish = "out"
 
 [build.environment]
 NODE_VERSION = "24"
+NEXT_PUBLIC_MAIN_SITE = "https://bhattganesh.com.np"
 
 [[redirects]]
 from = "/ne/*"

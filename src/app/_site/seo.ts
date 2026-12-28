@@ -4,7 +4,7 @@ import { sitePageReader } from "@/composition/content";
 import type { ExperienceContent } from "@/core/content/types";
 import { pageNameFromPathname } from "@/core/content/pages";
 import { defaultLocale, locales } from "@/core/locale";
-import { github } from "@/core/profile";
+import { github, linkedin } from "@/core/profile";
 
 export const siteUrl = "https://bhattganesh.com.np";
 const personId = `${siteUrl}/#person`;
@@ -59,7 +59,7 @@ function describePerson(): JsonLd {
       alumniOf: { "@type": "CollegeOrUniversity", name: university },
     }),
     address: { "@type": "PostalAddress", addressLocality: "Kathmandu", addressCountry: "NP" },
-    sameAs: [github],
+    sameAs: [github, linkedin],
     knowsLanguage: [...locales],
     knowsAbout: [
       "Frontend development",

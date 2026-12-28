@@ -29,6 +29,11 @@ export const common: TranslationOf<typeof english> = {
     email: "मलाई इमेल लेख्नुहोस्",
     github: "मेरो GitHub खोल्नुहोस्",
   },
+  mainSite: {
+    label: "मुख्य साइट",
+    text: "मेरो मुख्य साइट {{address}} हो",
+    open: "मुख्य साइट खोल्नुहोस्",
+  },
   footer: {
     place: "काठमाडौँ, नेपाल",
     source: "यस साइटको सोर्स कोड",

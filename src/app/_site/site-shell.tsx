@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { InEveryLocale } from "@/core/locale";
-import { SiteFooter, SiteHeader } from "@/features/shell";
+import { MainSiteNotice, SiteFooter, SiteHeader } from "@/features/shell";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { LanguageProvider } from "@/i18n/language-provider";
 import type { LoadedMessages } from "@/i18n/load-messages";
@@ -13,6 +13,7 @@ import { ThemeProvider } from "@/shared/theme";
 
 export interface SiteShellProps {
   readonly messages: InEveryLocale<LoadedMessages>;
+  readonly mainSite?: string | undefined;
   readonly children: ReactNode;
 }
 
@@ -28,11 +29,12 @@ function SkipLink(): ReactElement {
   );
 }
 
-function TranslatedShell({ messages, children }: SiteShellProps): ReactElement {
+function TranslatedShell({ messages, mainSite, children }: SiteShellProps): ReactElement {
   const locale = useLocale();
   return (
     <I18nProvider locale={locale} messages={messages[locale]}>
       <SkipLink />
+      {mainSite !== undefined && <MainSiteNotice href={mainSite} />}
       <SiteHeader />
       <main id="content" tabIndex={-1} className="overflow-x-clip outline-none">
         {children}

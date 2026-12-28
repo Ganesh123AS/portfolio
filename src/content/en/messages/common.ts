@@ -25,6 +25,11 @@ export const common = {
     email: "Write me an email",
     github: "Open my GitHub",
   },
+  mainSite: {
+    label: "Main site",
+    text: "My main site is {{address}}",
+    open: "Open my main site",
+  },
   footer: {
     place: "Kathmandu, Nepal",
     source: "Source code of this site",

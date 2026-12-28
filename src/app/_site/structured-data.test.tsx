@@ -23,6 +23,7 @@ test("describes the page for search engines and cannot close its own script", ()
     '{"@type":"ListItem","position":2,"name":"Work","item":"https://bhattganesh.com.np/work"}',
   );
   expect(text).toContain('"position":3,"name":"Legal Remit"');
+  expect(text).toContain('"https://www.linkedin.com/in/ganesh123as"');
 });
 
 test("lists the pages of a collection and describes a demo as a free application", () => {

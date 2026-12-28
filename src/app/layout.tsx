@@ -3,6 +3,7 @@ import "@/styles/app.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactElement, ReactNode } from "react";
 
+import { mainSite } from "@/composition/site";
 import { defaultLocale, inEveryLocale } from "@/core/locale";
 import { languageScript } from "@/i18n/language-store";
 import { loadMessages } from "@/i18n/load-messages";
@@ -36,7 +37,9 @@ export default function RootLayout({ children }: RootLayoutProps): ReactElement 
         <script dangerouslySetInnerHTML={{ __html: themeScript + languageScript + introScript }} />
       </head>
       <body>
-        <SiteShell messages={messages}>{children}</SiteShell>
+        <SiteShell messages={messages} mainSite={mainSite}>
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

@@ -13,6 +13,7 @@ test("every page has a skip link, a header, a main part and a footer", async () 
   expect(screen.getByRole("main")).toHaveAttribute("id", "content");
   expect(screen.getByRole("navigation", { name: "Main" })).toBeVisible();
   expect(screen.getByRole("contentinfo")).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Open my main site" })).not.toBeInTheDocument();
 });
 
 test("the language button translates the page the visitor is on", async () => {
