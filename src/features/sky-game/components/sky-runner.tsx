@@ -18,6 +18,7 @@ import {
   startFlight,
   steerShip,
 } from "@/core/games/sky-runner";
+import { countLevel } from "@/core/games/sky-levels";
 import { GameCounter, GameStage, useGameSession, useSteering } from "@/shared/game";
 import { useTheme } from "@/shared/theme";
 import { SceneBoundary } from "@/shared/three/scene-boundary";
@@ -89,7 +90,12 @@ export const SkyRunner = (): ReactElement => {
       className="max-w-5xl"
       onWarmUp={warmUp}
       gauge={<LifeBar life={plane.life} hits={plane.hits} damage={plane.lastDamage} />}
-      status={<GameCounter label={t("sky.power")} value={plane.power} />}
+      status={
+        <>
+          <GameCounter label={t("sky.power")} value={plane.power} />
+          <GameCounter label={t("sky.level")} value={countLevel(session.score)} />
+        </>
+      }
     >
       <div
         role="img"

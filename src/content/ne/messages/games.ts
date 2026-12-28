@@ -54,6 +54,7 @@ export const games: TranslationOf<typeof english> = {
     board: "पहाडबीच उडिरहेको यान",
     life: "जीवन",
     power: "शक्ति",
+    level: "तह",
     noScene: "यो ब्राउजरले थ्रीडी देखाउन सक्दैन। अरू खेल भने चल्छन्।",
   },
 };

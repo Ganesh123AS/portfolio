@@ -5,15 +5,16 @@ import {
   IcosahedronGeometry,
   LinearFilter,
   LinearMipmapLinearFilter,
-  RedFormat,
   RepeatWrapping,
+  RGBAFormat,
   Vector3,
 } from "three";
 
-const detail = 9;
+const detail = 6;
 const cutCount = 15;
 const nudge = 0.03;
-const grainSize = 128;
+const textureSize = 128;
+const crackWidth = 0.05;
 
 function hash(x: number, y: number, z: number): number {
   let mixed = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647);
@@ -99,24 +100,41 @@ export function createRockGeometry(): BufferGeometry {
   return geometry;
 }
 
-export function createGrain(): DataTexture {
-  const pixels = new Uint8Array(grainSize * grainSize);
-  for (let index = 0; index < pixels.length; index += 1) {
-    const x = (index % grainSize) / grainSize;
-    const y = Math.floor(index / grainSize) / grainSize;
-    const grain =
-      readNoise(x * 8, y * 8, 1, 8) * 0.45 +
-      readNoise(x * 24, y * 24, 2, 24) * 0.33 +
-      readNoise(x * 64, y * 64, 3, 64) * 0.22;
-    pixels[index] = grain * 255;
+function readGrain(x: number, y: number): number {
+  return (
+    readNoise(x * 8, y * 8, 1, 8) * 0.45 +
+    readNoise(x * 24, y * 24, 2, 24) * 0.33 +
+    readNoise(x * 64, y * 64, 3, 64) * 0.22
+  );
+}
+
+function readCrack(x: number, y: number): number {
+  const bend = (readNoise(x * 16, y * 16, 5, 16) - 0.5) * 0.24;
+  const ridge = Math.abs(readNoise(x * 4, y * 4, 4, 4) + bend - 0.5);
+  return Math.max(0, 1 - ridge / crackWidth);
+}
+
+function createTexture(
+  size: number,
+  repeat: readonly [number, number],
+  read: (x: number, y: number) => number,
+): DataTexture {
+  const pixels = new Uint8Array(size * size * 4);
+  for (let index = 0; index < size * size; index += 1) {
+    const value = read((index % size) / size, Math.floor(index / size) / size) * 255;
+    pixels.fill(value, index * 4, index * 4 + 4);
   }
-  const texture = new DataTexture(pixels, grainSize, grainSize, RedFormat);
+  const texture = new DataTexture(pixels, size, size, RGBAFormat);
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
-  texture.repeat.set(4, 2);
+  texture.repeat.set(...repeat);
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
   texture.needsUpdate = true;
   return texture;
 }
+
+export const createGrain = (): DataTexture => createTexture(textureSize, [4, 2], readGrain);
+
+export const createCracks = (): DataTexture => createTexture(textureSize, [2, 1], readCrack);

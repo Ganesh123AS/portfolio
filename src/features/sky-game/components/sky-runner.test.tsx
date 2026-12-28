@@ -29,6 +29,14 @@ test("loads the scene after Play and shows what happens in it", async () => {
   expect(screen.getByText("−18%")).toBeInTheDocument();
   expect(screen.getByText("Power").nextElementSibling).toHaveTextContent("2");
 
+  expect(screen.getByText("Level").nextElementSibling).toHaveTextContent("1");
+
+  Object.assign(current, { bonus: 4000 });
+  act(() => {
+    onChange(current);
+  });
+  expect(screen.getByText("Level").nextElementSibling).toHaveTextContent("3");
+
   Object.assign(current, { life: 0, isOver: true });
   act(() => {
     onChange(current);

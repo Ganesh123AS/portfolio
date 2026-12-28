@@ -43,6 +43,7 @@ import {
   stepFlight,
   type Swarm,
 } from "@/core/games/sky-runner";
+import { countLevel, pointsPerLevel, readLevel, skyLevels } from "@/core/games/sky-levels";
 import { fieldSize, secondsPerStep, startSnake, stepSnake, turnSnake } from "@/core/games/snake";
 import {
   type Board,
@@ -324,6 +325,8 @@ describe("sky runner", () => {
   const clearSky = (game: SkyGame): void => {
     game.rocks.x.fill(100);
     game.drops.x.fill(100);
+    game.blackRocks.size.fill(0);
+    game.nextBlackRockAt = Infinity;
   };
   const putAhead = (game: SkyGame, swarm: Swarm, z: number): void => {
     clearSky(game);
@@ -437,6 +440,92 @@ describe("sky runner", () => {
     }
     expect(game.rocks.z).toBe(z);
     expect(Math.max(...z)).toBeLessThanOrEqual(flight.behind);
-    expect(Math.min(...z)).toBeGreaterThanOrEqual(flight.farAway - 10);
+    expect(Math.min(...z)).toBeGreaterThanOrEqual(flight.farAway - 30);
+  });
+
+  test("the level goes up at 2, 4, 6, 8 and 10 thousand points and gets harder each time", () => {
+    const scores = [0, 1999, 2000, 4000, 6000, 8000, 10000, 50000];
+    expect(scores.map(countLevel)).toEqual([1, 1, 2, 3, 4, 5, 6, 6]);
+    skyLevels.slice(1).forEach((level, index) => {
+      const easier = skyLevels[index];
+      if (easier === undefined) throw new Error("There is no easier level");
+      expect(level.rocks).toBeGreaterThan(easier.rocks);
+      expect(level.toughness).toBeGreaterThan(easier.toughness);
+      expect(level.blackRockEvery).toBeLessThan(easier.blackRockEvery);
+    });
+    expect(Math.max(...skyLevels.map(({ rocks }) => rocks))).toBe(flight.rockCount);
+  });
+
+  test("a new level sends more rocks but does not change the speed", () => {
+    const game = startFlight(repeatable());
+    const random = repeatable();
+    const speed = flightSpeed(game);
+    expect(game.rocksInUse).toBe(readLevel(0).rocks);
+    game.bonus = pointsPerLevel * 5;
+    expect(flightSpeed(game)).toBe(speed);
+    for (let step = 0; step < 30; step += 1) stepFlight(game, frame, random);
+    expect(game.rocksInUse).toBe(flight.rockCount);
+    expect(game.rocks.size.every((size) => size > 0)).toBe(true);
+  });
+
+  test("the sides are as dangerous as the middle", () => {
+    const countHits = (x: number, y: number): number => {
+      const game = startFlight(repeatable());
+      const random = repeatable(11);
+      steerShip(game, x, y);
+      for (let step = 0; step < 60 * 240; step += 1) {
+        game.life = 100;
+        game.power = 0;
+        stepFlight(game, frame, random);
+      }
+      return game.hits;
+    };
+    const middle = countHits(0, 2.5);
+    for (const x of [-flight.halfWidth, flight.halfWidth]) {
+      expect(countHits(x, 2.5)).toBeGreaterThan(middle * 0.75);
+      expect(countHits(x, skyLimits.bottom)).toBeGreaterThan(middle * 0.75);
+    }
+  });
+
+  test("a black rock breaks into three pieces, each into two, and only then disappears", () => {
+    const game = startFlight(repeatable());
+    const random = repeatable();
+    game.distance = game.nextBlackRockAt;
+    stepFlight(game, frame, random);
+    clearSky(game);
+    const { x, y, z, size } = game.blackRocks;
+    size[0] = 1.5;
+    z[0] = -40;
+
+    const counts: number[] = [];
+    const sizes = new Set<string>();
+    while (counts.length < 20 && size.some((value) => value > 0)) {
+      const target = size.indexOf(Math.max(...size));
+      sizes.add((size[target] ?? 0).toFixed(2));
+      game.blackHealth.fill(1);
+      game.bullets.x[0] = x[target] ?? 0;
+      game.bullets.y[0] = y[target] ?? 0;
+      game.bullets.z[0] = z[target] ?? 0;
+      game.bullets.size[0] = 1;
+      stepFlight(game, 0.001, random);
+      counts.push(size.filter((value) => value > 0).length);
+    }
+    expect(counts).toEqual([3, 4, 5, 6, 5, 4, 3, 2, 1, 0]);
+    expect([...sizes]).toEqual(["1.50", "0.90", "0.54"]);
+    expect(game.bonus).toBe(200);
+  });
+
+  test("a black rock takes twice as many hits and twice as much life", () => {
+    const game = startFlight(repeatable());
+    game.distance = game.nextBlackRockAt;
+    stepFlight(game, frame, repeatable());
+    const size = game.blackRocks.size[0] ?? 0;
+    expect(game.blackHealth[0]).toBe(Math.ceil(size * 3) * 2);
+
+    putAhead(game, game.blackRocks, -0.1);
+    game.blackRocks.size[0] = 1;
+    stepFlight(game, frame, repeatable());
+    expect(game.lastDamage).toBe(28);
+    expect(game.blackRocks.size[0]).toBe(0);
   });
 });

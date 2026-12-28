@@ -17,6 +17,7 @@ export interface ThemeColors {
   readonly platePaper: string;
   readonly plateMid: string;
   readonly plateSoft: string;
+  readonly coal: string;
 }
 
 export const themeNames = ["light", "dark"] as const;
@@ -32,6 +33,7 @@ const blocks = {
   platePaper: "#FFFFFF",
   plateMid: "#6F9BF5",
   plateSoft: "#B9C7E6",
+  coal: "#0B0D14",
 } as const;
 
 export const themes: Readonly<Record<ThemeName, ThemeColors>> = {

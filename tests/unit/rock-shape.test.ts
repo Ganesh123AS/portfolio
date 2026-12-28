@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { expect, test } from "vitest";
 
-import { createGrain, createRockGeometry } from "@/features/sky-game/rock-shape";
+import { createCracks, createGrain, createRockGeometry } from "@/features/sky-game/rock-shape";
 
 test("a rock is uneven, stays close to the size the game rules use and faces outwards", () => {
   const geometry = createRockGeometry();
@@ -23,8 +23,11 @@ test("a rock is uneven, stays close to the size the game rules use and faces out
   expect(outwards).toBe(position.count);
 });
 
-test("the stone grain has light and dark spots", () => {
-  const { data: pixels } = createGrain().image;
+test.each([
+  ["stone grain", createGrain],
+  ["cracks of a black rock", createCracks],
+])("the %s has light and dark spots", (_, create) => {
+  const { data: pixels } = create().image;
   if (!(pixels instanceof Uint8Array)) throw new Error("The grain has no pixels");
   expect(Math.max(...pixels) - Math.min(...pixels)).toBeGreaterThan(90);
 });

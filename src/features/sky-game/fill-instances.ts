@@ -6,7 +6,7 @@ const matrixSize = 16;
 const mountainSpan = 150;
 const mountainEnd = 2;
 const sinkFrom = -14;
-const clearWay = 9;
+const clearWay = 11;
 
 export function fillInstances(
   mesh: InstancedMesh,
@@ -16,16 +16,18 @@ export function fillInstances(
   tilt = 0,
 ): void {
   const matrices = mesh.instanceMatrix.array;
+  let shown = 0;
   for (let index = 0; index < z.length; index += 1) {
     const away = z[index] ?? 0;
     const fade = away > 0 ? Math.max(0, 1 - away / flight.behind) : 1;
     const scale = (size[index] ?? 0) * fade;
+    if (scale === 0) continue;
     const angle = turn + index * spread;
     const cos = Math.cos(angle) * scale;
     const sin = Math.sin(angle) * scale;
     const tiltCos = Math.cos(index * tilt);
     const tiltSin = Math.sin(index * tilt);
-    const at = index * matrixSize;
+    const at = shown * matrixSize;
     matrices[at] = cos;
     matrices[at + 2] = -sin;
     matrices[at + 4] = sin * tiltSin;
@@ -38,7 +40,9 @@ export function fillInstances(
     matrices[at + 13] = y[index] ?? 0;
     matrices[at + 14] = away;
     matrices[at + 15] = 1;
+    shown += 1;
   }
+  mesh.count = shown;
   mesh.instanceMatrix.needsUpdate = true;
 }
 

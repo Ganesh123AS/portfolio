@@ -1,10 +1,13 @@
 import type { Random } from "./games";
+import { readLevel, type SkyLevel } from "./sky-levels";
 
 export const flight = {
   halfWidth: 7,
   farAway: -130,
   behind: 3,
-  rockCount: 26,
+  rockReach: 10.5,
+  rockCount: 60,
+  blackRockCount: 24,
   dropCount: 11,
   bulletCount: 48,
   sparkCount: 48,
@@ -24,6 +27,14 @@ export interface Swarm {
 export interface SkyGame {
   readonly rocks: Swarm;
   readonly rockHealth: Float32Array;
+  readonly rockDrift: Float32Array;
+  rocksInUse: number;
+  readonly blackRocks: Swarm;
+  readonly blackHealth: Float32Array;
+  readonly blackDriftX: Float32Array;
+  readonly blackDriftY: Float32Array;
+  readonly breaksLeft: Uint8Array;
+  nextBlackRockAt: number;
   readonly drops: Swarm;
   readonly bullets: Swarm;
   readonly sparks: Swarm;
@@ -62,6 +73,16 @@ const damagePerSize = 14;
 const crashTime = 1.5;
 const dropPoints = 25;
 const rockPoints = 10;
+const rockBottom = -0.3;
+const rockTop = 6.1;
+const driftSpeed = 3;
+const firstBlackRockAt = 180;
+const blackRockStrength = 2;
+const blackRockBreaks = 2;
+const piecesPerBreak = [0, 2, 3] as const;
+const pieceShare = 0.6;
+const pieceSpeed = 3.4;
+const arrivalDepth = 30;
 const dropSize = 0.62;
 const dropPull = 0.5;
 const bulletSpeed = 110;
@@ -82,17 +103,66 @@ function createSwarm(count: number): Swarm {
   };
 }
 
-function placeItem(swarm: Swarm, index: number, z: number, size: number, random: Random): void {
-  swarm.x[index] = (random() * 2 - 1) * flight.halfWidth;
-  swarm.y[index] = skyLimits.bottom + random() * (skyLimits.top - skyLimits.bottom);
+const between = (low: number, high: number, random: Random): number =>
+  low + random() * (high - low);
+
+function setItem(swarm: Swarm, index: number, x: number, y: number, z: number, size: number): void {
+  swarm.x[index] = x;
+  swarm.y[index] = y;
   swarm.z[index] = z;
   swarm.size[index] = size;
 }
 
-function placeRock(game: SkyGame, index: number, z: number, random: Random): void {
-  const size = random() < giantShare ? 1.5 + random() * 0.5 : 0.55 + random() * 0.75;
-  placeItem(game.rocks, index, z, size, random);
-  game.rockHealth[index] = Math.ceil(size * 3);
+function placeDrop(game: SkyGame, index: number, z: number, random: Random): void {
+  const x = between(-flight.halfWidth, flight.halfWidth, random);
+  setItem(game.drops, index, x, between(skyLimits.bottom, skyLimits.top, random), z, dropSize);
+}
+
+function throwRock(
+  game: SkyGame,
+  swarm: Swarm,
+  index: number,
+  z: number,
+  size: number,
+  aimed: number,
+  random: Random,
+): void {
+  const isAimed = random() < aimed;
+  const x = isAimed
+    ? game.shipX + between(-1.4, 1.4, random)
+    : between(-flight.rockReach, flight.rockReach, random);
+  const y = isAimed ? game.shipY + between(-1, 1, random) : between(rockBottom, rockTop, random);
+  setItem(swarm, index, x, y, z, size);
+}
+
+function placeRock(
+  game: SkyGame,
+  index: number,
+  z: number,
+  { aimed, toughness, drifting }: SkyLevel,
+  random: Random,
+): void {
+  const size = random() < giantShare ? between(1.5, 2, random) : between(0.55, 1.3, random);
+  throwRock(game, game.rocks, index, z, size, aimed, random);
+  game.rockHealth[index] = Math.ceil(size * 3 * toughness);
+  game.rockDrift[index] = random() < drifting ? between(-driftSpeed, driftSpeed, random) : 0;
+}
+
+function countBlackHealth(size: number, { toughness }: SkyLevel): number {
+  return Math.ceil(size * 3 * toughness) * blackRockStrength;
+}
+
+function sendBlackRock(game: SkyGame, level: SkyLevel, random: Random): void {
+  if (game.distance < game.nextBlackRockAt) return;
+  game.nextBlackRockAt = game.distance + level.blackRockEvery * between(0.7, 1.3, random);
+  const index = game.blackRocks.size.indexOf(0);
+  if (index < 0) return;
+  const size = between(1.4, 1.8, random);
+  throwRock(game, game.blackRocks, index, flight.farAway, size, 0.5, random);
+  game.blackHealth[index] = countBlackHealth(size, level);
+  game.blackDriftX[index] = 0;
+  game.blackDriftY[index] = 0;
+  game.breaksLeft[index] = blackRockBreaks;
 }
 
 export function readGun(power: number): Gun {
@@ -105,9 +175,18 @@ export function readGun(power: number): Gun {
 }
 
 export function startFlight(random: Random): SkyGame {
+  const level = readLevel(0);
   const game: SkyGame = {
     rocks: createSwarm(flight.rockCount),
     rockHealth: new Float32Array(flight.rockCount),
+    rockDrift: new Float32Array(flight.rockCount),
+    rocksInUse: level.rocks,
+    blackRocks: createSwarm(flight.blackRockCount),
+    blackHealth: new Float32Array(flight.blackRockCount),
+    blackDriftX: new Float32Array(flight.blackRockCount),
+    blackDriftY: new Float32Array(flight.blackRockCount),
+    breaksLeft: new Uint8Array(flight.blackRockCount),
+    nextBlackRockAt: firstBlackRockAt,
     drops: createSwarm(flight.dropCount),
     bullets: createSwarm(flight.bulletCount),
     sparks: createSwarm(flight.sparkCount),
@@ -132,12 +211,13 @@ export function startFlight(random: Random): SkyGame {
     isOver: false,
   };
   const first = -55;
-  for (let index = 0; index < flight.rockCount; index += 1) {
-    placeRock(game, index, first + (flight.farAway - first) * (index / flight.rockCount), random);
+  for (let index = 0; index < level.rocks; index += 1) {
+    const z = first + (flight.farAway - first) * (index / level.rocks);
+    placeRock(game, index, z, level, random);
   }
   for (let index = 0; index < flight.dropCount; index += 1) {
     const z = first + (flight.farAway - first) * (index / flight.dropCount);
-    placeItem(game.drops, index, z, dropSize, random);
+    placeDrop(game, index, z, random);
   }
   return game;
 }
@@ -200,16 +280,68 @@ function throwSparks(
   }
 }
 
-function breakRock(game: SkyGame, rock: number, random: Random): void {
-  const { x, y, z, size } = game.rocks;
-  const pieceSize = (size[rock] ?? 0) * 0.4;
-  throwSparks(game, x[rock] ?? 0, y[rock] ?? 0, z[rock] ?? 0, pieceSize, random);
+function burstRock({ x, y, z, size }: Swarm, rock: number, game: SkyGame, random: Random): void {
+  const sparkSize = (size[rock] ?? 0) * 0.4;
+  throwSparks(game, x[rock] ?? 0, y[rock] ?? 0, z[rock] ?? 0, sparkSize, random);
+}
+
+function hitRock(
+  game: SkyGame,
+  rock: number,
+  damage: number,
+  level: SkyLevel,
+  random: Random,
+): void {
+  const health = (game.rockHealth[rock] ?? 0) - damage;
+  game.rockHealth[rock] = health;
+  if (health > 0) return;
+  burstRock(game.rocks, rock, game, random);
   game.bonus += rockPoints;
-  placeRock(game, rock, flight.farAway, random);
+  placeRock(game, rock, flight.farAway, level, random);
+}
+
+function splitBlackRock(game: SkyGame, rock: number, level: SkyLevel, random: Random): void {
+  const { blackRocks, blackHealth, blackDriftX, blackDriftY, breaksLeft } = game;
+  const breaks = breaksLeft[rock] ?? 0;
+  const pieces = piecesPerBreak[breaks] ?? 0;
+  const pieceSize = (blackRocks.size[rock] ?? 0) * pieceShare;
+  const x = blackRocks.x[rock] ?? 0;
+  const y = blackRocks.y[rock] ?? 0;
+  const z = blackRocks.z[rock] ?? 0;
+  const turn = random() * Math.PI;
+  blackRocks.size[rock] = 0;
+  for (let piece = 0; piece < pieces; piece += 1) {
+    const index = blackRocks.size.indexOf(0);
+    if (index < 0) return;
+    const angle = turn + (piece / pieces) * Math.PI * 2;
+    const [sideways, upwards] = [Math.cos(angle), Math.sin(angle)];
+    const away = pieceSize * 0.9;
+    const pieceZ = z - between(1, 4, random);
+    setItem(blackRocks, index, x + sideways * away, y + upwards * away, pieceZ, pieceSize);
+    blackHealth[index] = countBlackHealth(pieceSize, level);
+    blackDriftX[index] = sideways * pieceSpeed;
+    blackDriftY[index] = upwards * pieceSpeed * 0.5;
+    breaksLeft[index] = breaks - 1;
+  }
+}
+
+function hitBlackRock(
+  game: SkyGame,
+  rock: number,
+  damage: number,
+  level: SkyLevel,
+  random: Random,
+): void {
+  const health = (game.blackHealth[rock] ?? 0) - damage;
+  game.blackHealth[rock] = health;
+  if (health > 0) return;
+  burstRock(game.blackRocks, rock, game, random);
+  game.bonus += rockPoints * blackRockStrength;
+  splitBlackRock(game, rock, level, random);
 }
 
 function findHitRock(
-  { rocks }: SkyGame,
+  rocks: Swarm,
   bulletX: number,
   bulletY: number,
   before: number,
@@ -217,9 +349,11 @@ function findHitRock(
 ): number {
   let nearest = -1;
   let nearestZ = -Infinity;
-  for (let rock = 0; rock < flight.rockCount; rock += 1) {
+  for (let rock = 0; rock < rocks.size.length; rock += 1) {
+    const size = rocks.size[rock] ?? 0;
+    if (size === 0) continue;
     const z = rocks.z[rock] ?? 0;
-    const reach = (rocks.size[rock] ?? 0) + bulletRadius;
+    const reach = size + bulletRadius;
     if (z <= nearestZ || z - reach > before || z + reach < after) continue;
     const awayX = (rocks.x[rock] ?? 0) - bulletX;
     const awayY = (rocks.y[rock] ?? 0) - bulletY;
@@ -230,7 +364,8 @@ function findHitRock(
   return nearest;
 }
 
-function moveBullets(game: SkyGame, seconds: number, random: Random): void {
+function moveBullets(game: SkyGame, seconds: number, level: SkyLevel, random: Random): void {
+  const { rocks, blackRocks } = game;
   const { x, y, z, size } = game.bullets;
   const { damage } = readGun(game.power);
   for (let index = 0; index < flight.bulletCount; index += 1) {
@@ -238,13 +373,15 @@ function moveBullets(game: SkyGame, seconds: number, random: Random): void {
     const before = z[index] ?? 0;
     const after = before - bulletSpeed * seconds;
     z[index] = after;
-    const rock = findHitRock(game, x[index] ?? 0, y[index] ?? 0, before, after);
-    if (rock >= 0) {
-      const health = (game.rockHealth[rock] ?? 0) - damage;
-      game.rockHealth[rock] = health;
-      if (health <= 0) breakRock(game, rock, random);
-    }
-    if (rock >= 0 || after < bulletRange) size[index] = 0;
+    const atX = x[index] ?? 0;
+    const atY = y[index] ?? 0;
+    const rock = findHitRock(rocks, atX, atY, before, after);
+    const blackRock = findHitRock(blackRocks, atX, atY, before, after);
+    const isBlackFirst =
+      blackRock >= 0 && (rock < 0 || (blackRocks.z[blackRock] ?? 0) > (rocks.z[rock] ?? 0));
+    if (isBlackFirst) hitBlackRock(game, blackRock, damage, level, random);
+    else if (rock >= 0) hitRock(game, rock, damage, level, random);
+    if (isBlackFirst || rock >= 0 || after < bulletRange) size[index] = 0;
   }
 }
 
@@ -287,13 +424,13 @@ function moveDrops(game: SkyGame, travelled: number, random: Random): void {
       game.upgradeFor = upgradeTime;
     }
     if (isCaught || after > flight.behind) {
-      placeItem(game.drops, index, after - span, dropSize, random);
+      placeDrop(game, index, after - span, random);
     }
   }
 }
 
 function hurtShip(game: SkyGame, rockSize: number, random: Random): void {
-  if (game.life === 0) return;
+  if (game.life === 0 || game.safeFor > 0) return;
   const damage = Math.min(game.life, Math.round(rockSize * damagePerSize));
   game.life -= damage;
   game.lastDamage = damage;
@@ -313,20 +450,70 @@ function crashShip(game: SkyGame, seconds: number, random: Random): void {
   if (game.crashFor <= 0) game.isOver = true;
 }
 
-function moveRocks(game: SkyGame, travelled: number, random: Random): void {
-  const { z } = game.rocks;
-  for (let index = 0; index < flight.rockCount; index += 1) {
+function drift(
+  places: Float32Array,
+  speeds: Float32Array,
+  index: number,
+  seconds: number,
+  low: number,
+  high: number,
+): void {
+  const speed = speeds[index] ?? 0;
+  if (speed === 0) return;
+  const next = (places[index] ?? 0) + speed * seconds;
+  if ((next < low && speed < 0) || (next > high && speed > 0)) speeds[index] = -speed;
+  else places[index] = next;
+}
+
+function moveRocks(
+  game: SkyGame,
+  seconds: number,
+  travelled: number,
+  level: SkyLevel,
+  random: Random,
+): void {
+  const { x, z, size } = game.rocks;
+  if (game.rocksInUse < level.rocks) {
+    const start = flight.farAway - random() * arrivalDepth;
+    placeRock(game, game.rocksInUse, start, level, random);
+    game.rocksInUse += 1;
+  }
+  for (let index = 0; index < game.rocksInUse; index += 1) {
     const before = z[index] ?? 0;
     const after = before + travelled;
     z[index] = after;
+    drift(x, game.rockDrift, index, seconds, -flight.rockReach, flight.rockReach);
     const isHit = isTouching(game, game.rocks, index, before, 0);
-    if (isHit && game.safeFor === 0) hurtShip(game, game.rocks.size[index] ?? 0, random);
-    if (isHit || after > flight.behind) placeRock(game, index, after - span, random);
+    if (isHit) hurtShip(game, size[index] ?? 0, random);
+    if (isHit || after > flight.behind) placeRock(game, index, after - span, level, random);
+  }
+}
+
+function moveBlackRocks(
+  game: SkyGame,
+  seconds: number,
+  travelled: number,
+  level: SkyLevel,
+  random: Random,
+): void {
+  sendBlackRock(game, level, random);
+  const { x, y, z, size } = game.blackRocks;
+  for (let index = 0; index < flight.blackRockCount; index += 1) {
+    if (size[index] === 0) continue;
+    const before = z[index] ?? 0;
+    const after = before + travelled;
+    z[index] = after;
+    drift(x, game.blackDriftX, index, seconds, -flight.rockReach, flight.rockReach);
+    drift(y, game.blackDriftY, index, seconds, rockBottom, rockTop);
+    const isHit = isTouching(game, game.blackRocks, index, before, 0);
+    if (isHit) hurtShip(game, (size[index] ?? 0) * blackRockStrength, random);
+    if (isHit || after > flight.behind) size[index] = 0;
   }
 }
 
 export function stepFlight(game: SkyGame, seconds: number, random: Random): void {
   if (game.isOver) return;
+  const level = readLevel(scoreFlight(game));
   const travelled = flightSpeed(game) * seconds;
   const follow = 1 - Math.exp(-(8 + game.power * 0.6) * seconds);
   game.distance += travelled;
@@ -340,8 +527,9 @@ export function stepFlight(game: SkyGame, seconds: number, random: Random): void
     game.shipY += (game.goalY - game.shipY) * follow;
     fireGun(game, seconds);
   }
-  moveBullets(game, seconds, random);
+  moveBullets(game, seconds, level, random);
   moveSparks(game, seconds, travelled);
   moveDrops(game, travelled, random);
-  moveRocks(game, travelled, random);
+  moveRocks(game, seconds, travelled, level, random);
+  moveBlackRocks(game, seconds, travelled, level, random);
 }

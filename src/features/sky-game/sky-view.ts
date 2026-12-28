@@ -28,7 +28,7 @@ import type { ThemeColors } from "@/shared/theme";
 import { fillInstances, placeMountains } from "./fill-instances";
 import { createPlane } from "./plane-model";
 import { readBulletColor } from "./bullet-color";
-import { createGrain, createRockGeometry } from "./rock-shape";
+import { createCracks, createGrain, createRockGeometry } from "./rock-shape";
 
 const mountainCount = 34;
 const gridCell = 6;
@@ -106,8 +106,10 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
     mountainCount,
   );
   const grain = createGrain();
+  const cracks = createCracks();
+  const rockShape = createRockGeometry();
   const rocks = createSwarmMesh(
-    createRockGeometry(),
+    rockShape,
     new MeshStandardMaterial({
       color: colors.plateSoft,
       vertexColors: true,
@@ -116,6 +118,18 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
       bumpScale: 2.2,
     }),
     flight.rockCount,
+  );
+  const blackRocks = createSwarmMesh(
+    rockShape,
+    new MeshStandardMaterial({
+      color: colors.coal,
+      roughness: 0.42,
+      bumpMap: grain,
+      bumpScale: 2.6,
+      emissive: colors.stamp,
+      emissiveMap: cracks,
+    }),
+    flight.blackRockCount,
   );
   const drops = createSwarmMesh(
     createDropGeometry(),
@@ -139,7 +153,7 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
     new MeshBasicMaterial({ color: colors.plateMid }),
     flight.sparkCount,
   );
-  const swarms = [mountains, rocks, drops, bullets, sparks];
+  const swarms = [mountains, rocks, blackRocks, drops, bullets, sparks];
 
   const plane = createPlane(colors);
   const ship = plane.group;
@@ -152,6 +166,7 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
   return {
     draw: (game) => {
       fillInstances(rocks, game.rocks, game.distance * 0.02, 1, 2.1);
+      fillInstances(blackRocks, game.blackRocks, game.distance * 0.03, 1, 2.1);
       fillInstances(drops, game.drops, 0, 0);
       fillInstances(bullets, game.bullets, 0, 0);
       fillInstances(sparks, game.sparks, game.distance * 0.1, 1);
@@ -185,6 +200,7 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
     dispose: () => {
       grid.dispose();
       grain.dispose();
+      cracks.dispose();
       for (const mesh of swarms) mesh.dispose();
       for (const { geometry, material } of swarms) {
         geometry.dispose();

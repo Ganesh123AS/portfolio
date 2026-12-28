@@ -50,6 +50,7 @@ export const games = {
     board: "A ship flying between mountains",
     life: "Life",
     power: "Power",
+    level: "Level",
     noScene: "This browser cannot show 3D. The other games still work.",
   },
 } as const;

@@ -3,6 +3,7 @@ import type { Camera, InstancedMesh, Scene } from "three";
 import { afterEach, beforeEach, expect, type Mock, test, vi } from "vitest";
 
 import { type SkyGame, startFlight } from "@/core/games/sky-runner";
+import { readLevel } from "@/core/games/sky-levels";
 import { themes } from "@/shared/theme";
 import { controlFrames, type FakeFrames } from "@tests/support/frames";
 
@@ -76,7 +77,7 @@ test("moves the ship with the keys and the rocks with the flight", () => {
   const swarms = scene?.children.filter(
     (child): child is InstancedMesh => "isInstancedMesh" in child,
   );
-  expect(swarms?.map(({ count }) => count)).toEqual([34, 26, 11, 48, 48]);
+  expect(swarms?.map(({ count }) => count)).toEqual([34, readLevel(0).rocks, 0, 11, 0, 0]);
   unmount();
   expect(dispose).toHaveBeenCalledOnce();
 });
