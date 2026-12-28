@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { expect, test } from "vitest";
 
-import { createGrain, createRockGeometry } from "./rock-shape";
+import { createGrain, createRockGeometry } from "@/features/sky-game/rock-shape";
 
 test("a rock is uneven, stays close to the size the game rules use and faces outwards", () => {
   const geometry = createRockGeometry();

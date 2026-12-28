@@ -70,7 +70,7 @@ export const games: GamesContent = {
       name: "Sky runner 3D",
       level: "advanced",
       summary: "Fly between the mountains, catch water drops and shoot the rocks.",
-      how: "Steer with the mouse, your finger or the arrow keys. The first water drop gives you a gun that fires by itself, and each new drop makes it stronger, up to level 10. Big rocks need more hits. Every hit takes some life, a big rock more, and at 0% the plane crashes.",
+      how: "Steer with the mouse, your finger or the arrow keys. The first water drop gives you a gun that fires by itself, and each new drop makes the gun and the plane better, up to level 10. Big rocks need more hits. Every hit takes some life, a big rock more, and at 0% the plane crashes.",
       search: {
         title: "Sky Runner: a 3D Game in Three.js | Ganesh Bhatt",
         description:

@@ -302,14 +302,18 @@ describe("brick breaker", () => {
   test("a player who follows the ball clears levels, and it never leaves the court", () => {
     const game = startBricks();
     const random = repeatable();
+    let [left, right, top] = [Infinity, -Infinity, Infinity];
     for (let step = 0; step < 120 * 240 && game.level < 3; step += 1) {
       serveBall(game);
       movePaddle(game, game.ballX + (random() - 0.5) * 70);
       stepBricks(game, 1 / 120);
-      expect(game.ballX).toBeGreaterThan(-ballRadius);
-      expect(game.ballX).toBeLessThan(court.width + ballRadius);
-      expect(game.ballY).toBeGreaterThan(-ballRadius);
+      left = Math.min(left, game.ballX);
+      right = Math.max(right, game.ballX);
+      top = Math.min(top, game.ballY);
     }
+    expect(left).toBeGreaterThan(-ballRadius);
+    expect(right).toBeLessThan(court.width + ballRadius);
+    expect(top).toBeGreaterThan(-ballRadius);
     expect(game.level).toBe(3);
     expect(game.lives).toBe(3);
   });
@@ -347,14 +351,15 @@ describe("sky runner", () => {
       stepFlight(game, frame, repeatable());
       return game.power;
     });
+    expect(game.upgradeFor).toBeGreaterThan(0);
     expect(powers).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10]);
     expect(scoreFlight(game)).toBeGreaterThanOrEqual(300);
   });
 
   test("every level makes the gun stronger", () => {
     const strength = Array.from({ length: 10 }, (_, level) => {
-      const { barrels, shotsPerSecond, damage } = readGun(level + 1);
-      return barrels * shotsPerSecond * damage;
+      const { barrels, shotsPerSecond, damage, bulletSize } = readGun(level + 1);
+      return barrels * shotsPerSecond * damage * bulletSize;
     });
     expect(strength).toEqual([...new Set(strength)].sort((first, second) => first - second));
   });

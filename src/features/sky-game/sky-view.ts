@@ -7,12 +7,10 @@ import {
   DynamicDrawUsage,
   Fog,
   GridHelper,
-  Group,
   HemisphereLight,
   InstancedMesh,
   LatheGeometry,
   type Material,
-  Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshPhongMaterial,
@@ -28,6 +26,8 @@ import { flight, type SkyGame } from "@/core/games/sky-runner";
 import type { ThemeColors } from "@/shared/theme";
 
 import { fillInstances, placeMountains } from "./fill-instances";
+import { createPlane } from "./plane-model";
+import { readBulletColor } from "./bullet-color";
 import { createGrain, createRockGeometry } from "./rock-shape";
 
 const mountainCount = 34;
@@ -128,9 +128,10 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
     }),
     flight.dropCount,
   );
+  const bulletMaterial = new MeshBasicMaterial();
   const bullets = createSwarmMesh(
-    new BoxGeometry(0.1, 0.1, 1.5),
-    new MeshBasicMaterial({ color: colors.ink }),
+    new BoxGeometry(0.12, 0.12, 1.3),
+    bulletMaterial,
     flight.bulletCount,
   );
   const sparks = createSwarmMesh(
@@ -140,12 +141,9 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
   );
   const swarms = [mountains, rocks, drops, bullets, sparks];
 
-  const hullMaterial = new MeshLambertMaterial({ color: colors.ink, flatShading: true });
-  const wingMaterial = new MeshLambertMaterial({ color: colors.panel });
-  const hull = new Mesh(new ConeGeometry(0.34, 1.7, 5).rotateX(-Math.PI / 2), hullMaterial);
-  const wings = new Mesh(new BoxGeometry(1.9, 0.07, 0.5).translate(0, -0.02, 0.35), wingMaterial);
-  const tail = new Mesh(new BoxGeometry(0.07, 0.5, 0.36).translate(0, 0.28, 0.62), wingMaterial);
-  const ship = new Group().add(hull, wings, tail);
+  const plane = createPlane(colors);
+  const ship = plane.group;
+  let shownPower = -1;
 
   scene.add(new HemisphereLight(colors.onPanel, colors.panel, 2), sun, grid, ...swarms, ship);
 
@@ -164,7 +162,13 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
       ship.position.set(game.shipX, game.shipY, 0);
       if (game.life === 0) ship.rotation.set(-0.7, 0, game.crashFor * 9);
       else ship.rotation.set(leanY * 0.12, -leanX * 0.06, -leanX * 0.16);
-      hullMaterial.wireframe = game.life > 0 && game.safeFor > 0;
+      if (game.power !== shownPower) {
+        shownPower = game.power;
+        plane.upgrade(shownPower);
+        bulletMaterial.color.set(colors[readBulletColor(shownPower)]);
+      }
+      plane.animate(shownPower, game.distance, game.life > 0 && game.safeFor > 0);
+      ship.scale.setScalar(1 + Math.sin(game.upgradeFor * 5.2) * 0.35);
       renderer.render(scene, camera);
     },
     resize: (width, height) => {
@@ -182,10 +186,11 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
       grid.dispose();
       grain.dispose();
       for (const mesh of swarms) mesh.dispose();
-      for (const { geometry, material } of [...swarms, hull, wings, tail]) {
+      for (const { geometry, material } of swarms) {
         geometry.dispose();
         material.dispose();
       }
+      plane.dispose();
       renderer.dispose();
     },
   };

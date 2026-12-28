@@ -38,6 +38,7 @@ export interface SkyGame {
   goalY: number;
   distance: number;
   power: number;
+  upgradeFor: number;
   bonus: number;
   life: number;
   hits: number;
@@ -51,6 +52,7 @@ export interface Gun {
   readonly barrels: number;
   readonly shotsPerSecond: number;
   readonly damage: number;
+  readonly bulletSize: number;
 }
 
 export const fullLife = 100;
@@ -65,7 +67,8 @@ const dropPull = 0.5;
 const bulletSpeed = 110;
 const bulletRange = -80;
 const bulletRadius = 0.3;
-const barrelGap = 0.42;
+export const barrelGap = 0.42;
+const upgradeTime = 0.6;
 const giantShare = 0.22;
 const sparksPerRock = 8;
 const span = flight.behind - flight.farAway;
@@ -97,6 +100,7 @@ export function readGun(power: number): Gun {
     barrels: Math.ceil(power / 2),
     shotsPerSecond: 3.5 + power * 0.55,
     damage: 1 + Math.floor(power / 4),
+    bulletSize: 0.85 + power * 0.15,
   };
 }
 
@@ -118,6 +122,7 @@ export function startFlight(random: Random): SkyGame {
     goalY: 2,
     distance: 0,
     power: 0,
+    upgradeFor: 0,
     bonus: 0,
     life: fullLife,
     hits: 0,
@@ -161,7 +166,7 @@ function fireGun(game: SkyGame, seconds: number): void {
   if (game.power === 0) return;
   game.reloadFor -= seconds;
   if (game.reloadFor > 0) return;
-  const { barrels, shotsPerSecond } = readGun(game.power);
+  const { barrels, shotsPerSecond, bulletSize } = readGun(game.power);
   game.reloadFor = 1 / shotsPerSecond;
   const { x, y, z, size } = game.bullets;
   for (let barrel = 0; barrel < barrels; barrel += 1) {
@@ -169,7 +174,7 @@ function fireGun(game: SkyGame, seconds: number): void {
     x[index] = game.shipX + (barrel - (barrels - 1) / 2) * barrelGap;
     y[index] = game.shipY;
     z[index] = -1;
-    size[index] = 1;
+    size[index] = bulletSize;
     game.nextBullet = (index + 1) % flight.bulletCount;
   }
 }
@@ -279,6 +284,7 @@ function moveDrops(game: SkyGame, travelled: number, random: Random): void {
     if (isCaught) {
       game.power = Math.min(flight.maxPower, game.power + 1);
       game.bonus += dropPoints;
+      game.upgradeFor = upgradeTime;
     }
     if (isCaught || after > flight.behind) {
       placeItem(game.drops, index, after - span, dropSize, random);
@@ -322,9 +328,10 @@ function moveRocks(game: SkyGame, travelled: number, random: Random): void {
 export function stepFlight(game: SkyGame, seconds: number, random: Random): void {
   if (game.isOver) return;
   const travelled = flightSpeed(game) * seconds;
-  const follow = 1 - Math.exp(-9 * seconds);
+  const follow = 1 - Math.exp(-(8 + game.power * 0.6) * seconds);
   game.distance += travelled;
   game.safeFor = Math.max(0, game.safeFor - seconds);
+  game.upgradeFor = Math.max(0, game.upgradeFor - seconds);
 
   if (game.life === 0) {
     crashShip(game, seconds, random);
