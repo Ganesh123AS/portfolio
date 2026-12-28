@@ -32,7 +32,7 @@ export interface MergeGame {
 }
 
 function pickValue(tiles: readonly Tile[], random: Random): number {
-  const highest = Math.max(0, ...tiles.map(({ value }) => value));
+  const highest = findHighest({ tiles });
   const limit = Math.min(highestDrop, Math.max(startValues.at(-1) ?? 2, highest / 4));
   const choices = Math.floor(Math.log2(limit));
   return 2 ** (1 + Math.floor(random() * choices));
@@ -174,4 +174,21 @@ export function secondsToFall({ drops }: MergeGame): number {
 
 export function hasReachedGoal({ tiles }: MergeGame): boolean {
   return tiles.some(({ value }) => value >= goalValue);
+}
+
+export interface Join {
+  readonly target: Tile;
+  readonly parts: readonly Tile[];
+}
+
+export function findJoin(before: MergeGame, after: MergeGame): Join | undefined {
+  const target = after.tiles.find(({ id }) => id === after.active);
+  const kept = new Set(after.tiles.map(({ id }) => id));
+  const gone = before.tiles.filter(({ id }) => !kept.has(id));
+  if (target === undefined || gone.length === 0) return undefined;
+  return { target, parts: [...before.tiles.filter(({ id }) => id === target.id), ...gone] };
+}
+
+export function findHighest({ tiles }: Pick<MergeGame, "tiles">): number {
+  return Math.max(0, ...tiles.map(({ value }) => value));
 }

@@ -66,3 +66,24 @@ export const themes: Readonly<Record<ThemeName, ThemeColors>> = {
     ...blocks,
   },
 };
+
+export interface NumberColor {
+  readonly fill: string;
+  readonly text: string;
+}
+
+export const numberColors = [
+  { fill: "#BFDBFE", text: blocks.plateInk },
+  { fill: "#5EEAD4", text: blocks.plateInk },
+  { fill: "#A3E635", text: blocks.plateInk },
+  { fill: "#FDBA74", text: blocks.plateInk },
+  { fill: "#FB8FA6", text: blocks.plateInk },
+  { fill: "#D8A4FF", text: blocks.plateInk },
+  { fill: "#2563EB", text: blocks.onPanel },
+  { fill: "#0F766E", text: blocks.onPanel },
+  { fill: "#C2410C", text: blocks.onPanel },
+  { fill: "#C81E6B", text: blocks.onPanel },
+  { fill: "#6D28D9", text: blocks.onPanel },
+  { fill: "#A11212", text: blocks.onPanel },
+  { fill: "#3F6212", text: blocks.onPanel },
+] as const satisfies readonly NumberColor[];

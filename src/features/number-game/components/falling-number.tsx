@@ -1,10 +1,11 @@
-import type { CSSProperties, ReactElement } from "react";
+import type { CSSProperties, ReactElement, Ref } from "react";
 
 import { rowCount } from "@/core/games/number-merge";
 
 import { NumberTile } from "./number-tile";
 
 export interface FallingNumberProps {
+  readonly ref?: Ref<HTMLSpanElement>;
   readonly value: number;
   readonly column: number;
   readonly height: number;
@@ -14,6 +15,7 @@ export interface FallingNumberProps {
 }
 
 export const FallingNumber = ({
+  ref,
   value,
   column,
   height,
@@ -29,13 +31,16 @@ export const FallingNumber = ({
   } as CSSProperties;
   return (
     <span
+      ref={ref}
       className="tile-fall pointer-events-none absolute inset-0"
       style={style}
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget) onLand();
       }}
     >
-      <NumberTile value={value} column={column} row={rowCount} />
+      <span className="tile-arrive absolute inset-0">
+        <NumberTile value={value} column={column} row={rowCount} />
+      </span>
     </span>
   );
 };

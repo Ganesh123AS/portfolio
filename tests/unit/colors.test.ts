@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { buildThemeCss, type ThemeColors, themeNames, themes } from "@/shared/theme";
+import {
+  buildThemeCss,
+  numberColors,
+  readNumberColor,
+  type ThemeColors,
+  themeNames,
+  themes,
+} from "@/shared/theme";
 
 function luminance(hex: string): number {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((start) => {
@@ -48,4 +55,13 @@ describe.each(themeNames)("%s theme", (name) => {
       expect(buildThemeCss()).toContain(value);
     }
   });
+});
+
+test("every number has its own readable colour", () => {
+  expect(new Set(numberColors.map(({ fill }) => fill)).size).toBe(numberColors.length);
+  for (const { fill, text } of numberColors) {
+    expect(contrast(fill, text)).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(readNumberColor(2)).toBe(numberColors[0]);
+  expect(readNumberColor(2048)).toBe(numberColors[10]);
 });

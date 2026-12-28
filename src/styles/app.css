@@ -517,8 +517,16 @@ html[data-translating] body {
 }
 
 .merge-tile {
-  background: color-mix(in srgb, var(--panel) var(--strength), var(--surface));
-  border: 1px solid color-mix(in srgb, var(--panel) 60%, transparent);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--on-panel) 26%, var(--tile)),
+    var(--tile) 42%
+  );
+  box-shadow:
+    inset 0 -0.28rem 0 color-mix(in srgb, var(--plate-ink) 26%, var(--tile)),
+    inset 0 0.1rem 0 color-mix(in srgb, var(--on-panel) 45%, var(--tile));
+  color: var(--tile-text);
+  position: relative;
 }
 
 .number-board {
@@ -538,13 +546,87 @@ html[data-translating] body {
   );
 }
 
+.number-rail {
+  position: relative;
+}
+
+.number-rail::before {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--tile) 42%, transparent));
+  border-radius: var(--radius-lg);
+  content: "";
+  inset: 0.25rem;
+  opacity: 0;
+  position: absolute;
+}
+
+.number-rail[data-aimed="true"]::before {
+  opacity: 1;
+}
+
+.landing-place {
+  background: color-mix(in srgb, var(--tile) 22%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--tile) 70%, var(--ink));
+}
+
+.ladder-step {
+  background: var(--tile);
+}
+
+.ladder-top {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.tile-join,
+.tile-gain {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .number-glide {
+    transition: transform 240ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .number-rail::before,
+  .ladder-step {
+    transition: opacity 240ms ease-out;
+  }
+
   .tile-fall {
     animation: tile-fall linear both;
   }
 
+  .tile-arrive {
+    animation: tile-arrive 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .tile-slide {
+    animation: tile-slide calc(var(--time) * 0.6) cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+
   .tile-drop {
-    animation: tile-drop 130ms ease-in both;
+    animation: tile-drop var(--time) both;
+    transform-origin: bottom;
+  }
+
+  .tile-join {
+    animation: tile-join 190ms cubic-bezier(0.5, 0, 0.8, 0.6) both;
+  }
+
+  .tile-pop {
+    animation: tile-pop 300ms 150ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+
+  .tile-pop::after {
+    animation: tile-ring 380ms 170ms ease-out both;
+    border: 3px solid var(--tile);
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  .tile-gain {
+    animation: tile-gain 700ms 170ms ease-out both;
   }
 }
 
@@ -554,9 +636,100 @@ html[data-translating] body {
   }
 }
 
+@keyframes tile-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6%);
+  }
+}
+
+@keyframes tile-slide {
+  from {
+    translate: var(--from-x) 0;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
 @keyframes tile-drop {
   from {
-    transform: translateY(-160%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    transform: translateY(var(--from-y));
+  }
+
+  68% {
+    animation-timing-function: ease-out;
+    transform: translateY(0) scale(1);
+  }
+
+  80% {
+    animation-timing-function: ease-in-out;
+    transform: translateY(0) scale(1.07, 0.88);
+  }
+
+  92% {
+    transform: translateY(0) scale(0.98, 1.03);
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tile-join {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: var(--to-x) var(--to-y);
+  }
+}
+
+@keyframes tile-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes tile-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes tile-gain {
+  from {
+    opacity: 0;
+    transform: translateY(-45%);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-125%);
   }
 }
 
