@@ -3,9 +3,9 @@ import type { HomeSource } from "@/core/content/types";
 import { cvFile } from "@/core/profile";
 
 export const home: HomeSource = {
-  title: "Ganesh Bhatt, Frontend Developer in Kathmandu",
+  title: "Ganesh Bhatt | React & Next.js Frontend Developer, Nepal",
   description:
-    "I build banking, KYC and remittance screens in React, Next.js and TypeScript. See my work and how I build it.",
+    "I am Ganesh Bhatt, a frontend software developer in Kathmandu, Nepal. I build banking, KYC and remittance software with React, Next.js and TypeScript.",
   sections: [
     {
       kind: "hero",

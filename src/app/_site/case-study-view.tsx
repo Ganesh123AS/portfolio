@@ -21,6 +21,6 @@ export interface CaseStudyViewProps {
 
 export function CaseStudyView({ content }: CaseStudyViewProps): ReactElement {
   const { project, next } = content[useLocale()];
-  usePageTitle(toPageTitle(project.name));
+  usePageTitle(toPageTitle(project.name, project.search));
   return <CaseStudyPage project={project} next={next} />;
 }

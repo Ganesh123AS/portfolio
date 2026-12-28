@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, FlaskConical, Lock } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CaseStudyProject, CaseStudySummary } from "@/core/content/types";
+import { isDemoId } from "@/core/lab/demos";
 import { Button } from "@/shared/ui/button";
 import { TagList } from "@/shared/ui/tag-list";
 
@@ -33,9 +34,10 @@ export interface CaseStudyPageProps {
 }
 
 export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactElement {
-  const { t } = useTranslation(["caseStudy", "common"]);
+  const { t } = useTranslation(["caseStudy", "common", "home"]);
   const { caseStudy } = project;
   const { hardestPart, howItWorks, whatIDid, whatIWouldChange } = caseStudy;
+  const demo = isDemoId(project.demo) ? project.demo : undefined;
   const role = [project.role, project.organisation].filter(Boolean).join(", ");
 
   return (
@@ -118,6 +120,15 @@ export function CaseStudyPage({ project, next }: CaseStudyPageProps): ReactEleme
                 </li>
               ))}
             </ul>
+          )}
+          {demo !== undefined && (
+            <Button asChild variant="link" className="-ml-3 px-3">
+              <Link href={`/lab/${demo}`}>
+                <FlaskConical aria-hidden="true" />
+                {t("home:work.tryDemo")}
+                <span className="sr-only">: {project.name}</span>
+              </Link>
+            </Button>
           )}
         </CaseStudyPart>
         <nav aria-label={t("next")} className="border-t pt-8">

@@ -15,6 +15,11 @@ export const legalRemit: CaseStudyProject = {
   stack: ["React", "Material UI", "Formik", "Yup", "Socket.io", "Firebase", "ApexCharts"],
   links: [{ kind: "site", href: "https://legalremit.com/" }],
   demo: "live-transactions",
+  search: {
+    title: "Legal Remit: Remittance Platform in React | Ganesh Bhatt",
+    description:
+      "Case study: Ganesh Bhatt led the React frontend of Legal Remit, a remittance platform with customer verification, multi-currency transfers and live status.",
+  },
   caseStudy: {
     problem: [
       "A remittance platform has two sides. Customers verify themselves, send money and wait for news. Staff watch the same transactions from an admin area.",

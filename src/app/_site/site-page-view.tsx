@@ -18,8 +18,8 @@ export interface SitePageViewProps {
 }
 
 export function SitePageView({ page }: SitePageViewProps): ReactElement {
-  const { name, heading, intro, sections } = page[useLocale()];
-  usePageTitle(toPageTitle(heading));
+  const { name, heading, intro, search, sections } = page[useLocale()];
+  usePageTitle(toPageTitle(heading, search));
   return (
     <ContactSenderContext value={contactSender}>
       <PageIntro seed={name} heading={heading} intro={intro} />

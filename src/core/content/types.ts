@@ -18,12 +18,14 @@ import type {
   projectLinkSchema,
   projectSchema,
   projectStatusSchema,
+  searchTextSchema,
   siteSourceSchema,
   skillGroupSchema,
   skillsContentSchema,
   workSourceSchema,
 } from "./schemas";
 
+export type SearchText = z.infer<typeof searchTextSchema>;
 export type Project = Readonly<z.infer<typeof projectSchema>>;
 export type CaseStudyProject = Extract<Project, { tier: "case-study" }>;
 export type OpenSourceProject = Extract<Project, { tier: "open-source" }>;

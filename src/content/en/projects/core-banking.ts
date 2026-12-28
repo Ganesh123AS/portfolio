@@ -15,6 +15,11 @@ export const coreBanking: CaseStudyProject = {
   stack: ["React", "TypeScript", "Micro-frontends", "React Query", "Context API"],
   links: [],
   demo: "micro-frontend-shell",
+  search: {
+    title: "Core Banking Micro-Frontends in React | Ganesh Bhatt",
+    description:
+      "How Ganesh Bhatt works on the React micro-frontend shell of a core banking system: shared actions, keyboard shortcuts and reusable record comparison.",
+  },
   caseStudy: {
     problem: [
       "A core banking system has a large number of setup screens, split into modules. Staff should not notice the split: the same action should sit in the same place and answer to the same key everywhere.",

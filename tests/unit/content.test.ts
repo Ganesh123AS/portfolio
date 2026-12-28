@@ -64,6 +64,20 @@ describe("content", () => {
     }
   });
 
+  test("every page has its own search title and description with the full name", () => {
+    const texts = [
+      ...pageNames.map((name) => repository.getPage("en", name).search),
+      ...demoIds.map((id) => repository.getDemo("en", id)?.search),
+      ...repository.listCaseStudySlugs().map((slug) => repository.getCaseStudy("en", slug)?.search),
+    ];
+    for (const search of texts) {
+      expect(search?.title).toContain("Ganesh Bhatt");
+      expect(search?.description).toContain("Ganesh Bhatt");
+    }
+    expect(new Set(texts.map((search) => search?.title)).size).toBe(texts.length);
+    expect(new Set(texts.map((search) => search?.description)).size).toBe(texts.length);
+  });
+
   test("a demo that does not exist is undefined", () => {
     expect(repository.getDemo("en", "nothing")).toBeUndefined();
   });

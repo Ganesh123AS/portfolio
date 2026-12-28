@@ -13,6 +13,7 @@ const page = inEveryLocale((locale) => homePageReader.getHomePage(locale));
 
 const seo: PageSeo = {
   path: "/",
+  name: "Home",
   title: page[defaultLocale].title,
   description: page[defaultLocale].description,
   kind: "profile",

@@ -46,6 +46,14 @@ test("leaves out the parts that have no content and shows public links", () => {
   expect(screen.queryByText(/Private client work/)).not.toBeInTheDocument();
 });
 
+test("links to the demo that shows the same idea", () => {
+  renderOnSite(<CaseStudyPage project={{ ...bankProject, demo: "kyc-form" }} next={next} />);
+  expect(screen.getByRole("link", { name: "Try the demo: Sample bank" })).toHaveAttribute(
+    "href",
+    "/lab/kyc-form",
+  );
+});
+
 test("leads back to all work and on to the next case study", () => {
   renderOnSite(<CaseStudyPage project={bankProject} next={next} />, { locale: "ne" });
   expect(screen.getByRole("link", { name: /Next project/ })).toHaveAttribute(

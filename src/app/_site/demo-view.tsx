@@ -25,7 +25,7 @@ export interface DemoViewProps {
 export function DemoView({ content }: DemoViewProps): ReactElement {
   const locale = useLocale();
   const { demo, messages } = content[locale];
-  usePageTitle(toPageTitle(demo.name));
+  usePageTitle(toPageTitle(demo.name, demo.search));
   return (
     <I18nProvider locale={locale} messages={messages}>
       <DemoPage key={`${locale}-${demo.slug}`} demo={demo}>

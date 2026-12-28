@@ -35,9 +35,10 @@ function readContent(locale: Locale, slug: string): DemoContent {
 function describe({ demo }: DemoContent): PageSeo {
   return {
     path: `/lab/${demo.slug}`,
-    title: toPageTitle(demo.name),
-    description: demo.proves,
-    kind: "page",
+    name: demo.name,
+    title: toPageTitle(demo.name, demo.search),
+    description: demo.search?.description ?? demo.proves,
+    kind: "demo",
   };
 }
 

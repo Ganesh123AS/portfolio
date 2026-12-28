@@ -10,6 +10,11 @@ const repository = "https://github.com/Ganesh123AS/portfolio/blob/main";
 export const pages: SiteSource["pages"] = {
   work: {
     heading: "काम",
+    search: {
+      title: "React र Next.js का परियोजना | Ganesh Bhatt",
+      description:
+        "Ganesh Bhatt का फ्रन्टएन्ड परियोजना: React, Next.js र TypeScript मा बनेका कोर बैंकिङ, भिडियो KYC, रेमिट्यान्स र सेयर ब्रोकरका सफ्टवेयर।",
+    },
     intro:
       "बैंक, रेमिट्यान्स, सेयर ब्रोकर र यात्रासम्बन्धी मैले काम गरेका प्रणाली। धेरैजसो कोड निजी छ, त्यसैले म कोड होइन, काम के थियो भन्ने बताउँछु।",
     sections: [
@@ -18,17 +23,32 @@ export const pages: SiteSource["pages"] = {
   },
   lab: {
     heading: "ल्याब",
+    search: {
+      title: "React डेमो: KYC, स्वीकृति, नेपाली मिति | Ganesh Bhatt",
+      description:
+        "Ganesh Bhatt का चलाउन मिल्ने React डेमो: KYC फारम, मेकर-चेकर स्वीकृति, चलिरहेका कारोबार, नेपाली मिति र माइक्रो-फ्रन्टएन्ड शेल।",
+    },
     intro:
       "मेरो धेरैजसो काम निजी छ, त्यसैले त्यसका केही भाग साना डेमोका रूपमा फेरि बनाएको छु। सबै यहीँ चलाउन सकिन्छ।",
     sections: [{ kind: "lab", id: "demos", content: lab }],
   },
   experience: {
     heading: "अनुभव",
+    search: {
+      title: "अनुभव, काठमाडौँका React डेभलपर | Ganesh Bhatt",
+      description:
+        "करिब चार वर्षको React फ्रन्टएन्ड अनुभव: Ureka Systems, Legal Remit, dghub.io र Casper Innovations मा Ganesh Bhatt को काम।",
+    },
     intro: "करिब चार वर्षदेखि काठमाडौँमा फ्रन्टएन्ड डेभलपर, धेरैजसो बैंकिङ, रेमिट्यान्स र सेयर ब्रोकरका सफ्टवेयरमा।",
     sections: [{ kind: "experience", id: "jobs", content: experience }],
   },
   skills: {
     heading: "सीप",
+    search: {
+      title: "React, Next.js र TypeScript सीप | Ganesh Bhatt",
+      description:
+        "Ganesh Bhatt ले प्रयोग गर्ने फ्रन्टएन्ड प्रविधि: React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Redux Toolkit, TanStack Query, WebRTC र अन्य।",
+    },
     intro: "म प्रयोग गर्ने औजार, कामअनुसार समूहमा। धेरैजसो समूहमा त्यो सीप प्रयोग भएको परियोजनाको लिङ्क छ।",
     sections: [
       {
@@ -125,6 +145,11 @@ export const pages: SiteSource["pages"] = {
   },
   contact: {
     heading: "सम्पर्क",
+    search: {
+      title: "सम्पर्क, React फ्रन्टएन्ड डेभलपर | Ganesh Bhatt",
+      description:
+        "जागिर वा परियोजनाबारे काठमाडौँका React र Next.js फ्रन्टएन्ड डेभलपर Ganesh Bhatt लाई सन्देश वा इमेल पठाउनुहोस्, वा CV डाउनलोड गर्नुहोस्।",
+    },
     intro: "जागिर, परियोजना वा कुनै प्रश्न छ? यहीँबाट लेख्नुहोस्, इमेल गर्नुहोस् वा मेरो CV डाउनलोड गर्नुहोस्।",
     sections: [
       {

@@ -16,6 +16,11 @@ export const ordermesh: CaseStudyProject = {
     { kind: "decisions", href: "https://github.com/Ganesh123AS/full_stack/tree/main/docs/adr" },
   ],
   demo: "maker-checker",
+  search: {
+    title: "OrderMesh: Next.js Multi-Zones Project | Ganesh Bhatt",
+    description:
+      "A personal project by Ganesh Bhatt: a commerce operations platform built as separately deployed Next.js apps with TypeScript, Turborepo and Kafka.",
+  },
   caseStudy: {
     problem: [
       "Commerce staff work across orders, stock, payments, shipping and support. In one large app, each of those waits for the others before it can ship.",

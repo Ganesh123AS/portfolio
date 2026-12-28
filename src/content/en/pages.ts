@@ -10,6 +10,11 @@ const repository = "https://github.com/Ganesh123AS/portfolio/blob/main";
 export const pages: SiteSource["pages"] = {
   work: {
     heading: "Work",
+    search: {
+      title: "React & Next.js Projects by Ganesh Bhatt",
+      description:
+        "Frontend projects by Ganesh Bhatt: core banking, video KYC, remittance and stockbroker software, built with React, Next.js and TypeScript in Kathmandu, Nepal.",
+    },
     intro:
       "Systems I have worked on for banks, remittance, stockbrokers and travel. Most of the code is private, so I describe the work instead of showing it.",
     sections: [
@@ -18,18 +23,33 @@ export const pages: SiteSource["pages"] = {
   },
   lab: {
     heading: "Lab",
+    search: {
+      title: "React Demos: KYC, Approvals, Nepali Dates | Ganesh Bhatt",
+      description:
+        "Working React and TypeScript demos by Ganesh Bhatt: a KYC form builder, maker-checker approval, live transactions, Nepali dates and a micro-frontend shell.",
+    },
     intro:
       "Most of my work is private, so I rebuilt parts of it as small demos. You can use each one here.",
     sections: [{ kind: "lab", id: "demos", content: lab }],
   },
   experience: {
     heading: "Experience",
+    search: {
+      title: "Ganesh Bhatt's Experience | React Developer in Kathmandu",
+      description:
+        "About 4 years as a React frontend developer in Kathmandu, Nepal: Ganesh Bhatt's work at Ureka Systems, Legal Remit, dghub.io and Casper Innovations.",
+    },
     intro:
       "About 4 years as a frontend developer in Kathmandu, mostly on banking, remittance and stockbroker software.",
     sections: [{ kind: "experience", id: "jobs", content: experience }],
   },
   skills: {
     heading: "Skills",
+    search: {
+      title: "React, Next.js & TypeScript Skills | Ganesh Bhatt",
+      description:
+        "The frontend tools Ganesh Bhatt works with: React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Redux Toolkit, TanStack Query, WebRTC and more.",
+    },
     intro:
       "The tools I use, grouped by what I do with them. Most groups link to a project that shows them in use.",
     sections: [
@@ -130,6 +150,11 @@ export const pages: SiteSource["pages"] = {
   },
   contact: {
     heading: "Contact",
+    search: {
+      title: "Contact Ganesh Bhatt | React Frontend Developer, Nepal",
+      description:
+        "Contact Ganesh Bhatt, a React and Next.js frontend developer in Kathmandu, Nepal, about a role or a project. Send a message, email me or download my CV.",
+    },
     intro:
       "Do you have a role, a project or a question? You can write to me here, email me or download my CV.",
     sections: [

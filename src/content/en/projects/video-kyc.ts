@@ -15,6 +15,11 @@ export const videoKyc: CaseStudyProject = {
   stack: ["React", "TypeScript", "Next.js", "Formik", "WebRTC", "Socket.io", "Firebase"],
   links: [],
   demo: "kyc-form",
+  search: {
+    title: "Kamana vKYC: Video KYC in React & WebRTC | Ganesh Bhatt",
+    description:
+      "Case study by Ganesh Bhatt: online account opening and video KYC with React, Next.js and WebRTC, from a dynamic form to staff review and approval.",
+  },
   caseStudy: {
     problem: [
       "Opening an account means collecting a lot of information, checking papers, seeing the person's face, and having staff agree. Each step depends on the one before it.",

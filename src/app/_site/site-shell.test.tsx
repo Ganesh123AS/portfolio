@@ -20,5 +20,5 @@ test("the language button translates the page the visitor is on", async () => {
   await userEvent.click(await screen.findByRole("button", { name: /Switch to Nepali/ }));
   expect(await screen.findByRole("heading", { level: 1, name: "अनुभव" })).toBeVisible();
   expect(screen.getByRole("navigation", { name: "मुख्य मेनु" })).toBeVisible();
-  expect(document.title).toBe("अनुभव | Ganesh Bhatt");
+  expect(document.title).toBe("अनुभव, काठमाडौँका React डेभलपर | Ganesh Bhatt");
 });

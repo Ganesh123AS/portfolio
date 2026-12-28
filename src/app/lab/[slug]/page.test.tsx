@@ -5,7 +5,7 @@ import { generateMetadata, generateStaticParams } from "./page";
 test("each address is built with its own title", async () => {
   expect(generateStaticParams()).toContainEqual({ slug: "kyc-form" });
   const metadata = await generateMetadata({ params: Promise.resolve({ slug: "kyc-form" }) });
-  expect(metadata.title).toBe("KYC form builder | Ganesh Bhatt");
+  expect(metadata.title).toBe("KYC Form Builder in React | Ganesh Bhatt");
   expect(metadata.alternates?.canonical).toBe("https://bhattganesh.com.np/lab/kyc-form");
 });
 

@@ -8,6 +8,10 @@ const webAddress = z.url({ protocol: /^https$/ });
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const paragraphs = z.array(text).min(1).readonly();
 
+export const searchTextSchema = z
+  .strictObject({ title: text.max(65), description: text.max(170) })
+  .readonly();
+
 const localPath = z.templateLiteral(["/", z.string()]);
 
 export const projectStatusSchema = z.enum([
@@ -77,6 +81,7 @@ const projectBase = {
   links: z.array(projectLinkSchema).readonly(),
 
   demo: slug.optional(),
+  search: searchTextSchema.optional(),
 };
 
 export const projectSchema = z.discriminatedUnion("tier", [
@@ -130,7 +135,12 @@ export const workSourceSchema = z
 export const highlightsSourceSchema = z.strictObject({ heading: text, intro: text }).readonly();
 
 export const demoSchema = z
-  .strictObject({ slug: z.enum(demoIds), name: text, proves: text.max(170) })
+  .strictObject({
+    slug: z.enum(demoIds),
+    name: text,
+    proves: text.max(170),
+    search: searchTextSchema.optional(),
+  })
   .readonly();
 
 export const labContentSchema = z
@@ -201,6 +211,7 @@ export const pageSourceSchema = z
   .strictObject({
     heading: text,
     intro: description,
+    search: searchTextSchema.optional(),
     sections: z.array(pageSectionSchema).min(1).readonly(),
   })
   .readonly();

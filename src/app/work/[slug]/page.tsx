@@ -34,8 +34,9 @@ function readContent(locale: Locale, slug: string): CaseStudyContent {
 function describe({ project }: CaseStudyContent): PageSeo {
   return {
     path: `/work/${project.slug}`,
-    title: toPageTitle(project.name),
-    description: project.summary,
+    name: project.name,
+    title: toPageTitle(project.name, project.search),
+    description: project.search?.description ?? project.summary,
     kind: "article",
   };
 }
