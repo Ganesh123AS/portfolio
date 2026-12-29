@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { memo, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
-import { fullLife, type LifeState, readLifeState } from "@/core/games/sky-runner";
+import { fullLife, type LifeState, readLifeState } from "@/core/games/life";
 
 const fills: Readonly<Record<LifeState, string>> = {
   good: "bg-panel",
@@ -20,10 +20,10 @@ const LifeBarView = ({ life, hits, damage }: LifeBarProps): ReactElement => {
   const { t } = useTranslation("games");
   return (
     <div className="relative z-20 mb-3 flex items-center gap-3">
-      <span className="font-semibold">{t("sky.life")}</span>
+      <span className="font-semibold">{t("life")}</span>
       <div
         role="meter"
-        aria-label={t("sky.life")}
+        aria-label={t("life")}
         aria-valuemin={0}
         aria-valuemax={fullLife}
         aria-valuenow={life}

@@ -1,1 +1,2 @@
-export { ModelFrame, type ModelFrameProps, type ModelName } from "./model-frame";
+export { ModelFrame, type ModelFrameProps } from "./model-frame";
+export type { ModelName } from "./model-settings";

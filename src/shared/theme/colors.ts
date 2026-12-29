@@ -87,3 +87,19 @@ export const numberColors = [
   { fill: "#A11212", text: blocks.onPanel },
   { fill: "#3F6212", text: blocks.onPanel },
 ] as const satisfies readonly NumberColor[];
+
+export const fieldColors = {
+  grass: "#7C9463",
+  leaf: "#6F9A55",
+  pine: "#4C7A5B",
+  bark: "#8A6A4E",
+  brick: "#B98468",
+  timber: "#7A5B43",
+  crate: "#B58E60",
+  roof: "#9A5A48",
+  floor: "#A98C6B",
+  skin: "#D9A680",
+  gunDark: "#2C3038",
+  gunGrey: "#5C6470",
+  gunGreen: "#64734A",
+} as const;

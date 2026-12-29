@@ -1,5 +1,6 @@
 export {
   defaultTheme,
+  fieldColors,
   numberColors,
   type ThemeColors,
   type ThemeName,

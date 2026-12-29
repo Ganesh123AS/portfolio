@@ -1,6 +1,7 @@
 import { type ComponentType, createElement, type ReactElement } from "react";
 
 import type { SectionKind, SectionProps } from "@/core/content/types";
+import { ErrorBoundary } from "@/shared/ui/error-boundary";
 
 export type SectionRegistry<Kinds extends SectionKind> = {
   readonly [K in Kinds]: ComponentType<SectionProps<K>>;
@@ -17,6 +18,10 @@ export function createSectionFactory<Kinds extends SectionKind>(
     config: { readonly kind: K } & SectionProps<K>,
   ): ReactElement {
     const Section: ComponentType<SectionProps<K>> = registry[config.kind];
-    return createElement(Section, { key: config.id, id: config.id, content: config.content });
+    return createElement(
+      ErrorBoundary,
+      { key: config.id },
+      createElement(Section, { id: config.id, content: config.content }),
+    );
   };
 }

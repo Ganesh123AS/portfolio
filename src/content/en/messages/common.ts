@@ -60,5 +60,8 @@ export const common = {
     title: "This page stopped working",
     body: "Reload the page to try again. If it keeps happening, please email me.",
     reload: "Reload the page",
+    part: "This part did not load",
+    partBody: "The rest of the page still works. You can try this part again.",
+    retry: "Try again",
   },
 } as const;

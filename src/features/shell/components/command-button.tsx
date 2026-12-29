@@ -3,6 +3,7 @@ import { lazy, type ReactElement, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
+import { ErrorBoundary } from "@/shared/ui/error-boundary";
 
 const CommandMenu = lazy(async () => {
   const menu = await import("./command-menu");
@@ -41,13 +42,15 @@ export const CommandButton = (): ReactElement => {
         <kbd className="font-mono text-sm text-ink-soft max-lg:hidden">Ctrl K</kbd>
       </Button>
       {isOpen && (
-        <Suspense fallback={null}>
-          <CommandMenu
-            onClose={() => {
-              setIsOpen(false);
-            }}
-          />
-        </Suspense>
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <CommandMenu
+              onClose={() => {
+                setIsOpen(false);
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </>
   );

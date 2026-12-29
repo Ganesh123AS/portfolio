@@ -1,0 +1,79 @@
+import type { BattleGame } from "@/core/games/battle";
+import { battleMap, houses, houseSize, mapSize } from "@/core/games/battle-map";
+import type { ThemeColors } from "@/shared/theme";
+
+const scale = 1.5;
+const edge = 4;
+const alwaysShown = 3;
+
+export const mapPixels = {
+  width: Math.round((mapSize.halfX + edge) * 2 * scale),
+  height: Math.round((mapSize.halfZ + edge) * 2 * scale),
+} as const;
+
+const across = (x: number): number => mapPixels.width / 2 + x * scale;
+const down = (z: number): number => mapPixels.height / 2 + z * scale;
+
+function drawDot(context: CanvasRenderingContext2D, x: number, z: number, radius: number): void {
+  context.beginPath();
+  context.arc(across(x), down(z), radius, 0, Math.PI * 2);
+  context.fill();
+}
+
+function drawBox(
+  context: CanvasRenderingContext2D,
+  x: number,
+  z: number,
+  halfWidth: number,
+  halfDepth: number,
+): void {
+  context.fillRect(
+    across(x - halfWidth),
+    down(z - halfDepth),
+    halfWidth * 2 * scale,
+    halfDepth * 2 * scale,
+  );
+}
+
+function drawField(context: CanvasRenderingContext2D, colors: ThemeColors): void {
+  context.fillStyle = colors.surface;
+  context.fillRect(0, 0, mapPixels.width, mapPixels.height);
+  context.fillStyle = colors.line;
+  for (const { kind, x, z } of battleMap) {
+    if (kind === "tree" || kind === "pine") drawDot(context, x, z, 3);
+  }
+  context.fillStyle = colors.inkSoft;
+  for (const { kind, x, z, halfWidth, halfDepth } of battleMap) {
+    if (kind === "crate") drawBox(context, x, z, halfWidth, halfDepth);
+  }
+  for (const { x, z } of houses) drawBox(context, x, z, houseSize.halfWidth, houseSize.halfDepth);
+}
+
+export function drawMap(
+  context: CanvasRenderingContext2D,
+  { zone, player, bots, loot, left }: BattleGame,
+  colors: ThemeColors,
+): void {
+  drawField(context, colors);
+  context.fillStyle = colors.engrave;
+  for (const { x, z, life, isThere } of loot) {
+    if (isThere && life > 0) drawDot(context, x, z, 3.5);
+  }
+  context.strokeStyle = colors.engrave;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.arc(across(zone.x), down(zone.z), zone.radius * scale, 0, Math.PI * 2);
+  context.stroke();
+  context.fillStyle = colors.stamp;
+  for (const { x, z, life, shownFor } of bots) {
+    if (life > 0 && (shownFor > 0 || left <= alwaysShown)) drawDot(context, x, z, 5);
+  }
+  const [x, z] = [across(player.x), down(player.z)];
+  const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
+  context.fillStyle = colors.ink;
+  context.beginPath();
+  context.moveTo(x - sin * 11, z - cos * 11);
+  context.lineTo(x + sin * 7 + cos * 6, z + cos * 7 - sin * 6);
+  context.lineTo(x + sin * 7 - cos * 6, z + cos * 7 + sin * 6);
+  context.fill();
+}

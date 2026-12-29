@@ -3,6 +3,7 @@ import { lazy, type ReactElement, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
+import { ErrorBoundary } from "@/shared/ui/error-boundary";
 
 import type * as DrawerModule from "./nav-drawer";
 
@@ -34,13 +35,15 @@ export const MenuButton = (): ReactElement => {
         <Menu aria-hidden="true" className="size-6" />
       </Button>
       {isOpen && (
-        <Suspense fallback={null}>
-          <NavDrawer
-            onClose={() => {
-              setIsOpen(false);
-            }}
-          />
-        </Suspense>
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <NavDrawer
+              onClose={() => {
+                setIsOpen(false);
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </>
   );

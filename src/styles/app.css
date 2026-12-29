@@ -754,3 +754,76 @@ html[data-translating] body {
     transform: translateY(1.5rem) scale(1);
   }
 }
+
+.battle-aim,
+.battle-hit {
+  height: 1.75rem;
+  translate: -50% -50%;
+  width: 1.75rem;
+}
+
+.battle-aim {
+  --gap: linear-gradient(var(--ink), var(--ink));
+  background:
+    var(--gap) 50% 0 / 2px 34%,
+    var(--gap) 50% 100% / 2px 34%,
+    var(--gap) 0 50% / 34% 2px,
+    var(--gap) 100% 50% / 34% 2px;
+  background-repeat: no-repeat;
+}
+
+.battle-hit {
+  animation: battle-fade 0.3s ease-out both;
+  background:
+    linear-gradient(45deg, transparent 47%, var(--stamp) 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, var(--stamp) 47% 53%, transparent 53%);
+}
+
+.battle-scope {
+  background:
+    linear-gradient(var(--coal), var(--coal)) 50% 50% / 2px 100% no-repeat,
+    linear-gradient(var(--coal), var(--coal)) 50% 50% / 100% 2px no-repeat,
+    radial-gradient(circle closest-side, transparent 92%, var(--coal) 93%);
+}
+
+.battle-hurt {
+  animation: battle-fade 0.6s ease-out both;
+  background: radial-gradient(
+    circle,
+    transparent 55%,
+    color-mix(in srgb, var(--stamp) 60%, transparent)
+  );
+}
+
+.battle-note {
+  animation: battle-fade 0.8s 2.2s ease-out both;
+}
+
+@keyframes battle-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading-bar {
+    animation: loading-bar 0.9s ease-in-out infinite alternate;
+    transform-origin: bottom;
+  }
+}
+
+@keyframes loading-bar {
+  from {
+    opacity: 0.35;
+    transform: scaleY(0.45);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}

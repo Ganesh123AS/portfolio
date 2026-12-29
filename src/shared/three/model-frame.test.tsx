@@ -5,10 +5,10 @@ import { expect, test, vi } from "vitest";
 import { setInView, setReducedMotion } from "@tests/support/browser";
 
 import { ModelFrame } from "./model-frame";
-import type { SceneProps } from "./scene-props";
+import type { ModelSceneProps } from "./model-scene";
 
-vi.mock("./computer-scene", () => ({
-  default: function FakeScene({ onReady }: SceneProps): ReactElement {
+vi.mock("./model-scene", () => ({
+  default: function FakeScene({ onReady }: ModelSceneProps): ReactElement {
     useEffect(onReady, [onReady]);
     return <p>Live scene</p>;
   },

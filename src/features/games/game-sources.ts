@@ -8,5 +8,6 @@ export const gameSources: Readonly<Record<GameId, string>> = {
   "number-merge": `${folder}/number-game`,
   snake: `${folder}/snake-game`,
   "brick-breaker": `${folder}/brick-game`,
+  "last-standing": `${folder}/battle-game`,
   "sky-runner": `${folder}/sky-game`,
 };

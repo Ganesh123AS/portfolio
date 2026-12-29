@@ -7,6 +7,8 @@ export interface SceneActivity {
 
 const firstActions = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"] as const;
 
+const quietTime = 350;
+
 function prefersStillImage(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -44,6 +46,23 @@ export function useSceneActivity(frame: RefObject<HTMLElement | null>): SceneAct
   }, [frame]);
 
   const isActive = hasActed && isInView;
-  if (isActive && !wasWanted) setWasWanted(true);
+
+  useEffect(() => {
+    if (!isActive || wasWanted) return;
+    let timer = 0;
+    const wait = (): void => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setWasWanted(true);
+      }, quietTime);
+    };
+    wait();
+    window.addEventListener("scroll", wait, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", wait);
+    };
+  }, [isActive, wasWanted]);
+
   return { isWanted: wasWanted, isActive };
 }

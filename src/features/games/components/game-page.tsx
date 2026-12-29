@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 
 import type { Game } from "@/core/content/types";
 import { Button } from "@/shared/ui/button";
+import { ErrorBoundary } from "@/shared/ui/error-boundary";
+import { LoadingPanel } from "@/shared/ui/loading-panel";
 
 import { gameSources } from "../game-sources";
 
@@ -28,15 +30,11 @@ export const GamePage = ({ game, children }: GamePageProps): ReactElement => {
         <p className="text-lg text-ink-soft">{t(`common:levels.${game.level}`)}</p>
       </header>
       <div className="min-h-[32rem]">
-        <Suspense
-          fallback={
-            <p role="status" className="text-ink-soft">
-              {t("loading")}
-            </p>
-          }
-        >
-          {children}
-        </Suspense>
+        <ErrorBoundary>
+          <Suspense fallback={<LoadingPanel label={t("loading")} className="min-h-[32rem]" />}>
+            {children}
+          </Suspense>
+        </ErrorBoundary>
       </div>
       <section aria-labelledby="how-to-play" className="mt-10 border-t pt-8">
         <h2 id="how-to-play" className="text-2xl font-bold">

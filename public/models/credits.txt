@@ -7,4 +7,4 @@ https://sketchfab.com/3d-models/gaming-desktop-pc-d1d8282c9916438091f11aeb28787b
 "Stylized planet" by cmzw
 https://sketchfab.com/3d-models/stylized-planet-789725db86f547fc9163b00f302c3e70
 
-Changes: compressed for the web.
+Changes: simplified to fewer triangles and compressed for the web.

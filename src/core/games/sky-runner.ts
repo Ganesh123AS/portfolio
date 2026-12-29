@@ -1,4 +1,5 @@
 import type { Random } from "./games";
+import { fullLife } from "./life";
 import { readLevel, type SkyLevel } from "./sky-levels";
 
 export const flight = {
@@ -67,9 +68,6 @@ export interface Gun {
   readonly bulletSize: number;
 }
 
-export const fullLife = 100;
-const lowLife = 60;
-const criticalLife = 30;
 const damagePerSize = 14;
 const crashTime = 1.5;
 const dropPoints = 25;
@@ -232,13 +230,6 @@ export function startFlight(random: Random): SkyGame {
     placeRock(game, index, z, level, random);
   }
   return game;
-}
-
-export type LifeState = "good" | "low" | "critical";
-
-export function readLifeState(life: number): LifeState {
-  if (life < criticalLife) return "critical";
-  return life <= lowLife ? "low" : "good";
 }
 
 export function steerShip(game: SkyGame, x: number, y: number): void {

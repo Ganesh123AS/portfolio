@@ -34,7 +34,6 @@ import {
   flight,
   flightSpeed,
   readGun,
-  readLifeState,
   scoreFlight,
   type SkyGame,
   skyLimits,
@@ -43,6 +42,7 @@ import {
   stepFlight,
   type Swarm,
 } from "@/core/games/sky-runner";
+import { readLifeState } from "@/core/games/life";
 import { countLevel, pointsPerLevel, readLevel, skyLevels } from "@/core/games/sky-levels";
 import { fieldSize, secondsPerStep, startSnake, stepSnake, turnSnake } from "@/core/games/snake";
 import {

@@ -3,7 +3,7 @@ import type { GamesContent } from "@/core/content/types";
 export const games: GamesContent = {
   heading: "Choose a game",
   intro:
-    "Six games: the 3D flight first, then from simple to advanced. Each one loads only when you open it, and your best score stays in your browser.",
+    "Seven games: the 3D flight first, then from simple to advanced. Each one loads only when you open it, and your best score stays in your browser.",
   games: [
     {
       slug: "sky-runner",
@@ -75,6 +75,18 @@ export const games: GamesContent = {
         title: "Brick Breaker Game in React and Canvas | Ganesh Bhatt",
         description:
           "Break the bricks, keep the ball up and clear faster levels with a mouse, a finger or the keyboard. Built with React and canvas by Ganesh Bhatt.",
+      },
+    },
+    {
+      slug: "last-standing",
+      name: "Last one standing 3D",
+      level: "advanced",
+      summary: "You and your gun against twenty bots. Stay inside the circle and beat them all.",
+      how: "Move with W A S D and aim with the mouse. Hold the left button to shoot and the right button to look through the scope, and turn the wheel to zoom. The O key or the scope button opens the scope too, and each press zooms closer. Press R to reload and Esc to pause. You carry two guns: change with 1, 2 or Q, and press F next to a gun to take it. The M416 suits every distance, the AWM beats a bot with one shot from far away, the Groza is the fastest, and the S12K is a shotgun for close fights. Without a mouse, turn with the arrow keys, zoom with O and shoot with Space. On a phone, drag on the left side to walk, drag on the right side to aim, and use the round buttons to shoot, zoom, reload and change guns. Twenty bots are looking for you. A shot to the head does the most damage, and houses, crates and tree trunks stop bullets, so hide behind them. Walk over a bot you beat to take its gun, its bullets and 30% life. Every house has a gun and a box of bullets too, and the box fills up again after a while. The circle on the map gets smaller, and outside it you lose life. When ten bots are left they see further, react faster and shoot better. The last one standing wins.",
+      search: {
+        title: "Battle Royale 3D Game in Three.js | Ganesh Bhatt",
+        description:
+          "Take your gun, stay inside the shrinking circle and beat twenty bots in a free 3D battle royale game. Built with React and Three.js by Ganesh Bhatt.",
       },
     },
   ],

@@ -1,20 +1,9 @@
 import { cn } from "cn";
-import {
-  type ComponentType,
-  lazy,
-  type LazyExoticComponent,
-  type ReactElement,
-  Suspense,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { lazy, type ReactElement, Suspense, useCallback, useRef, useState } from "react";
 
-import { SceneBoundary } from "./scene-boundary";
-import type { SceneProps } from "./scene-props";
+import { ErrorBoundary } from "../ui/error-boundary";
+import type { ModelName } from "./model-settings";
 import { useSceneActivity } from "./use-scene-activity";
-
-export type ModelName = "computer" | "earth";
 
 interface ModelImage {
   readonly src: string;
@@ -27,10 +16,7 @@ const images: Readonly<Record<ModelName, ModelImage>> = {
   earth: { src: "/models/earth.webp", width: 720, height: 720 },
 };
 
-const scenes: Readonly<Record<ModelName, LazyExoticComponent<ComponentType<SceneProps>>>> = {
-  computer: lazy(() => import("./computer-scene")),
-  earth: lazy(() => import("./earth-scene")),
-};
+const ModelScene = lazy(() => import("./model-scene"));
 
 export interface ModelFrameProps {
   readonly model: ModelName;
@@ -53,7 +39,6 @@ export const ModelFrame = ({
   }, []);
 
   const image = images[model];
-  const Scene = scenes[model];
 
   return (
     <div
@@ -74,7 +59,7 @@ export const ModelFrame = ({
         className={cn("absolute inset-0 size-full object-contain", isReady && "invisible")}
       />
       {isWanted && (
-        <SceneBoundary>
+        <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
             <div
               className={cn(
@@ -82,10 +67,10 @@ export const ModelFrame = ({
                 !isReady && "opacity-0",
               )}
             >
-              <Scene isActive={isActive} onReady={markReady} />
+              <ModelScene model={model} isActive={isActive} onReady={markReady} />
             </div>
           </Suspense>
-        </SceneBoundary>
+        </ErrorBoundary>
       )}
     </div>
   );

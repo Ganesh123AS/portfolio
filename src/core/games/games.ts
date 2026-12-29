@@ -5,6 +5,7 @@ export const gameIds = [
   "number-merge",
   "snake",
   "brick-breaker",
+  "last-standing",
 ] as const;
 export type GameId = (typeof gameIds)[number];
 

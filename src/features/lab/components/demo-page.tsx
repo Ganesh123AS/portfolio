@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ArrowLeft, Code, FlaskConical, RotateCcw } from "lucide-react";
-import { Fragment, type ReactElement, type ReactNode, Suspense, useState } from "react";
+import { type ReactElement, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Demo } from "@/core/content/types";
 import { Button } from "@/shared/ui/button";
+import { ErrorBoundary } from "@/shared/ui/error-boundary";
+import { LoadingPanel } from "@/shared/ui/loading-panel";
 
 import { demoSources } from "../demo-sources";
 
@@ -53,15 +55,11 @@ export const DemoPage = ({ demo, children }: DemoPageProps): ReactElement => {
         </div>
       </header>
       <div className="page min-h-[40rem] py-10 md:py-12">
-        <Suspense
-          fallback={
-            <p role="status" className="text-ink-soft">
-              {t("loading")}
-            </p>
-          }
-        >
-          <Fragment key={run}>{children}</Fragment>
-        </Suspense>
+        <ErrorBoundary key={run}>
+          <Suspense fallback={<LoadingPanel label={t("loading")} className="min-h-[32rem]" />}>
+            {children}
+          </Suspense>
+        </ErrorBoundary>
       </div>
     </article>
   );

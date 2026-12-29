@@ -7,5 +7,6 @@ export const createGame = createLazyFactory<GameId>({
   "number-merge": async () => (await import("@/features/number-game")).NumberMerge,
   snake: async () => (await import("@/features/snake-game")).Snake,
   "brick-breaker": async () => (await import("@/features/brick-game")).BrickBreaker,
+  "last-standing": async () => (await import("@/features/battle-game")).Battle,
   "sky-runner": async () => (await import("@/features/sky-game")).SkyRunner,
 });

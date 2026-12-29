@@ -11,19 +11,19 @@ import { useTranslation } from "react-i18next";
 
 import {
   flight,
-  fullLife,
   scoreFlight,
   type SkyGame,
   skyLimits,
   startFlight,
   steerShip,
 } from "@/core/games/sky-runner";
+import { fullLife } from "@/core/games/life";
 import { countLevel } from "@/core/games/sky-levels";
-import { GameCounter, GameStage, useGameSession, useSteering } from "@/shared/game";
+import { GameCounter, GameStage, LifeBar, useGameSession, useSteering } from "@/shared/game";
 import { useTheme } from "@/shared/theme";
-import { SceneBoundary } from "@/shared/three/scene-boundary";
+import { ErrorBoundary } from "@/shared/ui/error-boundary";
+import { LoadingPanel } from "@/shared/ui/loading-panel";
 
-import { LifeBar } from "./life-bar";
 import type * as SceneModule from "./sky-scene";
 
 const loadScene = (): Promise<typeof SceneModule> => import("./sky-scene");
@@ -82,7 +82,7 @@ export const SkyRunner = (): ReactElement => {
     );
   };
 
-  const message = <p className="grid size-full place-content-center p-6">{t("sky.noScene")}</p>;
+  const message = <p className="grid size-full place-content-center p-6">{t("noScene")}</p>;
 
   return (
     <GameStage
@@ -93,7 +93,7 @@ export const SkyRunner = (): ReactElement => {
       status={
         <>
           <GameCounter label={t("sky.power")} value={plane.power} />
-          <GameCounter label={t("sky.level")} value={countLevel(session.score)} />
+          <GameCounter label={t("level")} value={countLevel(session.score)} />
         </>
       }
     >
@@ -105,10 +105,8 @@ export const SkyRunner = (): ReactElement => {
         onPointerMove={follow}
       >
         {session.phase !== "ready" && (
-          <SceneBoundary fallback={message}>
-            <Suspense
-              fallback={<p className="grid size-full place-content-center">{t("loading")}</p>}
-            >
+          <ErrorBoundary fallback={message}>
+            <Suspense fallback={<LoadingPanel label={t("loading")} className="size-full" />}>
               <SkyScene
                 game={game}
                 steering={steering}
@@ -117,7 +115,7 @@ export const SkyRunner = (): ReactElement => {
                 onChange={report}
               />
             </Suspense>
-          </SceneBoundary>
+          </ErrorBoundary>
         )}
       </div>
     </GameStage>
