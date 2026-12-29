@@ -1,10 +1,10 @@
 export const gameIds = [
+  "sky-runner",
   "tic-tac-toe",
   "memory-match",
   "number-merge",
   "snake",
   "brick-breaker",
-  "sky-runner",
 ] as const;
 export type GameId = (typeof gameIds)[number];
 

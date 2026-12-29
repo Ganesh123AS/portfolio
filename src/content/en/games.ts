@@ -3,8 +3,20 @@ import type { GamesContent } from "@/core/content/types";
 export const games: GamesContent = {
   heading: "Choose a game",
   intro:
-    "Six games, from simple to advanced. Each one loads only when you open it, and your best score stays in your browser.",
+    "Six games: the 3D flight first, then from simple to advanced. Each one loads only when you open it, and your best score stays in your browser.",
   games: [
+    {
+      slug: "sky-runner",
+      name: "Sky runner 3D",
+      level: "advanced",
+      summary: "Fly between the mountains, shoot the rocks and catch the water drops inside them.",
+      how: "Steer with the mouse, your finger or the arrow keys. The gun fires by itself. Water drops fall only out of rocks you destroy: a big rock always has one, a small rock sometimes. Each drop makes the gun and the plane better, up to level 10, and every crash into a rock takes one level away. Big rocks need more hits. Black rocks are twice as strong and hurt twice as much: they break into smaller pieces, and those break again. Every 2,000 points the level goes up, with more and harder rocks, until 10,000. Every hit takes some life, a big rock more, and at 0% the plane crashes.",
+      search: {
+        title: "Sky Runner: a 3D Game in Three.js | Ganesh Bhatt",
+        description:
+          "Fly between mountains, break the rocks and catch their water drops to power up your gun in 3D, in your browser. Built with React and Three.js by Ganesh Bhatt.",
+      },
+    },
     {
       slug: "tic-tac-toe",
       name: "Tic-tac-toe",
@@ -63,18 +75,6 @@ export const games: GamesContent = {
         title: "Brick Breaker Game in React and Canvas | Ganesh Bhatt",
         description:
           "Break the bricks, keep the ball up and clear faster levels with a mouse, a finger or the keyboard. Built with React and canvas by Ganesh Bhatt.",
-      },
-    },
-    {
-      slug: "sky-runner",
-      name: "Sky runner 3D",
-      level: "advanced",
-      summary: "Fly between the mountains, shoot the rocks and catch the water drops inside them.",
-      how: "Steer with the mouse, your finger or the arrow keys. The gun fires by itself. Water drops fall only out of rocks you destroy: a big rock always has one, a small rock sometimes. Each drop makes the gun and the plane better, up to level 10, and every crash into a rock takes one level away. Big rocks need more hits. Black rocks are twice as strong and hurt twice as much: they break into smaller pieces, and those break again. Every 2,000 points the level goes up, with more and harder rocks, until 10,000. Every hit takes some life, a big rock more, and at 0% the plane crashes.",
-      search: {
-        title: "Sky Runner: a 3D Game in Three.js | Ganesh Bhatt",
-        description:
-          "Fly between mountains, break the rocks and catch their water drops to power up your gun in 3D, in your browser. Built with React and Three.js by Ganesh Bhatt.",
       },
     },
   ],
