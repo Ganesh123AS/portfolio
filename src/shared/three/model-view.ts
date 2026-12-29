@@ -13,6 +13,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { themes } from "@/shared/theme";
@@ -128,7 +129,9 @@ export function createModelView(canvas: HTMLCanvasElement, settings: ModelSettin
 
   return {
     load: async () => {
-      const { scene: group } = await new GLTFLoader().loadAsync(settings.file);
+      const { scene: group } = await new GLTFLoader()
+        .setMeshoptDecoder(MeshoptDecoder)
+        .loadAsync(settings.file);
       group.scale.setScalar(settings.scale);
       group.position.set(...settings.position);
       group.rotation.set(...settings.rotation);

@@ -1,0 +1,123 @@
+import { type GunName, gunNames, loadGun } from "./battle-guns";
+import { botCount } from "./battle-levels";
+import { type Spot, openSpots, houses } from "./battle-map";
+import { placeCamera } from "./battle-player";
+import {
+  type Soldier,
+  type BattleGame,
+  yawTowards,
+  createPoint,
+  tracerCount,
+  puffCount,
+} from "./battle-state";
+import { openZone } from "./battle-zone";
+import { type Random } from "./games";
+import { fullLife } from "./life";
+import { shuffle } from "./shuffle";
+
+const firstMagazines = 3;
+
+const groundMagazines = 2;
+
+const botLoot = { magazines: 1, life: 30 } as const;
+
+const houseLoot = { magazines: 2, life: 0 } as const;
+
+const botGap = 20;
+
+const safeStart = 30;
+
+const pickGun = (index: number): GunName => gunNames[index % gunNames.length] ?? "m416";
+
+function createSoldier({ x, z }: Readonly<Spot>, yaw: number, gun: GunName): Soldier {
+  return { x, z, yaw, life: fullLife, stride: 0, isMoving: false, fallenFor: 0, gun };
+}
+
+function spreadBots(
+  spots: readonly Readonly<Spot>[],
+  start: Readonly<Spot>,
+): readonly Readonly<Spot>[] {
+  const far = spots.filter(({ x, z }) => Math.hypot(x - start.x, z - start.z) > safeStart);
+  const chosen: Readonly<Spot>[] = [];
+  for (const spot of far) {
+    if (chosen.every(({ x, z }) => Math.hypot(x - spot.x, z - spot.z) > botGap)) chosen.push(spot);
+  }
+  const others = far.filter((spot) => !chosen.includes(spot));
+  return [...chosen, ...others].slice(0, botCount);
+}
+
+export function startBattle(random: Random): BattleGame {
+  const spots = shuffle(openSpots, random);
+  const start = spots.find(({ z }) => Math.abs(z) > 70) ?? { x: 0, z: 112 };
+  const places = spreadBots(spots, start);
+  const game: BattleGame = {
+    player: createSoldier(start, yawTowards(-start.x, -start.z), "m416"),
+    bots: places.map((spot, index) => ({
+      ...createSoldier(spot, random() * Math.PI * 2, pickGun(index)),
+      goalX: spot.x,
+      goalZ: spot.z,
+      lastX: spot.x,
+      lastZ: spot.z,
+      thinkIn: random() * 0.5,
+      alertFor: 0,
+      seenFor: 0,
+      isSeeing: false,
+      shootIn: 0,
+      shownFor: 0,
+      side: random() < 0.5 ? -1 : 1,
+    })),
+    zone: openZone(),
+    camera: createPoint(),
+    tracers: Array.from({ length: tracerCount }, () => ({
+      from: createPoint(),
+      to: createPoint(),
+      left: 0,
+      isFromBot: false,
+    })),
+    puffs: Array.from({ length: puffCount }, () => ({ ...createPoint(), left: 0 })),
+    loot: [
+      ...places.map(() => ({ x: 0, z: 0, ...botLoot, isThere: false, backIn: 0 })),
+      ...houses.map(({ x, z }) => ({ x, z, ...houseLoot, isThere: true, backIn: 0 })),
+    ],
+    pitch: -0.06,
+    nextTracer: 0,
+    nextPuff: 0,
+    isAiming: false,
+    isTouch: false,
+    groundGuns: [
+      ...places.map((_, index) => ({
+        x: 0,
+        z: 0,
+        gun: loadGun(pickGun(index), 1),
+        isThere: false,
+      })),
+      ...houses.map(({ x, z }, index) => ({
+        x: x + 2.4,
+        z,
+        gun: loadGun(pickGun(index + 1), groundMagazines),
+        isThere: true,
+      })),
+    ],
+    guns: [loadGun("m416", firstMagazines), loadGun("s12k", firstMagazines)],
+    slot: 0,
+    switchFor: 0,
+    isScoped: false,
+    scopeStep: 0,
+    zoom: 1,
+    lootTaken: 0,
+    lastLoot: houseLoot,
+    reloadFor: 0,
+    shootIn: 0,
+    left: botCount,
+    heads: 0,
+    shotsLanded: 0,
+    hits: 0,
+    lastDamage: 0,
+    outsideFor: 0,
+    endFor: 0,
+    isWon: false,
+    isOver: false,
+  };
+  placeCamera(game);
+  return game;
+}

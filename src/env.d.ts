@@ -6,3 +6,8 @@ declare namespace NodeJS {
     readonly NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?: string;
   }
 }
+
+declare module "*.woff2" {
+  const address: string;
+  export default address;
+}

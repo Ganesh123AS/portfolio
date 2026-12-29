@@ -11,6 +11,7 @@
     "dev": "next dev --port 3005",
     "build": "next build",
     "start": "sirv out --port 4173 --host 127.0.0.1",
+    "check:size": "node scripts/check-size.ts",
     "lint": "next typegen && eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

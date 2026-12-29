@@ -1,13 +1,25 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { messages } from "@/content/en/messages";
+import { checkContactMessage } from "@/core/contact/contact-message";
 import type { ContactResult, ContactSender } from "@/core/contact/contact-sender";
 import { ContactSenderContext } from "@/features/contact";
 import { ContactForm } from "@/features/contact/components/contact-form";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { MemoryContactSender } from "@/infrastructure/contact/memory-contact-sender";
+
+const { loadCheck } = vi.hoisted(() => ({
+  loadCheck: vi.fn<() => Promise<typeof checkContactMessage>>(),
+}));
+
+vi.mock("@/core/contact/load-contact-check", () => ({ loadContactCheck: loadCheck }));
+
+beforeEach(() => {
+  loadCheck.mockReset();
+  loadCheck.mockImplementation(() => Promise.resolve(checkContactMessage));
+});
 
 const renderForm = (sender: ContactSender): void => {
   render(
@@ -44,7 +56,9 @@ describe("contact form", () => {
     renderForm(sender);
     await userEvent.click(sendButton());
     const name = screen.getByLabelText("Your name");
-    expect(name).toHaveFocus();
+    await waitFor(() => {
+      expect(name).toHaveFocus();
+    });
     expect(name).toHaveAccessibleDescription("Enter your name.");
     expect(sender.messages).toHaveLength(0);
   });
@@ -61,6 +75,38 @@ describe("contact form", () => {
       "mailto:owner@example.com",
     );
     expect(screen.queryByText("Message sent")).not.toBeInTheDocument();
+  });
+
+  test("sends once, however often it is pressed while the check is loading", async () => {
+    let finishLoading = (): void => undefined;
+    const sender = new MemoryContactSender();
+    renderForm(sender);
+    await fillForm();
+    loadCheck.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishLoading = () => {
+            loadCheck.mockImplementation(() => Promise.resolve(checkContactMessage));
+            resolve(checkContactMessage);
+          };
+        }),
+    );
+    await userEvent.click(sendButton());
+    await userEvent.click(sendButton());
+    act(finishLoading);
+    expect(await screen.findByText("Message sent")).toBeVisible();
+    expect(sender.messages).toHaveLength(1);
+  });
+
+  test("offers the email address when the check cannot be loaded", async () => {
+    const sender = new MemoryContactSender();
+    renderForm(sender);
+    await fillForm();
+    loadCheck.mockImplementation(() => Promise.reject(new Error("offline")));
+    await userEvent.click(sendButton());
+    expect(await screen.findByText(/was not sent/)).toBeVisible();
+    expect(screen.getByLabelText("Your message")).toHaveValue("Hello, I have a project.");
+    expect(sender.messages).toHaveLength(0);
   });
 
   test("does not send when the hidden field is filled in", async () => {

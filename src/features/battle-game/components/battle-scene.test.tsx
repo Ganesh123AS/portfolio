@@ -9,7 +9,13 @@ import { controlFrames, type FakeFrames } from "@tests/support/frames";
 import type { Controls } from "../use-controls";
 import BattleScene from "./battle-scene";
 
-const { renderScene, setPixelRatio, dispose } = vi.hoisted(() => ({
+type Resize = (
+  entries: readonly { readonly contentRect: { width: number; height: number } }[],
+) => void;
+
+const { renderScene, setPixelRatio, setSize, dispose, resized } = vi.hoisted(() => ({
+  setSize: vi.fn<(width: number, height: number, style: boolean) => void>(),
+  resized: vi.fn<Resize>(),
   renderScene: vi.fn<(scene: Scene, camera: PerspectiveCamera) => void>(),
   setPixelRatio: vi.fn<(ratio: number) => void>(),
   dispose: vi.fn<() => void>(),
@@ -21,7 +27,7 @@ vi.mock("three", async (importOriginal) => ({
     render = renderScene;
     setPixelRatio = setPixelRatio;
     getPixelRatio = (): number => 1.5;
-    setSize = vi.fn();
+    setSize = setSize;
     shadowMap = {};
     dispose = dispose;
   },
@@ -32,6 +38,9 @@ beforeEach(() => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
+      constructor(notify: Resize) {
+        resized.mockImplementation(notify);
+      }
       observe = vi.fn();
       disconnect = vi.fn();
     },
@@ -114,6 +123,37 @@ test("stands still while the game is paused", () => {
   frames.run(10);
   expect([game.current.player.x, game.current.player.z]).toEqual([x, z]);
   expect(onChange).not.toHaveBeenCalled();
+});
+
+test("fits its canvas and draws again, even while paused", () => {
+  setUp(false);
+  resized([{ contentRect: { width: 800, height: 400 } }]);
+  expect(setSize).toHaveBeenCalledWith(800, 400, false);
+  expect(renderScene).toHaveBeenCalledOnce();
+  expect(renderScene.mock.lastCall?.[1].aspect).toBe(2);
+});
+
+test("draws the field of the corner map once and copies it afterwards", () => {
+  const context = {
+    drawImage: vi.fn(),
+    fillRect: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+  };
+  Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+    configurable: true,
+    value: () => context,
+  });
+  const { frames } = setUp(true);
+  frames.run(2);
+  const drawnOnce = context.fillRect.mock.calls.length;
+  frames.run(60);
+  expect(context.drawImage.mock.calls.length).toBeGreaterThan(3);
+  expect(context.fillRect.mock.calls).toHaveLength(drawnOnce);
 });
 
 test("draws fewer pixels on a slow device", () => {

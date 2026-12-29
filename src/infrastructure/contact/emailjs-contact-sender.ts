@@ -1,5 +1,6 @@
-import { checkContactMessage, type ContactMessage } from "@/core/contact/contact-message";
+import type { ContactMessage } from "@/core/contact/contact-message";
 import type { ContactResult, ContactSender } from "@/core/contact/contact-sender";
+import { loadContactCheck } from "@/core/contact/load-contact-check";
 
 export interface EmailJsSettings {
   readonly serviceId: string;
@@ -39,10 +40,11 @@ export class EmailJsContactSender implements ContactSender {
   }
 
   async send(message: ContactMessage): Promise<ContactResult> {
-    const check = checkContactMessage(message);
-    if (!check.ok) return { ok: false, reason: "invalid" };
-
     try {
+      const checkContactMessage = await loadContactCheck();
+      const check = checkContactMessage(message);
+      if (!check.ok) return { ok: false, reason: "invalid" };
+
       const status = await this.#send(this.#settings, {
         from_name: check.message.name,
         user_name: check.message.name,

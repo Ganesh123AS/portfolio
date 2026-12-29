@@ -1,3 +1,7 @@
+import { createBlockGrid } from "./block-grid";
+
+export { reachBlock } from "./block-grid";
+
 export type BlockKind = "wall" | "crate" | "tree" | "pine";
 
 export interface Block {
@@ -30,6 +34,8 @@ const treeCount = 120;
 const spotGap = 14;
 const cellSize = 8;
 const tallestWalker = 1.9;
+const edgeRoom = 0.001;
+const walkerRoom = 1;
 
 export const houses: readonly Readonly<Spot>[] = [
   { x: -40, z: -96 },
@@ -146,32 +152,11 @@ export const openSpots: readonly Readonly<Spot>[] = Array.from(
   }),
 ).filter(({ x, z }) => isClear(battleMap, x, z, 1));
 
-export function reachBlock(block: Block, from: Point, to: Point): number {
-  let enter = 0;
-  let leave = Infinity;
-  const cross = (start: number, way: number, low: number, high: number): void => {
-    if (way === 0) {
-      if (start < low || start > high) enter = Infinity;
-      return;
-    }
-    const first = (low - start) / way;
-    const second = (high - start) / way;
-    enter = Math.max(enter, Math.min(first, second));
-    leave = Math.min(leave, Math.max(first, second));
-  };
-  cross(from.x, to.x, block.x - block.halfWidth, block.x + block.halfWidth);
-  if (enter > leave) return Infinity;
-  cross(from.z, to.z, block.z - block.halfDepth, block.z + block.halfDepth);
-  if (enter > leave) return Infinity;
-  cross(from.y, to.y, block.bottom, block.top);
-  return enter <= leave ? enter : Infinity;
-}
+const sight = createBlockGrid(battleMap, { area: mapSize, cellSize, margin: edgeRoom });
 
 export function castRay(from: Point, way: Point, farthest: number): number {
-  let nearest = farthest;
-  if (way.y < 0) nearest = Math.min(nearest, -from.y / way.y);
-  for (const block of battleMap) nearest = Math.min(nearest, reachBlock(block, from, way));
-  return nearest;
+  const ground = way.y < 0 ? Math.min(farthest, -from.y / way.y) : farthest;
+  return sight.reach(from, way, ground);
 }
 
 const sightLine: Point = { x: 0, y: 0, z: 0 };
@@ -180,34 +165,21 @@ export function canSee(from: Point, target: Point): boolean {
   sightLine.x = target.x - from.x;
   sightLine.y = target.y - from.y;
   sightLine.z = target.z - from.z;
-  return battleMap.every((block) => reachBlock(block, from, sightLine) >= 1);
+  return sight.reach(from, sightLine, 1) >= 1;
 }
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
 
-const cellOf = (x: number, z: number): number =>
-  Math.floor((x + mapSize.halfX) / cellSize) * 1000 + Math.floor((z + mapSize.halfZ) / cellSize);
-
-function sortIntoCells(): ReadonlyMap<number, readonly Block[]> {
-  const cells = new Map<number, Block[]>();
-  const low = battleMap.filter(({ bottom }) => bottom < tallestWalker);
-  for (let x = -mapSize.halfX; x <= mapSize.halfX + cellSize; x += cellSize) {
-    for (let z = -mapSize.halfZ; z <= mapSize.halfZ + cellSize; z += cellSize) {
-      const [middleX, middleZ] = [x + cellSize / 2, z + cellSize / 2];
-      const near = low.filter((block) => !isClear([block], middleX, middleZ, cellSize / 2 + 1));
-      if (near.length > 0) cells.set(cellOf(middleX, middleZ), near);
-    }
-  }
-  return cells;
-}
-
-const cells = sortIntoCells();
+const walkers = createBlockGrid(
+  battleMap.filter(({ bottom }) => bottom < tallestWalker),
+  { area: mapSize, cellSize, margin: walkerRoom },
+);
 
 export function keepClear(spot: Spot, radius: number): void {
   spot.x = clamp(spot.x, -mapSize.halfX, mapSize.halfX);
   spot.z = clamp(spot.z, -mapSize.halfZ, mapSize.halfZ);
-  for (const { x, z, halfWidth, halfDepth } of cells.get(cellOf(spot.x, spot.z)) ?? []) {
+  for (const { x, z, halfWidth, halfDepth } of walkers.near(spot.x, spot.z)) {
     const awayX = spot.x - x;
     const awayZ = spot.z - z;
     const deepX = halfWidth + radius - Math.abs(awayX);

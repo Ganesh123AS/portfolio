@@ -49,12 +49,11 @@ function drawField(context: CanvasRenderingContext2D, colors: ThemeColors): void
   for (const { x, z } of houses) drawBox(context, x, z, houseSize.halfWidth, houseSize.halfDepth);
 }
 
-export function drawMap(
+function drawMoving(
   context: CanvasRenderingContext2D,
   { zone, player, bots, loot, left }: BattleGame,
   colors: ThemeColors,
 ): void {
-  drawField(context, colors);
   context.fillStyle = colors.engrave;
   for (const { x, z, life, isThere } of loot) {
     if (isThere && life > 0) drawDot(context, x, z, 3.5);
@@ -76,4 +75,27 @@ export function drawMap(
   context.lineTo(x + sin * 7 + cos * 6, z + cos * 7 - sin * 6);
   context.lineTo(x + sin * 7 - cos * 6, z + cos * 7 + sin * 6);
   context.fill();
+}
+
+export type DrawMap = (
+  context: CanvasRenderingContext2D,
+  game: BattleGame,
+  colors: ThemeColors,
+) => void;
+
+export function createMapPainter(): DrawMap {
+  const layer = document.createElement("canvas");
+  let drawnColors: ThemeColors | undefined;
+
+  return (context, game, colors) => {
+    if (colors !== drawnColors) {
+      layer.width = mapPixels.width;
+      layer.height = mapPixels.height;
+      const layerContext = layer.getContext("2d");
+      if (layerContext) drawField(layerContext, colors);
+      drawnColors = colors;
+    }
+    context.drawImage(layer, 0, 0);
+    drawMoving(context, game, colors);
+  };
 }

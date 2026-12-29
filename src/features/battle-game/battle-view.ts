@@ -1,31 +1,22 @@
-import {
-  Color,
-  DirectionalLight,
-  Fog,
-  HemisphereLight,
-  PerspectiveCamera,
-  Scene,
-  WebGLRenderer,
-} from "three";
+import { DirectionalLight, HemisphereLight, type PerspectiveCamera } from "three";
 
 import type { BattleGame } from "@/core/games/battle";
 import { mapSize } from "@/core/games/battle-map";
+import type { SceneView } from "@/shared/game";
 import type { ThemeColors } from "@/shared/theme";
+import { createStage } from "@/shared/three/stage";
 
 import { createEffects } from "./effects-model";
 import { createField } from "./field-model";
 import { createSquad } from "./soldier-model";
 
 const sharpest = 1.5;
-const lowerRatios = [1, 0.75] as const;
 const zoomEase = 0.3;
 const effectCount = 32;
 
-export interface BattleView {
-  readonly draw: (game: BattleGame) => void;
-  readonly resize: (width: number, height: number) => void;
-  readonly lowerQuality: () => void;
-  readonly dispose: () => void;
+function frameBattle(camera: PerspectiveCamera, aspect: number): void {
+  camera.aspect = aspect;
+  camera.fov = aspect < 1.2 ? 76 : 62;
 }
 
 function createSun(color: string): DirectionalLight {
@@ -42,21 +33,21 @@ function createSun(color: string): DirectionalLight {
   return sun;
 }
 
-export function createBattleView(canvas: HTMLCanvasElement, colors: ThemeColors): BattleView {
-  const renderer = new WebGLRenderer({
-    canvas,
-    antialias: true,
-    powerPreference: "high-performance",
+export function createBattleView(
+  canvas: HTMLCanvasElement,
+  colors: ThemeColors,
+): SceneView<BattleGame> {
+  const stage = createStage(canvas, {
+    sharpest,
+    sky: colors.paper,
+    fog: { near: 35, far: 135 },
+    lens: { fieldOfView: 68, farthest: 170 },
+    frame: frameBattle,
   });
-  renderer.setPixelRatio(Math.min(sharpest, window.devicePixelRatio));
+  const { renderer, scene, camera } = stage;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-
-  const scene = new Scene();
-  scene.background = new Color(colors.paper);
-  scene.fog = new Fog(colors.paper, 35, 135);
-  const camera = new PerspectiveCamera(68, 1, 0.1, 170);
   camera.rotation.order = "YXZ";
 
   const field = createField(colors);
@@ -71,7 +62,6 @@ export function createBattleView(canvas: HTMLCanvasElement, colors: ThemeColors)
     ...effects.parts,
   );
 
-  let quality = 0;
   let zoom = 1;
 
   return {
@@ -88,26 +78,16 @@ export function createBattleView(canvas: HTMLCanvasElement, colors: ThemeColors)
       field.openRoof(game.player.x, game.player.z);
       squad.draw(game);
       effects.draw(game);
-      renderer.render(scene, camera);
+      stage.render();
     },
-    resize: (width, height) => {
-      renderer.setSize(width, height, false);
-      camera.aspect = width / Math.max(1, height);
-      camera.fov = camera.aspect < 1.2 ? 76 : 62;
-      camera.updateProjectionMatrix();
-    },
-    lowerQuality: () => {
-      const ratio = lowerRatios[quality];
-      if (ratio === undefined) return;
-      quality += 1;
-      if (ratio < renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
-    },
+    resize: stage.resize,
+    lowerQuality: stage.lowerQuality,
     dispose: () => {
       field.dispose();
       squad.dispose();
       effects.dispose();
       sun.dispose();
-      renderer.dispose();
+      stage.dispose();
     },
   };
 }

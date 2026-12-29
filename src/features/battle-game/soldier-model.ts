@@ -3,9 +3,7 @@ import {
   type BufferGeometry,
   CircleGeometry,
   Color,
-  DynamicDrawUsage,
   Euler,
-  InstancedMesh,
   type Material,
   Matrix4,
   MeshBasicMaterial,
@@ -18,6 +16,7 @@ import { type BattleGame, headHeight, type Soldier } from "@/core/games/battle";
 import { type GunName, gunNames } from "@/core/games/battle-guns";
 import { botCount } from "@/core/games/battle-levels";
 import { fieldColors, type ThemeColors } from "@/shared/theme";
+import { createSwarmMesh, disposeSwarms, type SwarmMesh } from "@/shared/three/swarm";
 
 import { createGun } from "./gun-model";
 import { joinShapes } from "./shapes";
@@ -75,16 +74,8 @@ export interface Squad {
 }
 
 export function createSquad(colors: ThemeColors): Squad {
-  const part = (
-    geometry: BufferGeometry,
-    material: Material,
-  ): InstancedMesh<BufferGeometry, Material> => {
-    const mesh = new InstancedMesh(geometry, material, soldierCount);
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    mesh.matrixAutoUpdate = false;
-    return mesh;
-  };
+  const part = (geometry: BufferGeometry, material: Material): SwarmMesh =>
+    createSwarmMesh(geometry, material, soldierCount);
   const cloth = new MeshLambertMaterial({ color: colors.plateSoft });
   const trousers = new MeshLambertMaterial({ color: colors.hold });
   const body = part(createBody(), cloth);
@@ -155,11 +146,7 @@ export function createSquad(colors: ThemeColors): Squad {
       if (armour.instanceColor !== null) armour.instanceColor.needsUpdate = true;
     },
     dispose: () => {
-      for (const mesh of parts) {
-        mesh.dispose();
-        mesh.geometry.dispose();
-        mesh.material.dispose();
-      }
+      disposeSwarms(parts);
     },
   };
 }

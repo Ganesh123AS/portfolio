@@ -1,12 +1,13 @@
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useRef, useState } from "react";
 
-import {
-  checkContactMessage,
-  type ContactField,
-  type ContactMessage,
-  type ContactProblems,
+import type {
+  ContactCheck,
+  ContactField,
+  ContactMessage,
+  ContactProblems,
 } from "@/core/contact/contact-message";
 import type { ContactResult } from "@/core/contact/contact-sender";
+import { loadContactCheck } from "@/core/contact/load-contact-check";
 
 import { useContactSender } from "./contact-sender-context";
 
@@ -25,6 +26,7 @@ export interface ContactForm {
   readonly trap: string;
   readonly setTrap: (value: string) => void;
   readonly change: (field: ContactField, value: string) => void;
+  readonly prepare: () => void;
   readonly submit: (event: SubmitEvent<HTMLFormElement>) => void;
   readonly startAgain: () => void;
 }
@@ -45,6 +47,7 @@ export function useContactForm(): ContactForm {
   const [problems, setProblems] = useState<ContactProblems>({});
   const [status, setStatus] = useState<ContactStatus>({ kind: "idle" });
   const [trap, setTrap] = useState<string>("");
+  const isChecking = useRef<boolean>(false);
 
   async function send(message: ContactMessage): Promise<void> {
     setStatus({ kind: "sending" });
@@ -57,6 +60,29 @@ export function useContactForm(): ContactForm {
     setStatus({ kind: "failed", reason: result.reason });
   }
 
+  async function checkAndSend(form: HTMLFormElement): Promise<void> {
+    let check: ContactCheck;
+    try {
+      const checkContactMessage = await loadContactCheck();
+      check = checkContactMessage(values);
+    } catch {
+      setStatus({ kind: "failed", reason: "unavailable" });
+      return;
+    }
+    if (!check.ok) {
+      setProblems(check.problems);
+      setStatus({ kind: "idle" });
+      focusFirstProblem(form, check.problems);
+      return;
+    }
+    setProblems({});
+    if (trap !== "") {
+      setStatus({ kind: "failed", reason: "unavailable" });
+      return;
+    }
+    await send(check.message);
+  }
+
   return {
     values,
     problems,
@@ -67,22 +93,16 @@ export function useContactForm(): ContactForm {
       setValues((current) => ({ ...current, [field]: value }));
       setProblems(({ [field]: _solved, ...others }) => others);
     },
+    prepare() {
+      void loadContactCheck().catch(() => undefined);
+    },
     submit(event) {
       event.preventDefault();
-      if (status.kind === "sending") return;
-      const check = checkContactMessage(values);
-      if (!check.ok) {
-        setProblems(check.problems);
-        setStatus({ kind: "idle" });
-        focusFirstProblem(event.currentTarget, check.problems);
-        return;
-      }
-      setProblems({});
-      if (trap !== "") {
-        setStatus({ kind: "failed", reason: "unavailable" });
-        return;
-      }
-      void send(check.message);
+      if (status.kind === "sending" || isChecking.current) return;
+      isChecking.current = true;
+      void checkAndSend(event.currentTarget).finally(() => {
+        isChecking.current = false;
+      });
     },
     startAgain() {
       setStatus({ kind: "idle" });

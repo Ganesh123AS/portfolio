@@ -2,8 +2,7 @@ import {
   BoxGeometry,
   type BufferGeometry,
   Color,
-  DynamicDrawUsage,
-  InstancedMesh,
+  type InstancedMesh,
   type Material,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -15,6 +14,7 @@ import { gunNames } from "@/core/games/battle-guns";
 import { botCount } from "@/core/games/battle-levels";
 import { houses } from "@/core/games/battle-map";
 import { fieldColors, type ThemeColors } from "@/shared/theme";
+import { createSwarmMesh, disposeSwarms, type SwarmMesh } from "@/shared/three/swarm";
 
 import { createGun } from "./gun-model";
 import { createBox, joinShapes } from "./shapes";
@@ -43,15 +43,8 @@ export function createEffects(
   tracerCount: number,
   puffCount: number,
 ): Effects {
-  const swarm = (
-    geometry: BufferGeometry,
-    material: Material,
-    count: number,
-  ): InstancedMesh<BufferGeometry, Material> => {
-    const mesh = new InstancedMesh(geometry, material, count);
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    mesh.matrixAutoUpdate = false;
+  const swarm = (geometry: BufferGeometry, material: Material, count: number): SwarmMesh => {
+    const mesh = createSwarmMesh(geometry, material, count);
     mesh.count = 0;
     return mesh;
   };
@@ -157,11 +150,7 @@ export function createEffects(
       drawGuns(game);
     },
     dispose: () => {
-      for (const mesh of parts) {
-        mesh.dispose();
-        mesh.geometry.dispose();
-        mesh.material.dispose();
-      }
+      disposeSwarms(parts);
     },
   };
 }

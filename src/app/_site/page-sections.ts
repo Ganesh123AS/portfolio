@@ -1,19 +1,14 @@
+import dynamic from "next/dynamic";
+
 import type { PageSectionKind } from "@/core/content/types";
 import { createSectionFactory } from "@/factories/section-factory";
-import { Approach } from "@/features/approach";
-import { Contact } from "@/features/contact";
-import { Experience } from "@/features/experience";
-import { Games } from "@/features/games";
-import { Lab } from "@/features/lab";
-import { Skills } from "@/features/skills";
-import { Work } from "@/features/work";
 
 export const createPageSection = createSectionFactory<PageSectionKind>({
-  work: Work,
-  lab: Lab,
-  games: Games,
-  experience: Experience,
-  approach: Approach,
-  skills: Skills,
-  contact: Contact,
+  work: dynamic(async () => (await import("@/features/work")).Work),
+  lab: dynamic(async () => (await import("@/features/lab")).Lab),
+  games: dynamic(async () => (await import("@/features/games")).Games),
+  experience: dynamic(async () => (await import("@/features/experience")).Experience),
+  approach: dynamic(async () => (await import("@/features/approach")).Approach),
+  skills: dynamic(async () => (await import("@/features/skills")).Skills),
+  contact: dynamic(async () => (await import("./contact-section")).ContactSection),
 });

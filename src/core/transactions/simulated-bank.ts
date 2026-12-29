@@ -37,7 +37,7 @@ export class SimulatedBank {
   }
 
   eventsAfter(sequence: number): readonly TransactionEvent[] {
-    return this.#events.filter((event) => event.sequence > sequence);
+    return this.#events.slice(Math.max(0, sequence));
   }
 
   #pick<T>(items: readonly [T, ...T[]]): T {

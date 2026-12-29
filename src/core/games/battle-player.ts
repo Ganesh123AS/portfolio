@@ -1,0 +1,106 @@
+import { scopedFrom, gunRules } from "./battle-guns";
+import { castRay, keepClear } from "./battle-map";
+import {
+  type BattleGame,
+  highestPitch,
+  headHeight,
+  lookAlong,
+  way,
+  eye,
+  type Soldier,
+  type Orders,
+  endTime,
+} from "./battle-state";
+import { fullLife } from "./life";
+
+const soldierRadius = 0.45;
+
+const playerSpeed = 6.4;
+
+const aimingSpeed = 3.6;
+
+const houseLootBack = 40;
+
+const lootReach = 1.4;
+
+export function turnPlayer(game: BattleGame, yaw: number, pitch: number): void {
+  if (game.player.life === 0) return;
+  game.player.yaw += yaw;
+  game.pitch = Math.min(highestPitch, Math.max(-highestPitch, game.pitch + pitch));
+}
+
+export function placeCamera({ player, pitch, camera, isAiming, zoom }: BattleGame): void {
+  if (zoom >= scopedFrom) {
+    camera.x = player.x;
+    camera.y = headHeight;
+    camera.z = player.z;
+    return;
+  }
+  const back = isAiming ? 1.7 : 3.3;
+  const side = isAiming ? 0.55 : 0.7;
+  lookAlong(player.yaw, pitch);
+  const awayX = Math.cos(player.yaw) * side - way.x * back;
+  const awayY = 0.3 - way.y * back;
+  const awayZ = -Math.sin(player.yaw) * side - way.z * back;
+  eye.x = player.x;
+  eye.y = headHeight;
+  eye.z = player.z;
+  way.x = awayX;
+  way.y = awayY;
+  way.z = awayZ;
+  const share = Math.max(0.05, Math.min(1, castRay(eye, way, 1.12) - 0.12));
+  camera.x = eye.x + awayX * share;
+  camera.y = Math.max(0.3, eye.y + awayY * share);
+  camera.z = eye.z + awayZ * share;
+}
+
+export function walk(soldier: Soldier, moveX: number, moveZ: number): void {
+  soldier.x += moveX;
+  soldier.z += moveZ;
+  soldier.stride += Math.hypot(moveX, moveZ) * 2.1;
+  keepClear(soldier, soldierRadius);
+}
+
+export function movePlayer(
+  { player, isAiming }: BattleGame,
+  { moveX, moveY }: Orders,
+  seconds: number,
+): void {
+  const length = Math.hypot(moveX, moveY);
+  player.isMoving = length > 0.1;
+  if (!player.isMoving) return;
+  const step = ((isAiming ? aimingSpeed : playerSpeed) * seconds) / Math.max(1, length);
+  const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
+  walk(player, (cos * moveX - sin * moveY) * step, (-sin * moveX - cos * moveY) * step);
+}
+
+export function hurtPlayer(game: BattleGame, amount: number): void {
+  const { player } = game;
+  if (player.life === 0 || game.isWon) return;
+  const damage = Math.min(player.life, amount);
+  player.life -= damage;
+  game.lastDamage = damage;
+  game.hits += 1;
+  if (player.life > 0) return;
+  player.isMoving = false;
+  game.endFor = endTime;
+}
+
+export function takeLoot(game: BattleGame, seconds: number): void {
+  const { loot, player } = game;
+  for (const item of loot) {
+    if (!item.isThere) {
+      if (item.backIn === 0) continue;
+      item.backIn = Math.max(0, item.backIn - seconds);
+      item.isThere = item.backIn === 0;
+      continue;
+    }
+    if (Math.hypot(item.x - player.x, item.z - player.z) > lootReach) continue;
+    item.isThere = false;
+    if (item.life === 0) item.backIn = houseLootBack;
+    player.life = Math.min(fullLife, player.life + item.life);
+    for (const gun of game.guns) gun.spare += gunRules[gun.name].magazine * item.magazines;
+    game.lastLoot = item;
+    game.lootTaken += 1;
+  }
+}

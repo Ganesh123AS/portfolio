@@ -3,6 +3,7 @@
     "next-env.d.ts",
     "src",
     "tests",
+    "scripts",
     "*.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

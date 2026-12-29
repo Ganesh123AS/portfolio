@@ -1,29 +1,25 @@
 import {
   BoxGeometry,
   type BufferGeometry,
-  Color,
   ConeGeometry,
   DirectionalLight,
-  DynamicDrawUsage,
-  Fog,
   GridHelper,
   HemisphereLight,
-  InstancedMesh,
   LatheGeometry,
-  type Material,
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshPhongMaterial,
   MeshStandardMaterial,
-  PerspectiveCamera,
-  Scene,
+  type PerspectiveCamera,
   TetrahedronGeometry,
   Vector2,
-  WebGLRenderer,
 } from "three";
 
 import { flight, type SkyGame } from "@/core/games/sky-runner";
+import type { SceneView } from "@/shared/game";
 import type { ThemeColors } from "@/shared/theme";
+import { createStage } from "@/shared/three/stage";
+import { createSwarmMesh, disposeSwarms } from "@/shared/three/swarm";
 
 import { fillInstances, placeMountains } from "./fill-instances";
 import { createPlane } from "./plane-model";
@@ -33,14 +29,6 @@ import { createCracks, createGrain, createRockGeometry } from "./rock-shape";
 const mountainCount = 34;
 const gridCell = 6;
 const sharpest = 1.75;
-const lowerRatios = [1, 0.75] as const;
-
-export interface SkyView {
-  readonly draw: (game: SkyGame) => void;
-  readonly resize: (width: number, height: number) => void;
-  readonly lowerQuality: () => void;
-  readonly dispose: () => void;
-}
 
 function frameFlight(camera: PerspectiveCamera, aspect: number): void {
   camera.aspect = aspect;
@@ -69,30 +57,15 @@ function createDropGeometry(): BufferGeometry {
   );
 }
 
-function createSwarmMesh(
-  geometry: BufferGeometry,
-  material: Material,
-  count: number,
-): InstancedMesh<BufferGeometry, Material> {
-  const mesh = new InstancedMesh(geometry, material, count);
-  mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  return mesh;
-}
-
-export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): SkyView {
-  const renderer = new WebGLRenderer({
-    canvas,
-    antialias: true,
-    powerPreference: "high-performance",
+export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): SceneView<SkyGame> {
+  const stage = createStage(canvas, {
+    sharpest,
+    sky: colors.paper,
+    fog: { near: 45, far: 125 },
+    lens: { fieldOfView: 62, farthest: 150 },
+    frame: frameFlight,
   });
-  renderer.setPixelRatio(Math.min(sharpest, window.devicePixelRatio));
-
-  const scene = new Scene();
-  scene.background = new Color(colors.paper);
-  scene.fog = new Fog(colors.paper, 45, 125);
-  const camera = new PerspectiveCamera(62, 1, 0.1, 150);
+  const { scene } = stage;
 
   const sun = new DirectionalLight(colors.onPanel, 2);
   sun.position.set(6, 12, 8);
@@ -161,8 +134,6 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
 
   scene.add(new HemisphereLight(colors.onPanel, colors.panel, 2), sun, grid, ...swarms, ship);
 
-  let quality = 0;
-
   return {
     draw: (game) => {
       fillInstances(rocks, game.rocks, game.distance * 0.02, 1, 2.1);
@@ -184,30 +155,17 @@ export function createSkyView(canvas: HTMLCanvasElement, colors: ThemeColors): S
       }
       plane.animate(shownPower, game.distance, game.life > 0 && game.safeFor > 0);
       ship.scale.setScalar(1 + Math.sin(game.upgradeFor * 5.2) * 0.35);
-      renderer.render(scene, camera);
+      stage.render();
     },
-    resize: (width, height) => {
-      renderer.setSize(width, height, false);
-      frameFlight(camera, width / Math.max(1, height));
-      camera.updateProjectionMatrix();
-    },
-    lowerQuality: () => {
-      const ratio = lowerRatios[quality];
-      if (ratio === undefined) return;
-      quality += 1;
-      if (ratio < renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
-    },
+    resize: stage.resize,
+    lowerQuality: stage.lowerQuality,
     dispose: () => {
       grid.dispose();
       grain.dispose();
       cracks.dispose();
-      for (const mesh of swarms) mesh.dispose();
-      for (const { geometry, material } of swarms) {
-        geometry.dispose();
-        material.dispose();
-      }
+      disposeSwarms(swarms);
       plane.dispose();
-      renderer.dispose();
+      stage.dispose();
     },
   };
 }

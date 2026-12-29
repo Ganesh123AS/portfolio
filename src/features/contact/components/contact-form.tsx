@@ -41,7 +41,7 @@ export const ContactForm = ({ fallbackEmail }: ContactFormProps): ReactElement =
 
   return (
     <form noValidate onSubmit={form.submit}>
-      <FieldGroup className="gap-5">
+      <FieldGroup className="gap-5" onFocus={form.prepare}>
         <ContactField
           name="name"
           kind="text"

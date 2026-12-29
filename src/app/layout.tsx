@@ -1,7 +1,11 @@
 import "@/styles/app.css";
 
+import anekLatin from "@fontsource-variable/anek-latin/files/anek-latin-latin-wdth-normal.woff2";
+import plexLatin from "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2";
+
 import type { Metadata, Viewport } from "next";
 import type { ReactElement, ReactNode } from "react";
+import { preload } from "react-dom";
 
 import { mainSite } from "@/composition/site";
 import { defaultLocale, inEveryLocale } from "@/core/locale";
@@ -29,7 +33,12 @@ export interface RootLayoutProps {
   readonly children: ReactNode;
 }
 
+const firstFonts: readonly string[] = [anekLatin, plexLatin];
+
 const RootLayout = ({ children }: RootLayoutProps): ReactElement => {
+  for (const font of firstFonts) {
+    preload(font, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
   return (
     <html lang={defaultLocale} suppressHydrationWarning>
       <head>
