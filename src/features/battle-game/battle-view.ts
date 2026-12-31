@@ -3,12 +3,13 @@ import { DirectionalLight, HemisphereLight, type PerspectiveCamera } from "three
 import type { BattleGame } from "@/core/games/battle";
 import { mapSize } from "@/core/games/battle-map";
 import type { SceneView } from "@/shared/game";
-import type { ThemeColors } from "@/shared/theme";
+import { fieldColors, type ThemeColors } from "@/shared/theme";
 import { createStage } from "@/shared/three/stage";
 
 import { createEffects } from "./effects-model";
 import { createField } from "./field-model";
 import { createSquad } from "./soldier-model";
+import { createVehicles } from "./vehicle-model";
 
 const sharpest = 1.5;
 const zoomEase = 0.3;
@@ -39,7 +40,7 @@ export function createBattleView(
 ): SceneView<BattleGame> {
   const stage = createStage(canvas, {
     sharpest,
-    sky: colors.paper,
+    sky: fieldColors.sky,
     fog: { near: 35, far: 135 },
     lens: { fieldOfView: 68, farthest: 170 },
     frame: frameBattle,
@@ -52,6 +53,7 @@ export function createBattleView(
 
   const field = createField(colors);
   const squad = createSquad(colors);
+  const vehicles = createVehicles(colors);
   const effects = createEffects(colors, effectCount, effectCount);
   const sun = createSun(colors.onPanel);
   scene.add(
@@ -59,6 +61,7 @@ export function createBattleView(
     sun,
     ...field.parts,
     ...squad.parts,
+    ...vehicles.parts,
     ...effects.parts,
   );
 
@@ -77,6 +80,7 @@ export function createBattleView(
       field.showZone(game.zone);
       field.openRoof(game.player.x, game.player.z);
       squad.draw(game);
+      vehicles.draw(game);
       effects.draw(game);
       stage.render();
     },
@@ -85,6 +89,7 @@ export function createBattleView(
     dispose: () => {
       field.dispose();
       squad.dispose();
+      vehicles.dispose();
       effects.dispose();
       sun.dispose();
       stage.dispose();

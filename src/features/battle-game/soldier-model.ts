@@ -27,6 +27,9 @@ const fallTime = 0.45;
 const restTime = 4;
 const sinkTime = 1;
 const closestView = 0.95;
+const saddleLift = 0.14;
+const pedalReach = 0.45;
+const thighLift = 0.75;
 
 function box(
   width: number,
@@ -104,25 +107,35 @@ export function createSquad(colors: ThemeColors): Squad {
   const botColor = new Color(colors.stamp);
   let shown = 0;
 
-  const drawSoldier = (soldier: Soldier, color: Color): void => {
+  const drawSoldier = (soldier: Soldier, color: Color, isCycling = false): void => {
     const { x, z, yaw, stride, isMoving, fallenFor, gun } = soldier;
     const isDown = soldier.life === 0;
     const sunk = isDown ? Math.max(0, fallenFor - restTime) / sinkTime : 0;
     if (sunk >= 1) return;
     turn.set(isDown ? (Math.min(1, fallenFor / fallTime) * Math.PI) / 2 : 0, yaw, 0);
-    place.makeRotationFromEuler(turn).setPosition(x, (isDown ? 0.16 : 0) - sunk * 0.6, z);
+    place
+      .makeRotationFromEuler(turn)
+      .setPosition(x, (isDown ? 0.16 : isCycling ? saddleLift : 0) - sunk * 0.6, z);
     body.setMatrixAt(shown, place);
     skin.setMatrixAt(shown, place);
     armour.setMatrixAt(shown, place);
     armour.setColorAt(shown, color);
-    if (!isDown) {
+    if (!isDown && !isCycling) {
       guns[gunNames.indexOf(gun)]?.setMatrixAt(gunsShown[gun], place);
       gunsShown[gun] += 1;
     }
-    const step = isMoving ? Math.sin(stride) * 0.6 : 0;
-    swing.makeRotationX(step).setPosition(0, hipHeight, 0).premultiply(place);
+    const lift = isCycling ? thighLift : 0;
+    const swinging = isCycling ? pedalReach : isMoving ? 0.6 : 0;
+    const step = Math.sin(stride) * swinging;
+    swing
+      .makeRotationX(lift + step)
+      .setPosition(0, hipHeight, 0)
+      .premultiply(place);
     leftLeg.setMatrixAt(shown, swing);
-    swing.makeRotationX(-step).setPosition(0, hipHeight, 0).premultiply(place);
+    swing
+      .makeRotationX(lift - step)
+      .setPosition(0, hipHeight, 0)
+      .premultiply(place);
     rightLeg.setMatrixAt(shown, swing);
     place.makeTranslation(x, 0.02 - sunk, z);
     shade.setMatrixAt(shown, place);
@@ -131,11 +144,13 @@ export function createSquad(colors: ThemeColors): Squad {
 
   return {
     parts,
-    draw: ({ player, bots, camera }) => {
+    draw: ({ player, bots, camera, riding }) => {
       shown = 0;
       for (const name of gunNames) gunsShown[name] = 0;
       const distance = Math.hypot(camera.x - player.x, camera.y - headHeight, camera.z - player.z);
-      if (distance > closestView) drawSoldier(player, ownColor);
+      if (distance > closestView && riding?.kind !== "car") {
+        drawSoldier(player, ownColor, riding !== undefined);
+      }
       for (const bot of bots) drawSoldier(bot, botColor);
       for (const mesh of people) mesh.count = shown;
       gunNames.forEach((name, index) => {

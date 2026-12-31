@@ -47,7 +47,10 @@ const bark: Shade = (x, y) => 0.5 + readNoise((x / size) * 32, (y / size) * 6, 2
 
 const leaf: Shade = (x, y) => 0.5 + speckle(x, y, 16) * 0.28 + speckle(x, y, 64) * 0.34;
 
-const shades = { brick, plank, shingle, grass, bark, leaf } as const;
+const asphalt: Shade = (x, y) =>
+  0.66 + speckle(x, y, 8) * 0.12 + speckle(x, y, 64) * 0.16 + hash(x, y, 7) * 0.1;
+
+const shades = { asphalt, brick, plank, shingle, grass, bark, leaf } as const;
 
 export type SurfaceName = keyof typeof shades;
 

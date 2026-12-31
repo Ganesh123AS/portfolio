@@ -52,3 +52,13 @@ test("offers the gun on the ground", async () => {
   await userEvent.click(screen.getByRole("button", { name: /Take AWM/ }));
   expect(onAsk).toHaveBeenCalledWith("take");
 });
+
+test("offers a vehicle, then shows its speed and how to get off", async () => {
+  const onAsk = vi.fn<(wish: Wish) => void>();
+  show({ nearVehicle: "car" }, onAsk);
+  await userEvent.click(screen.getByRole("button", { name: /Drive the car/ }));
+  expect(onAsk).toHaveBeenCalledWith("ride");
+  show({ riding: "bicycle", speed: 32 }, onAsk);
+  expect(screen.getByText("32 km/h")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Get off/ })).toBeInTheDocument();
+});

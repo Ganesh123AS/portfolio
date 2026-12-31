@@ -9,8 +9,10 @@ import {
   eye,
   type Soldier,
   type Orders,
+  type Vehicle,
   endTime,
 } from "./battle-state";
+import { keepFromCars } from "./battle-vehicles";
 import { fullLife } from "./life";
 
 const soldierRadius = 0.45;
@@ -23,24 +25,30 @@ const houseLootBack = 40;
 
 const lootReach = 1.4;
 
+const seats = {
+  car: { back: 7.4, up: 1.5 },
+  bicycle: { back: 4.4, up: 0.6 },
+} as const;
+
 export function turnPlayer(game: BattleGame, yaw: number, pitch: number): void {
   if (game.player.life === 0) return;
   game.player.yaw += yaw;
   game.pitch = Math.min(highestPitch, Math.max(-highestPitch, game.pitch + pitch));
 }
 
-export function placeCamera({ player, pitch, camera, isAiming, zoom }: BattleGame): void {
+export function placeCamera({ player, pitch, camera, isAiming, zoom, riding }: BattleGame): void {
   if (zoom >= scopedFrom) {
     camera.x = player.x;
     camera.y = headHeight;
     camera.z = player.z;
     return;
   }
-  const back = isAiming ? 1.7 : 3.3;
-  const side = isAiming ? 0.55 : 0.7;
+  const seat = riding && seats[riding.kind];
+  const back = seat?.back ?? (isAiming ? 1.7 : 3.3);
+  const side = seat ? 0 : isAiming ? 0.55 : 0.7;
   lookAlong(player.yaw, pitch);
   const awayX = Math.cos(player.yaw) * side - way.x * back;
-  const awayY = 0.3 - way.y * back;
+  const awayY = (seat?.up ?? 0.3) - way.y * back;
   const awayZ = -Math.sin(player.yaw) * side - way.z * back;
   eye.x = player.x;
   eye.y = headHeight;
@@ -54,15 +62,21 @@ export function placeCamera({ player, pitch, camera, isAiming, zoom }: BattleGam
   camera.z = eye.z + awayZ * share;
 }
 
-export function walk(soldier: Soldier, moveX: number, moveZ: number): void {
+export function walk(
+  soldier: Soldier,
+  moveX: number,
+  moveZ: number,
+  vehicles: readonly Vehicle[],
+): void {
   soldier.x += moveX;
   soldier.z += moveZ;
   soldier.stride += Math.hypot(moveX, moveZ) * 2.1;
+  keepFromCars(soldier, soldierRadius, vehicles);
   keepClear(soldier, soldierRadius);
 }
 
 export function movePlayer(
-  { player, isAiming }: BattleGame,
+  { player, isAiming, vehicles }: BattleGame,
   { moveX, moveY }: Orders,
   seconds: number,
 ): void {
@@ -71,7 +85,7 @@ export function movePlayer(
   if (!player.isMoving) return;
   const step = ((isAiming ? aimingSpeed : playerSpeed) * seconds) / Math.max(1, length);
   const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
-  walk(player, (cos * moveX - sin * moveY) * step, (-sin * moveX - cos * moveY) * step);
+  walk(player, (cos * moveX - sin * moveY) * step, (-sin * moveX - cos * moveY) * step, vehicles);
 }
 
 export function hurtPlayer(game: BattleGame, amount: number): void {

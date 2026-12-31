@@ -89,6 +89,7 @@ export const numberColors = [
 ] as const satisfies readonly NumberColor[];
 
 export const fieldColors = {
+  sky: "#A8C8E6",
   grass: "#7C9463",
   leaf: "#6F9A55",
   pine: "#4C7A5B",
@@ -102,4 +103,24 @@ export const fieldColors = {
   gunDark: "#2C3038",
   gunGrey: "#5C6470",
   gunGreen: "#64734A",
+  asphalt: "#565B66",
+  pavement: "#B4AFA4",
+  marks: "#EDE7D6",
+  post: "#3A4049",
+  tyre: "#1D2026",
+  glass: "#24384C",
+  chrome: "#C5CBD4",
+  lampLight: "#FFE7A6",
+  tailLight: "#C22A22",
 } as const;
+
+export const housePaints = ["#B98468", "#D9CDB6", "#C79F78", "#A9B3AE", "#CBB7A2"] as const;
+export const roofPaints = ["#9A5A48", "#5E6672", "#7C4B3C", "#6F6358"] as const;
+export const vehiclePaints = [
+  "#B3261E",
+  "#E4E7EC",
+  "#2F5F94",
+  "#D09A2C",
+  "#3E6E52",
+  "#343A45",
+] as const;

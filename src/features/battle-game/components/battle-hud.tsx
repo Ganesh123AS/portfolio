@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { memo, type ReactElement } from "react";
+import { memo, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type GunName, scopedFrom } from "@/core/games/battle-guns";
@@ -20,16 +20,39 @@ export interface BattleHudProps {
   readonly onAsk: (wish: Wish) => void;
 }
 
+interface OfferButtonProps {
+  readonly keyName: string;
+  readonly onPress: () => void;
+  readonly children: ReactNode;
+}
+
+const OfferButton = ({ keyName, onPress, children }: OfferButtonProps): ReactElement => (
+  <button
+    type="button"
+    className="pointer-events-auto rounded-full bg-panel px-5 py-2 font-semibold whitespace-nowrap text-on-panel"
+    onClick={onPress}
+  >
+    {children}
+    <kbd className="ml-2 rounded border px-1.5 font-mono text-sm pointer-coarse:hidden">
+      {keyName}
+    </kbd>
+  </button>
+);
+
 const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
   const { t } = useTranslation("games");
   const { guns, slot, nearGun, zoom, hits, isOutside, isReloading, left, shotsLanded } = status;
   const { lootTaken, lootLife } = status;
+  const { nearVehicle, riding, speed } = status;
+  const rideOffer = riding === undefined ? nearVehicle : "leave";
   const isScoped = zoom >= scopedFrom;
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
       {isScoped && <span data-testid="scope" className="battle-scope absolute inset-0" />}
       {hits > 0 && <span key={`hurt-${hits}`} className="battle-hurt absolute inset-0" />}
-      {!isScoped && <span className="battle-aim absolute top-1/2 left-1/2" />}
+      {!isScoped && riding === undefined && (
+        <span className="battle-aim absolute top-1/2 left-1/2" />
+      )}
       {shotsLanded > 0 && (
         <span
           key={`landed-${shotsLanded}`}
@@ -62,20 +85,40 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
           </p>
         )}
       </div>
-      {nearGun !== undefined && (
-        <button
-          type="button"
-          className="pointer-events-auto absolute bottom-1/4 left-1/2 -translate-x-1/2 rounded-full bg-panel px-5 py-2 font-semibold whitespace-nowrap text-on-panel"
-          onClick={() => {
-            onAsk("take");
-          }}
-        >
-          {t("battle.take", { gun: gunLabels[nearGun] })}
-          <kbd className="ml-2 rounded border px-1.5 font-mono text-sm pointer-coarse:hidden">
-            F
-          </kbd>
-        </button>
-      )}
+      <div
+        className={cn(
+          "absolute left-1/2 flex -translate-x-1/2 items-center gap-2",
+          riding === undefined
+            ? "bottom-1/4 flex-col"
+            : "bottom-3 pointer-coarse:top-3 pointer-coarse:bottom-auto",
+        )}
+      >
+        {riding !== undefined && (
+          <p className="rounded-lg bg-paper/80 px-3 py-1 font-display text-2xl font-bold whitespace-nowrap tabular-nums">
+            {t("battle.speed", { speed })}
+          </p>
+        )}
+        {nearGun !== undefined && (
+          <OfferButton
+            keyName="F"
+            onPress={() => {
+              onAsk("take");
+            }}
+          >
+            {t("battle.take", { gun: gunLabels[nearGun] })}
+          </OfferButton>
+        )}
+        {rideOffer !== undefined && (
+          <OfferButton
+            keyName="E"
+            onPress={() => {
+              onAsk("ride");
+            }}
+          >
+            {t(`battle.ride.${rideOffer}`)}
+          </OfferButton>
+        )}
+      </div>
       <ul
         aria-label={t("battle.guns")}
         className="absolute bottom-3 left-3 grid gap-1.5 pointer-coarse:top-3 pointer-coarse:bottom-auto"

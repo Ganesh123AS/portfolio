@@ -770,6 +770,7 @@ html[data-translating] body {
     var(--gap) 0 50% / 34% 2px,
     var(--gap) 100% 50% / 34% 2px;
   background-repeat: no-repeat;
+  filter: drop-shadow(0 0 1px var(--paper));
 }
 
 .battle-hit {

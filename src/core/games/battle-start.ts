@@ -10,6 +10,7 @@ import {
   tracerCount,
   puffCount,
 } from "./battle-state";
+import { parkVehicles } from "./battle-vehicles";
 import { openZone } from "./battle-zone";
 import { type Difficulty, type Random } from "./games";
 import { fullLife } from "./life";
@@ -100,6 +101,8 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
       })),
     ],
     guns: [loadGun("m416", firstMagazines), loadGun("s12k", firstMagazines)],
+    vehicles: parkVehicles(start),
+    riding: undefined,
     slot: 0,
     switchFor: 0,
     isScoped: false,

@@ -1,16 +1,19 @@
 import { type BattleLevel, readBattleLevel } from "./battle-levels";
 import { mapSize, canSee } from "./battle-map";
 import { hurtPlayer, walk } from "./battle-player";
-import { alertBot, addTracer } from "./battle-shooting";
+import { alertBot, addTracer, hurtBot } from "./battle-shooting";
 import {
   type Bot,
   type BattleGame,
+  type Vehicle,
+  way,
   eye,
   headHeight,
   goal,
   between,
   yawTowards,
 } from "./battle-state";
+import { keepFromCars, reachCars, vehicleRules } from "./battle-vehicles";
 import { isInZone } from "./battle-zone";
 import { type Random } from "./games";
 
@@ -19,6 +22,14 @@ const chestHeight = 1.15;
 const keepAway = 11;
 
 const shownTime = 2;
+
+const heardFrom = 26;
+
+const loudFrom = 4;
+
+const knockFrom = 6;
+
+const botRadius = 0.45;
 
 function chooseGoal(bot: Bot, game: BattleGame, hunting: number, random: Random): void {
   const { zone, player } = game;
@@ -30,7 +41,8 @@ function chooseGoal(bot: Bot, game: BattleGame, hunting: number, random: Random)
   bot.goalZ = Math.min(mapSize.halfZ, Math.max(-mapSize.halfZ, from.z + Math.sin(angle) * away));
 }
 
-function notices(bot: Bot, { player }: BattleGame, { sight }: BattleLevel): boolean {
+function notices(bot: Bot, game: BattleGame, { sight }: BattleLevel): boolean {
+  const { player } = game;
   const awayX = player.x - bot.x;
   const awayZ = player.z - bot.z;
   const distance = Math.hypot(awayX, awayZ);
@@ -39,7 +51,11 @@ function notices(bot: Bot, { player }: BattleGame, { sight }: BattleLevel): bool
   if (bot.alertFor === 0 && distance > 7 && facing < 0.35) return false;
   Object.assign(eye, { x: bot.x, y: headHeight, z: bot.z });
   Object.assign(goal, { x: player.x, y: chestHeight, z: player.z });
-  return canSee(eye, goal);
+  if (!canSee(eye, goal)) return false;
+  way.x = goal.x - eye.x;
+  way.y = goal.y - eye.y;
+  way.z = goal.z - eye.z;
+  return reachCars(game, eye, way, 1) >= 1;
 }
 
 function think(bot: Bot, game: BattleGame, level: BattleLevel, random: Random): void {
@@ -70,7 +86,9 @@ function fireBot(game: BattleGame, bot: Bot, level: BattleLevel, random: Random)
   goal.y = isHit ? chestHeight : between(0.6, 2, random);
   goal.z = player.z - Math.sin(bot.yaw) * miss;
   addTracer(game, bot, goal, true);
-  if (isHit) hurtPlayer(game, level.damage);
+  if (!isHit) return;
+  const shelter = game.riding ? vehicleRules[game.riding.kind].shelter : 1;
+  hurtPlayer(game, Math.max(1, Math.round(level.damage * shelter)));
 }
 
 function turnBot(bot: Bot, awayX: number, awayZ: number, seconds: number): void {
@@ -87,7 +105,28 @@ function moveBot(bot: Bot, game: BattleGame, level: BattleLevel, seconds: number
   const step = (level.speed * seconds) / distance;
   turnBot(bot, awayX, awayZ, seconds);
   bot.isMoving = true;
-  walk(bot, (awayX * ahead - awayZ * side) * step, (awayZ * ahead + awayX * side) * step);
+  walk(
+    bot,
+    (awayX * ahead - awayZ * side) * step,
+    (awayZ * ahead + awayX * side) * step,
+    game.vehicles,
+  );
+}
+
+export function meetBots(game: BattleGame, vehicle: Vehicle): void {
+  if (vehicle.kind !== "car") return;
+  const speed = Math.abs(vehicle.speed);
+  if (speed < loudFrom) return;
+  for (const bot of game.bots) {
+    if (bot.life === 0) continue;
+    if (Math.hypot(bot.x - vehicle.x, bot.z - vehicle.z) > heardFrom) continue;
+    alertBot(bot, game.player);
+    goal.x = bot.x;
+    goal.z = bot.z;
+    keepFromCars(goal, botRadius, [vehicle]);
+    const isTouched = goal.x !== bot.x || goal.z !== bot.z;
+    if (isTouched && speed >= knockFrom) hurtBot(game, bot, bot.life, false);
+  }
 }
 
 export function stepBots(game: BattleGame, seconds: number, random: Random): void {

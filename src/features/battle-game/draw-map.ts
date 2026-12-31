@@ -1,5 +1,6 @@
 import type { BattleGame } from "@/core/games/battle";
 import { battleMap, houses, houseSize, mapSize } from "@/core/games/battle-map";
+import { roadHalf, roads } from "@/core/games/battle-roads";
 import type { ThemeColors } from "@/shared/theme";
 
 const scale = 1.5;
@@ -39,6 +40,10 @@ function drawField(context: CanvasRenderingContext2D, colors: ThemeColors): void
   context.fillStyle = colors.surface;
   context.fillRect(0, 0, mapPixels.width, mapPixels.height);
   context.fillStyle = colors.line;
+  for (const { along, at } of roads) {
+    if (along === "x") drawBox(context, 0, at, mapSize.halfX, roadHalf);
+    else drawBox(context, at, 0, roadHalf, mapSize.halfZ);
+  }
   for (const { kind, x, z } of battleMap) {
     if (kind === "tree" || kind === "pine") drawDot(context, x, z, 3);
   }
@@ -51,9 +56,11 @@ function drawField(context: CanvasRenderingContext2D, colors: ThemeColors): void
 
 function drawMoving(
   context: CanvasRenderingContext2D,
-  { zone, player, bots, loot, left }: BattleGame,
+  { zone, player, bots, loot, left, vehicles }: BattleGame,
   colors: ThemeColors,
 ): void {
+  context.fillStyle = colors.caution;
+  for (const { kind, x, z } of vehicles) drawDot(context, x, z, kind === "car" ? 4.5 : 2.5);
   context.fillStyle = colors.engrave;
   for (const { x, z, life, isThere } of loot) {
     if (isThere && life > 0) drawDot(context, x, z, 3.5);

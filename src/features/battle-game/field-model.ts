@@ -1,5 +1,6 @@
 import {
   type BufferGeometry,
+  Color,
   CylinderGeometry,
   DoubleSide,
   InstancedMesh,
@@ -14,7 +15,7 @@ import {
 
 import { battleMap, findHouse, houses, mapSize } from "@/core/games/battle-map";
 import type { Zone } from "@/core/games/battle-zone";
-import { fieldColors, type ThemeColors } from "@/shared/theme";
+import { fieldColors, roofPaints, type ThemeColors } from "@/shared/theme";
 
 import {
   createCrates,
@@ -23,7 +24,15 @@ import {
   createRoof,
   createTimber,
   createWalls,
+  housePaint,
 } from "./house-model";
+import {
+  createAsphalt,
+  createLampLights,
+  createLampPosts,
+  createMarks,
+  createPavement,
+} from "./road-model";
 import { createBox, joinShapes } from "./shapes";
 import { createSurface } from "./surfaces";
 import { createLeaves, createNeedles, createPineTrunk, createTrunk } from "./tree-model";
@@ -69,6 +78,7 @@ export function createField(colors: ThemeColors): Field {
     grass: createSurface("grass"),
     bark: createSurface("bark"),
     leaf: createSurface("leaf"),
+    asphalt: createSurface("asphalt"),
   };
   surfaces.bark.repeat.set(2, 1);
   surfaces.leaf.repeat.set(3, 2);
@@ -81,9 +91,26 @@ export function createField(colors: ThemeColors): Field {
     new MeshLambertMaterial({ color: fieldColors.grass, map: surfaces.grass }),
   );
   const timber = new MeshLambertMaterial({ color: fieldColors.timber, map: surfaces.plank });
-  const bricks = new MeshLambertMaterial({ color: fieldColors.brick, map: surfaces.brick });
+  const bricks = new MeshLambertMaterial({ map: surfaces.brick, vertexColors: true });
   const bark = new MeshLambertMaterial({ color: fieldColors.bark, map: surfaces.bark });
+  const roadParts = [
+    new Mesh(
+      createPavement(),
+      new MeshLambertMaterial({ color: fieldColors.pavement, map: surfaces.asphalt }),
+    ),
+    new Mesh(
+      createAsphalt(),
+      new MeshLambertMaterial({ color: fieldColors.asphalt, map: surfaces.asphalt }),
+    ),
+    new Mesh(createMarks(), new MeshLambertMaterial({ color: fieldColors.marks })),
+  ];
+  const flat = [ground, ...roadParts];
+  const lights = new Mesh(
+    createLampLights(),
+    new MeshBasicMaterial({ color: fieldColors.lampLight }),
+  );
   const still = [
+    new Mesh(createLampPosts(), new MeshLambertMaterial({ color: fieldColors.post })),
     new Mesh(createWalls(), bricks),
     new Mesh(createTimber(), timber),
     new Mesh(createFence(), timber),
@@ -99,10 +126,19 @@ export function createField(colors: ThemeColors): Field {
 
   const roofs = new InstancedMesh(
     createRoof(),
-    new MeshLambertMaterial({ color: fieldColors.roof, map: surfaces.shingle }),
+    new MeshLambertMaterial({ map: surfaces.shingle }),
     houses.length,
   );
-  const gables = new InstancedMesh(createGables(), bricks, houses.length);
+  const gables = new InstancedMesh(
+    createGables(),
+    new MeshLambertMaterial({ map: surfaces.brick }),
+    houses.length,
+  );
+  const color = new Color();
+  houses.forEach((_, index) => {
+    roofs.setColorAt(index, color.set(roofPaints[index % roofPaints.length] ?? roofPaints[0]));
+    gables.setColorAt(index, color.set(housePaint(index)));
+  });
 
   const plant = (
     kind: "tree" | "pine",
@@ -146,9 +182,13 @@ export function createField(colors: ThemeColors): Field {
   );
 
   const solid = [...still, roofs, gables, ...trees];
-  for (const mesh of [ground, ...solid]) {
+  for (const mesh of flat) {
     mesh.receiveShadow = true;
-    mesh.castShadow = mesh !== ground;
+    mesh.matrixAutoUpdate = false;
+  }
+  for (const mesh of solid) {
+    mesh.receiveShadow = true;
+    mesh.castShadow = true;
     mesh.matrixAutoUpdate = false;
   }
 
@@ -168,7 +208,7 @@ export function createField(colors: ThemeColors): Field {
   });
 
   return {
-    parts: [ground, ...solid, wall],
+    parts: [...flat, ...solid, lights, wall],
     showZone: ({ x, z, radius }) => {
       wall.position.set(x, 0, z);
       wall.scale.set(radius, 1, radius);
@@ -182,7 +222,7 @@ export function createField(colors: ThemeColors): Field {
     },
     dispose: () => {
       for (const mesh of [roofs, gables, ...trees]) mesh.dispose();
-      for (const mesh of [ground, ...solid, wall]) {
+      for (const mesh of [...flat, ...solid, lights, wall]) {
         mesh.geometry.dispose();
         for (const material of [mesh.material].flat()) material.dispose();
       }

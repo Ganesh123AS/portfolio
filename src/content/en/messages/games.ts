@@ -55,10 +55,12 @@ export const games = {
     power: "Power",
   },
   battle: {
-    board: "An open field with ruined houses, trees and twenty armed bots",
+    board: "A small town with roads, houses, cars, bicycles and twenty armed bots",
     left: "Left",
     guns: "Your two guns",
     take: "Take {{gun}}",
+    ride: { car: "Drive the car", bicycle: "Ride the bicycle", leave: "Get off" },
+    speed: "{{speed}} km/h",
     scope: "Scope and zoom",
     switch: "Switch gun",
     reloading: "Reloading",

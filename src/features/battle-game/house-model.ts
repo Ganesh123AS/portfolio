@@ -1,6 +1,7 @@
-import { type BufferGeometry, Float32BufferAttribute, PlaneGeometry } from "three";
+import { type BufferGeometry, Color, Float32BufferAttribute, PlaneGeometry } from "three";
 
-import { battleMap, houses, houseSize } from "@/core/games/battle-map";
+import { battleMap, findHouse, houses, houseSize } from "@/core/games/battle-map";
+import { housePaints } from "@/shared/theme";
 
 import { createBox, joinShapes } from "./shapes";
 
@@ -10,12 +11,24 @@ const eaves = 0.55;
 const slope = Math.hypot(deep + eaves, roofRise);
 const tilt = Math.atan2(roofRise, deep + eaves);
 
+export const housePaint = (house: number): string =>
+  housePaints[house % housePaints.length] ?? housePaints[0];
+
+function tint(shape: BufferGeometry, color: Color): BufferGeometry {
+  const { count } = shape.getAttribute("position");
+  const colors = Array.from({ length: count }, () => color.toArray()).flat();
+  return shape.setAttribute("color", new Float32BufferAttribute(colors, 3));
+}
+
 export function createWalls(): BufferGeometry {
   return joinShapes(
     battleMap
       .filter(({ kind }) => kind === "wall")
       .map(({ x, z, halfWidth, halfDepth, bottom, top }) =>
-        createBox(halfWidth * 2, top - bottom, halfDepth * 2).translate(x, (bottom + top) / 2, z),
+        tint(
+          createBox(halfWidth * 2, top - bottom, halfDepth * 2).translate(x, (bottom + top) / 2, z),
+          new Color(housePaint(findHouse(x, z, 0.5))),
+        ),
       ),
   );
 }

@@ -15,6 +15,7 @@ import {
   between,
   highestPitch,
 } from "./battle-state";
+import { reachCars } from "./battle-vehicles";
 import { type Random } from "./games";
 
 export const tracerTime = 0.09;
@@ -75,7 +76,9 @@ function reachCircle(awayX: number, awayZ: number, ray: Point, radius: number): 
 }
 
 function findTarget(game: BattleGame, from: Point, ray: Point, nearest: number): Aim {
-  const aim: Aim = { bot: undefined, distance: castRay(from, ray, range), isHead: false };
+  const wall = castRay(from, ray, range);
+  const car = reachCars(game, from, ray, wall);
+  const aim: Aim = { bot: undefined, distance: car < nearest ? wall : car, isHead: false };
   const help = game.isTouch ? touchHelp : 0;
   for (const bot of game.bots) {
     if (bot.life === 0) continue;
@@ -100,9 +103,8 @@ export function alertBot(bot: Bot, { x, z }: Soldier): void {
   bot.goalZ = z;
 }
 
-function hurtBot(game: BattleGame, bot: Bot, isHead: boolean): void {
-  const { head, body } = readRules(game);
-  bot.life = Math.max(0, bot.life - (isHead ? head : body));
+export function hurtBot(game: BattleGame, bot: Bot, damage: number, isHead: boolean): void {
+  bot.life = Math.max(0, bot.life - damage);
   game.shotsLanded += 1;
   alertBot(bot, game.player);
   if (bot.life > 0) return;
@@ -150,7 +152,9 @@ function firePlayer(game: BattleGame, random: Random): void {
     addTracer(game, player, goal, false);
     if (aim.distance >= rules.range) continue;
     addPuff(game, goal);
-    if (aim.bot !== undefined) hurtBot(game, aim.bot, aim.isHead);
+    if (aim.bot !== undefined) {
+      hurtBot(game, aim.bot, aim.isHead ? rules.head : rules.body, aim.isHead);
+    }
   }
   game.pitch = Math.min(highestPitch, game.pitch + rules.kick * (game.isAiming ? 0.5 : 1));
   for (const bot of bots) {

@@ -1,11 +1,14 @@
 export {
   defaultTheme,
   fieldColors,
+  housePaints,
   numberColors,
+  roofPaints,
   type ThemeColors,
   type ThemeName,
   themeNames,
   themes,
+  vehiclePaints,
 } from "./colors";
 export { introScript } from "./intro-script";
 export { readNumberColor } from "./number-colors";

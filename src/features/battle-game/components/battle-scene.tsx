@@ -5,6 +5,7 @@ import {
   changeZoom,
   moveScope,
   reloadGun,
+  ride,
   stepBattle,
   switchGun,
   takeGun,
@@ -33,6 +34,7 @@ const answers: Readonly<Record<Wish, (game: BattleGame) => void>> = {
     switchGun(game, 1);
   },
   take: takeGun,
+  ride,
   scope: moveScope,
   closer: (game) => {
     changeZoom(game, 1);

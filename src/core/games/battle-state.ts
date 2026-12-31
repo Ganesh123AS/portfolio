@@ -49,6 +49,16 @@ export interface Loot extends Spot {
   backIn: number;
 }
 
+export type VehicleKind = "car" | "bicycle";
+
+export interface Vehicle extends Spot {
+  readonly kind: VehicleKind;
+  yaw: number;
+  speed: number;
+  steer: number;
+  travelled: number;
+}
+
 export interface BattleGame {
   readonly difficulty: Difficulty;
   readonly player: Soldier;
@@ -59,6 +69,8 @@ export interface BattleGame {
   readonly puffs: readonly Puff[];
   readonly loot: readonly Loot[];
   readonly groundGuns: readonly GroundGun[];
+  readonly vehicles: readonly Vehicle[];
+  riding: Vehicle | undefined;
   readonly guns: [CarriedGun, CarriedGun];
   slot: 0 | 1;
   switchFor: number;

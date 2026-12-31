@@ -117,6 +117,13 @@ test("answers the wishes of the player once", () => {
   expect(game.current.zoom).toBe(1.4);
 });
 
+test("rides the bicycle that waits at the start", () => {
+  const { frames, game } = setUp(true, { wishes: ["ride"], held: new Set(["KeyW"]) });
+  frames.run(20);
+  expect(game.current.riding?.kind).toBe("bicycle");
+  expect(game.current.riding?.speed).toBeGreaterThan(0);
+});
+
 test("stands still while the game is paused", () => {
   const { frames, game, onChange } = setUp(false, { held: new Set(["KeyW"]) });
   const { x, z } = game.current.player;

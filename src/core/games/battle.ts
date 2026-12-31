@@ -1,9 +1,10 @@
-import { stepBots } from "./battle-bots";
+import { meetBots, stepBots } from "./battle-bots";
 import { readRules } from "./battle-hand";
 import { botCount } from "./battle-levels";
 import { hurtPlayer, movePlayer, placeCamera, takeLoot } from "./battle-player";
 import { runGun } from "./battle-shooting";
 import { type BattleGame, type Orders } from "./battle-state";
+import { driveVehicle, leaveVehicle } from "./battle-vehicles";
 import { isInZone, shrinkZone } from "./battle-zone";
 import { type Random } from "./games";
 
@@ -19,6 +20,7 @@ export {
 } from "./battle-hand";
 export { turnPlayer } from "./battle-player";
 export { tracerTime, puffTime } from "./battle-shooting";
+export { bicycleCount, carCount, findVehicle, ride } from "./battle-vehicles";
 export { startBattle } from "./battle-start";
 export {
   type Soldier,
@@ -27,6 +29,8 @@ export {
   type Puff,
   type GroundGun,
   type Loot,
+  type Vehicle,
+  type VehicleKind,
   type BattleGame,
   type Orders,
   headHeight,
@@ -59,13 +63,22 @@ export function stepBattle(
   for (const puff of game.puffs) puff.left = Math.max(0, puff.left - seconds);
   if (game.player.life > 0) {
     game.isTouch = orders.isTouch;
-    game.isAiming = (orders.isAiming || game.isScoped) && game.reloadFor === 0;
+    const { riding } = game;
+    const isOnFoot = riding === undefined;
+    if (!isOnFoot) game.isScoped = false;
+    game.isAiming = isOnFoot && (orders.isAiming || game.isScoped) && game.reloadFor === 0;
     game.zoom = game.isAiming ? (readRules(game).scopes[game.scopeStep] ?? 1) : 1;
-    movePlayer(game, orders, seconds);
+    if (isOnFoot) {
+      movePlayer(game, orders, seconds);
+    } else {
+      driveVehicle(game, riding, orders, seconds);
+      meetBots(game, riding);
+    }
     placeCamera(game);
-    runGun(game, orders.isFiring && !game.isWon, seconds, random);
+    runGun(game, isOnFoot && orders.isFiring && !game.isWon, seconds, random);
     takeLoot(game, seconds);
   } else {
+    leaveVehicle(game);
     game.player.fallenFor += seconds;
   }
   shrinkZone(game.zone, seconds, random);
