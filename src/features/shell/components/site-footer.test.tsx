@@ -11,6 +11,10 @@ test("offers the ways to reach me and the source code", () => {
     "href",
     expect.stringMatching(/^mailto:/),
   );
+  expect(screen.getByRole("link", { name: "Open my LinkedIn" })).toHaveAttribute(
+    "href",
+    "https://www.linkedin.com/in/ganesh123as",
+  );
   expect(screen.getByRole("link", { name: "Download CV" })).toHaveAttribute("download");
   expect(screen.getByRole("link", { name: "Source code of this site" })).toBeVisible();
 });
