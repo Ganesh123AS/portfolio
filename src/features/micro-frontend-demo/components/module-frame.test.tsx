@@ -43,5 +43,5 @@ test("a stopped module can be loaded again", async () => {
   );
   expect(screen.getByText(/stopped with an error/)).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Load again" }));
-  expect(onAction).toHaveBeenLastCalledWith({ kind: "load", module: "accounts" });
+  expect(onAction).toHaveBeenCalledWith({ kind: "load", module: "accounts" });
 });

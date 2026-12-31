@@ -12,7 +12,7 @@ import {
   type Vehicle,
   endTime,
 } from "./battle-state";
-import { keepFromCars } from "./battle-vehicles";
+import { keepFromCars, reachCars } from "./battle-vehicles";
 import { fullLife } from "./life";
 
 const soldierRadius = 0.45;
@@ -36,7 +36,8 @@ export function turnPlayer(game: BattleGame, yaw: number, pitch: number): void {
   game.pitch = Math.min(highestPitch, Math.max(-highestPitch, game.pitch + pitch));
 }
 
-export function placeCamera({ player, pitch, camera, isAiming, zoom, riding }: BattleGame): void {
+export function placeCamera(game: BattleGame): void {
+  const { player, pitch, camera, isAiming, zoom, riding } = game;
   if (zoom >= scopedFrom) {
     camera.x = player.x;
     camera.y = headHeight;
@@ -56,7 +57,8 @@ export function placeCamera({ player, pitch, camera, isAiming, zoom, riding }: B
   way.x = awayX;
   way.y = awayY;
   way.z = awayZ;
-  const share = Math.max(0.05, Math.min(1, castRay(eye, way, 1.12) - 0.12));
+  const free = reachCars(game, eye, way, castRay(eye, way, 1.12));
+  const share = Math.max(0.05, Math.min(1, free - 0.12));
   camera.x = eye.x + awayX * share;
   camera.y = Math.max(0.3, eye.y + awayY * share);
   camera.z = eye.z + awayZ * share;

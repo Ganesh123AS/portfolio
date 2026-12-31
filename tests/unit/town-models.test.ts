@@ -1,7 +1,7 @@
-import { type InstancedMesh, Matrix4, Vector3 } from "three";
+import { Euler, type InstancedMesh, Matrix4, Vector3 } from "three";
 import { expect, test } from "vitest";
 
-import { carCount, ride, startBattle } from "@/core/games/battle";
+import { bicycleCount, carCount, ride, startBattle } from "@/core/games/battle";
 import {
   createAsphalt,
   createLampLights,
@@ -50,6 +50,33 @@ test("a car has the size the rules use, and its model follows the one that is dr
   expect(readX()).toBeCloseTo(car.x);
   game.riding = undefined;
   car.x += 1;
+  expect(readX()).toBeCloseTo(car.x);
+  car.x += 1;
   expect(readX()).toBeCloseTo(car.x - 1);
+  vehicles.dispose();
+});
+
+test("a bicycle stands upright again after the rider gets off in a turn", () => {
+  const vehicles = createVehicles(themes.dark);
+  const game = startBattle(() => 0.5);
+  const bicycle = game.vehicles.at(-1);
+  const frames = vehicles.parts.filter(
+    (part): part is InstancedMesh =>
+      "isInstancedMesh" in part && "count" in part && part.count === bicycleCount,
+  );
+  const [frame] = frames;
+  if (bicycle === undefined || frame === undefined) throw new Error("There is no bicycle");
+  const place = new Matrix4();
+  const readLean = (): number => {
+    vehicles.draw(game);
+    frame.getMatrixAt(bicycleCount - 1, place);
+    return new Euler(0, 0, 0, "YXZ").setFromRotationMatrix(place).z;
+  };
+  ride(game);
+  expect(game.riding).toBe(bicycle);
+  Object.assign(bicycle, { speed: 8, steer: 1 });
+  expect(readLean()).toBeGreaterThan(0.1);
+  ride(game);
+  expect(readLean()).toBeCloseTo(0);
   vehicles.dispose();
 });

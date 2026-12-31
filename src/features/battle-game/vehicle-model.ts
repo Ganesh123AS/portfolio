@@ -272,11 +272,13 @@ export function createVehicles(colors: ThemeColors): Vehicles {
   };
 
   let drawn: BattleGame | undefined;
+  let wasRiding = false;
 
   return {
     parts,
     draw: (game) => {
-      if (drawn === game && game.riding === undefined) return;
+      const isRiding = game.riding !== undefined;
+      if (drawn === game && !isRiding && !wasRiding) return;
       let cars = 0;
       let bicycles = 0;
       for (const vehicle of game.vehicles) {
@@ -290,6 +292,7 @@ export function createVehicles(colors: ThemeColors): Vehicles {
       }
       for (const mesh of parts) mesh.instanceMatrix.needsUpdate = true;
       drawn = game;
+      wasRiding = isRiding;
     },
     dispose: () => {
       disposeSwarms(parts);

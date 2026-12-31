@@ -1,6 +1,6 @@
 import { type GunName, gunNames, loadGun } from "./battle-guns";
 import { botCount } from "./battle-levels";
-import { type Spot, openSpots, houses } from "./battle-map";
+import { findHouse, type Spot, openSpots, houses } from "./battle-map";
 import { placeCamera } from "./battle-player";
 import {
   type Soldier,
@@ -28,6 +28,8 @@ const botGap = 20;
 
 const safeStart = 30;
 
+const startRoom = 3;
+
 const pickGun = (index: number): GunName => gunNames[index % gunNames.length] ?? "m416";
 
 function createSoldier({ x, z }: Readonly<Spot>, yaw: number, gun: GunName): Soldier {
@@ -49,7 +51,10 @@ function spreadBots(
 
 export function startBattle(random: Random, difficulty: Difficulty = "medium"): BattleGame {
   const spots = shuffle(openSpots, random);
-  const start = spots.find(({ z }) => Math.abs(z) > 70) ?? { x: 0, z: 112 };
+  const start = spots.find(({ x, z }) => Math.abs(z) > 70 && findHouse(x, z, startRoom) < 0) ?? {
+    x: 0,
+    z: 112,
+  };
   const places = spreadBots(spots, start);
   const game: BattleGame = {
     difficulty,

@@ -28,6 +28,14 @@ const rest: Orders = { moveX: 0, moveY: 0, isFiring: false, isAiming: false, isT
 const ahead: Orders = { ...rest, moveY: 1 };
 const middle = (): number => 0.5;
 
+function createRandom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
 function run(game: BattleGame, seconds: number, orders: Orders): void {
   for (let step = 0; step < seconds * 60; step += 1) stepBattle(game, orders, frame, middle);
 }
@@ -76,9 +84,10 @@ describe("the town", () => {
       expect([kind, spot.x, spot.z]).toEqual([kind, x, z]);
       if (kind === "car") expect(isOnRoad(x, z)).toBe(true);
     }
-    for (let share = 0; share < 1; share += 0.05) {
-      const game = startBattle(() => share);
+    for (let seed = 1; seed <= 300; seed += 1) {
+      const game = startBattle(createRandom(seed));
       expect(findVehicle(game)).toBeDefined();
+      expect(findHouse(game.player.x, game.player.z)).toBe(-1);
     }
     expect(openSpots.length).toBeGreaterThan(60);
   });
@@ -159,6 +168,19 @@ describe("riding", () => {
 });
 
 describe("a parked car", () => {
+  test("keeps the camera out", () => {
+    const { game, vehicle } = mount("car");
+    ride(game);
+    game.pitch = 0.25;
+    for (let away = 2.7; away < 5.5; away += 0.1) {
+      Object.assign(game.player, { x: vehicle.x, z: vehicle.z - away, yaw: 0 });
+      stepBattle(game, rest, 0, middle);
+      const { x, y, z } = game.camera;
+      const isInside = Math.abs(x - vehicle.x) < 0.9 && Math.abs(z - vehicle.z) < 2.1 && y < 1.4;
+      expect(isInside).toBe(false);
+    }
+  });
+
   test("stops bullets and walkers, but not its own driver", () => {
     const { game, vehicle } = mount("car");
     vehicle.yaw = 0.7;

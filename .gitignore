@@ -6,7 +6,6 @@ next-env.d.ts
 .wrangler/
 *.tsbuildinfo
 coverage/
-playwright-report/
 test-results/
 .env
 .env.*

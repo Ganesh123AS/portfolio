@@ -31,15 +31,7 @@ const noComments: Rule.RuleModule = {
 };
 
 export default defineConfig(
-  globalIgnores([
-    "out",
-    ".next",
-    "next-env.d.ts",
-    ".wrangler",
-    "playwright-report",
-    "test-results",
-    "coverage",
-  ]),
+  globalIgnores(["out", ".next", "next-env.d.ts", ".wrangler", "test-results", "coverage"]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   reactHooks.configs.flat.recommended,
