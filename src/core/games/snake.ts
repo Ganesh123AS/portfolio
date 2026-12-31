@@ -1,8 +1,20 @@
-import type { Direction, Random } from "./games";
+import type { Difficulty, Direction, Random } from "./games";
 
 export const fieldSize = 18;
 
+interface SnakePace {
+  readonly start: number;
+  readonly fastest: number;
+}
+
+const paces: Readonly<Record<Difficulty, SnakePace>> = {
+  easy: { start: 0.2, fastest: 0.1 },
+  medium: { start: 0.15, fastest: 0.065 },
+  hard: { start: 0.105, fastest: 0.05 },
+};
+
 export interface SnakeGame {
+  readonly difficulty: Difficulty;
   readonly body: number[];
   readonly taken: Uint8Array;
   readonly turns: Direction[];
@@ -30,12 +42,13 @@ function placeFood(game: SnakeGame, random: Random): number {
   return -1;
 }
 
-export function startSnake(random: Random): SnakeGame {
+export function startSnake(random: Random, difficulty: Difficulty = "medium"): SnakeGame {
   const middle = Math.floor(fieldSize / 2) * fieldSize + 5;
   const body = [middle, middle - 1, middle - 2];
   const taken = new Uint8Array(fieldSize ** 2);
   for (const cell of body) taken[cell] = 1;
   const game: SnakeGame = {
+    difficulty,
     body,
     taken,
     turns: [],
@@ -84,6 +97,7 @@ export function stepSnake(game: SnakeGame, random: Random): void {
   game.isOver = game.food === -1;
 }
 
-export function secondsPerStep({ score }: SnakeGame): number {
-  return Math.max(0.065, 0.15 - score * 0.0005);
+export function secondsPerStep({ difficulty, score }: SnakeGame): number {
+  const { start, fastest } = paces[difficulty];
+  return Math.max(fastest, start - score * 0.0005);
 }

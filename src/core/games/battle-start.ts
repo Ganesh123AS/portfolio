@@ -11,7 +11,7 @@ import {
   puffCount,
 } from "./battle-state";
 import { openZone } from "./battle-zone";
-import { type Random } from "./games";
+import { type Difficulty, type Random } from "./games";
 import { fullLife } from "./life";
 import { shuffle } from "./shuffle";
 
@@ -46,11 +46,12 @@ function spreadBots(
   return [...chosen, ...others].slice(0, botCount);
 }
 
-export function startBattle(random: Random): BattleGame {
+export function startBattle(random: Random, difficulty: Difficulty = "medium"): BattleGame {
   const spots = shuffle(openSpots, random);
   const start = spots.find(({ z }) => Math.abs(z) > 70) ?? { x: 0, z: 112 };
   const places = spreadBots(spots, start);
   const game: BattleGame = {
+    difficulty,
     player: createSoldier(start, yawTowards(-start.x, -start.z), "m416"),
     bots: places.map((spot, index) => ({
       ...createSoldier(spot, random() * Math.PI * 2, pickGun(index)),

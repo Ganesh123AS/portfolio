@@ -1,4 +1,4 @@
-import { type Random } from "./games";
+import { type Difficulty, type Random } from "./games";
 
 export const flight = {
   halfWidth: 7,
@@ -25,6 +25,7 @@ export interface Swarm {
 }
 
 export interface SkyGame {
+  readonly difficulty: Difficulty;
   readonly rocks: Swarm;
   readonly rockHealth: Float32Array;
   readonly rockDrift: Float32Array;

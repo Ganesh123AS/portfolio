@@ -3,7 +3,7 @@ import type { GamesContent } from "@/core/content/types";
 export const games: GamesContent = {
   heading: "Choose a game",
   intro:
-    "Seven games: the 3D battle and the 3D flight first, then from simple to advanced. Each one loads only when you open it, and your best score stays in your browser.",
+    "Seven games: the 3D battle and the 3D flight first, then from simple to advanced. Choose easy, medium or hard before you play. Each game loads only when you open it, and your best score in each mode stays in your browser.",
   games: [
     {
       slug: "last-standing",
@@ -34,7 +34,7 @@ export const games: GamesContent = {
       name: "Tic-tac-toe",
       level: "easy",
       summary: "Three in a row against the computer.",
-      how: "You are X and you start. Get three in a row, a column or a diagonal. Turn on the unbeatable computer if it feels too easy: it looks at every possible move.",
+      how: "You are X and you start. Get three in a row, a column or a diagonal. On easy the computer often slips, on medium only sometimes. On hard it looks at every possible move and cannot be beaten.",
       search: {
         title: "Play Tic-Tac-Toe in React | Ganesh Bhatt",
         description:
@@ -46,7 +46,7 @@ export const games: GamesContent = {
       name: "Memory match",
       level: "easy",
       summary: "Find the eight pairs in as few turns as you can.",
-      how: "Turn over two cards at a time. Matching cards stay open. Eight turns is a perfect game of 100 points, and each extra turn costs five.",
+      how: "Turn over two cards at a time. Matching cards stay open. Eight turns is a perfect game of 100 points, and each extra turn costs three on easy, five on medium and eight on hard. The harder the mode, the sooner a wrong pair closes.",
       search: {
         title: "Memory Match Card Game in React | Ganesh Bhatt",
         description:
@@ -82,7 +82,7 @@ export const games: GamesContent = {
       name: "Brick breaker",
       level: "advanced",
       summary: "Keep the ball up and clear every level.",
-      how: "Move with the mouse, your finger or the arrow keys. Click, tap or press Space to serve. Pale bricks need two hits, and each level is faster. You have three lives.",
+      how: "Move with the mouse, your finger or the arrow keys. Click, tap or press Space to serve. Pale bricks need two hits, and each level is faster. You have five lives on easy, three on medium and two on hard.",
       search: {
         title: "Brick Breaker Game in React and Canvas | Ganesh Bhatt",
         description:

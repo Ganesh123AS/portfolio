@@ -1,7 +1,7 @@
 import { type GunName, type CarriedGun } from "./battle-guns";
 import { type Spot, type Point } from "./battle-map";
 import { type Zone } from "./battle-zone";
-import { type Random } from "./games";
+import { type Difficulty, type Random } from "./games";
 
 export interface Soldier extends Spot {
   yaw: number;
@@ -50,6 +50,7 @@ export interface Loot extends Spot {
 }
 
 export interface BattleGame {
+  readonly difficulty: Difficulty;
   readonly player: Soldier;
   readonly bots: readonly Bot[];
   readonly zone: Zone;

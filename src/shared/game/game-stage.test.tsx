@@ -4,12 +4,13 @@ import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 
+import type { Difficulty } from "@/core/games/games";
 import { renderOnSite } from "@tests/support/render-on-site";
 
 import { GameCounter, GameStage } from "./game-stage";
 import { useGameSession } from "./use-game-session";
 
-const onStart = vi.fn<() => void>();
+const onStart = vi.fn<(difficulty: Difficulty) => void>();
 
 const SampleGame = (): ReactElement => {
   const session = useGameSession("snake", onStart);
@@ -30,8 +31,9 @@ const SampleGame = (): ReactElement => {
 test("plays, pauses, ends and keeps the best score for the next visit", async () => {
   const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
   const { unmount } = renderOnSite(<SampleGame />);
+  await userEvent.click(screen.getByRole("button", { name: "Medium" }));
   await userEvent.click(screen.getByRole("button", { name: "Play" }));
-  expect(onStart).toHaveBeenCalledOnce();
+  expect(onStart).toHaveBeenCalledExactlyOnceWith("medium");
   expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
 
   await userEvent.click(screen.getByRole("button", { name: "Pause" }));
@@ -49,8 +51,28 @@ test("plays, pauses, ends and keeps the best score for the next visit", async ()
   expect(screen.getByText("Score").nextElementSibling).toHaveTextContent("0");
 });
 
+test("Play waits for a mode, and each mode keeps its own best score", async () => {
+  renderOnSite(<SampleGame />);
+  const best = (): HTMLElement | null => screen.getByText("Best").parentElement;
+  expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
+  await userEvent.click(screen.getByRole("button", { name: "Hard" }));
+  expect(screen.getByRole("button", { name: "Hard" })).toHaveAttribute("aria-pressed", "true");
+  expect(best()).toHaveTextContent("Best0");
+  await userEvent.click(screen.getByRole("button", { name: "Play" }));
+  expect(onStart).toHaveBeenLastCalledWith("hard");
+  expect(screen.queryByRole("button", { name: "Easy" })).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Finish" }));
+  expect(best()).toHaveTextContent("Best1,250");
+  await userEvent.click(screen.getByRole("button", { name: "Easy" }));
+  expect(best()).toHaveTextContent("Best0");
+  await userEvent.click(screen.getByRole("button", { name: "Play again" }));
+  expect(onStart).toHaveBeenLastCalledWith("easy");
+});
+
 test("pauses by itself when the visitor leaves the tab", async () => {
   renderOnSite(<SampleGame />);
+  await userEvent.click(screen.getByRole("button", { name: "Medium" }));
   await userEvent.click(screen.getByRole("button", { name: "Play" }));
   const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
   fireEvent(document, new Event("visibilitychange"));

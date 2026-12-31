@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import {
   type BrickGame,
+  brickRules,
   court,
   movePaddle,
   serveBall,
@@ -24,10 +25,11 @@ export const BrickBreaker = (): ReactElement => {
   const drawnPaddle = useRef<number>(-1);
   const [lives, setLives] = useState<number>(3);
   const [level, setLevel] = useState<number>(1);
-  const session = useGameSession("brick-breaker", () => {
-    game.current = startBricks();
+  const session = useGameSession("brick-breaker", (difficulty) => {
+    game.current = startBricks(difficulty);
     waited.current = 0;
   });
+  const livesToStart = brickRules[session.difficulty ?? "medium"].lives;
   const isPlaying = session.phase === "playing";
   const steering = useSteering(isPlaying);
 
@@ -74,7 +76,10 @@ export const BrickBreaker = (): ReactElement => {
       status={
         <>
           <GameCounter label={t("bricks.level")} value={level} />
-          <GameCounter label={t("bricks.lives")} value={lives} />
+          <GameCounter
+            label={t("bricks.lives")}
+            value={session.phase === "ready" ? livesToStart : lives}
+          />
         </>
       }
     >

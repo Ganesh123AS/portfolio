@@ -91,7 +91,7 @@ function moveBot(bot: Bot, game: BattleGame, level: BattleLevel, seconds: number
 }
 
 export function stepBots(game: BattleGame, seconds: number, random: Random): void {
-  const level = readBattleLevel(game.left);
+  const level = readBattleLevel(game.left, game.difficulty);
   let attacking = 0;
   for (const bot of game.bots) {
     bot.shownFor = Math.max(0, bot.shownFor - seconds);

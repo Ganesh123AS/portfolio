@@ -1,29 +1,32 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-import type { GameId } from "@/core/games/games";
+import type { Difficulty, GameId } from "@/core/games/games";
 
 const listeners = new Set<() => void>();
-const scoresOfThisVisit = new Map<GameId, number>();
+const scoresOfThisVisit = new Map<string, number>();
 
-const toKey = (id: GameId): string => `best-score:${id}`;
+const toKey = (id: GameId, difficulty: Difficulty): string =>
+  difficulty === "medium" ? `best-score:${id}` : `best-score:${id}:${difficulty}`;
 
-export function readBestScore(id: GameId): number {
-  const visit = scoresOfThisVisit.get(id) ?? 0;
+export function readBestScore(id: GameId, difficulty: Difficulty): number {
+  const key = toKey(id, difficulty);
+  const visit = scoresOfThisVisit.get(key) ?? 0;
   try {
-    const saved = Number(localStorage.getItem(toKey(id)));
+    const saved = Number(localStorage.getItem(key));
     return Number.isFinite(saved) ? Math.max(saved, visit) : visit;
   } catch {
     return visit;
   }
 }
 
-export function saveBestScore(id: GameId, score: number): void {
-  if (score <= readBestScore(id)) return;
-  scoresOfThisVisit.set(id, score);
+export function saveBestScore(id: GameId, difficulty: Difficulty, score: number): void {
+  if (score <= readBestScore(id, difficulty)) return;
+  const key = toKey(id, difficulty);
+  scoresOfThisVisit.set(key, score);
   try {
-    localStorage.setItem(toKey(id), String(score));
+    localStorage.setItem(key, String(score));
   } catch {
-    scoresOfThisVisit.set(id, score);
+    scoresOfThisVisit.set(key, score);
   }
   for (const listener of listeners) listener();
 }
@@ -37,7 +40,7 @@ function subscribe(listener: () => void): () => void {
 
 const readAtBuild = (): number => 0;
 
-export function useBestScore(id: GameId): number {
-  const read = useCallback(() => readBestScore(id), [id]);
+export function useBestScore(id: GameId, difficulty: Difficulty): number {
+  const read = useCallback(() => readBestScore(id, difficulty), [id, difficulty]);
   return useSyncExternalStore(subscribe, read, readAtBuild);
 }

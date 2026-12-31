@@ -15,6 +15,7 @@ vi.mock("./battle-scene", () => ({ default: (props: BattleSceneProps) => scene(p
 const startGame = async (): Promise<BattleSceneProps> => {
   scene.mockReturnValue(<p>Live scene</p>);
   renderOnSite(<Battle />);
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   await screen.findByText("Live scene");
   const props = scene.mock.lastCall?.[0];
@@ -81,6 +82,7 @@ test("says so when the browser cannot show 3D", async () => {
     throw new Error("No WebGL");
   });
   renderOnSite(<Battle />);
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   expect(await screen.findByText(/cannot show 3D/)).toBeInTheDocument();
 });

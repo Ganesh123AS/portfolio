@@ -17,6 +17,7 @@ import {
   dealCards,
   hideCards,
   isComplete,
+  memoryRules,
   type MemoryGame,
   openCard,
   scoreTurns,
@@ -39,15 +40,15 @@ const pictures: readonly Picture[] = [
   { name: "terminal", Icon: Terminal },
 ];
 
-const lookingTime = 850;
 const inOrder = (): number => 0;
 
 export const MemoryMatch = (): ReactElement => {
   const { t } = useTranslation("games");
   const [game, setGame] = useState<MemoryGame>(() => dealCards(inOrder));
-  const session = useGameSession("memory-match", () => {
-    setGame(dealCards(Math.random));
+  const session = useGameSession("memory-match", (difficulty) => {
+    setGame(dealCards(Math.random, difficulty));
   });
+  const { lookingTime } = memoryRules[game.difficulty];
   const isLooking = game.open.length === 2;
 
   useEffect(() => {
@@ -58,12 +59,12 @@ export const MemoryMatch = (): ReactElement => {
     return () => {
       clearTimeout(timer);
     };
-  }, [isLooking]);
+  }, [isLooking, lookingTime]);
 
   const turnCard = (card: number): void => {
     const next = openCard(game, card);
     setGame(next);
-    if (isComplete(next)) session.finish(scoreTurns(next.turns));
+    if (isComplete(next)) session.finish(scoreTurns(next.turns, next.difficulty));
   };
 
   return (

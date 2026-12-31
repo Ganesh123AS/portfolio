@@ -16,8 +16,8 @@ export const Snake = (): ReactElement => {
   const { t } = useTranslation("games");
   const game = useRef<SnakeGame>(null);
   const waited = useRef<number>(0);
-  const session = useGameSession("snake", () => {
-    game.current = startSnake(Math.random);
+  const session = useGameSession("snake", (difficulty) => {
+    game.current = startSnake(Math.random, difficulty);
     waited.current = 0;
   });
   const isPlaying = session.phase === "playing";

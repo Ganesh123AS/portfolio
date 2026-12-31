@@ -1,4 +1,4 @@
-import { type Random } from "./games";
+import { type Difficulty, type Random } from "./games";
 import { fullLife } from "./life";
 import { readLevel } from "./sky-levels";
 import { placeRock, moveRocks, moveBlackRocks } from "./sky-rocks";
@@ -12,9 +12,10 @@ export { flight, skyLimits, type Swarm, type SkyGame } from "./sky-state";
 
 const firstBlackRockAt = 180;
 
-export function startFlight(random: Random): SkyGame {
-  const level = readLevel(0);
+export function startFlight(random: Random, difficulty: Difficulty = "medium"): SkyGame {
+  const level = readLevel(0, difficulty);
   const game: SkyGame = {
+    difficulty,
     rocks: createSwarm(flight.rockCount),
     rockHealth: new Float32Array(flight.rockCount),
     rockDrift: new Float32Array(flight.rockCount),
@@ -66,7 +67,7 @@ export function scoreFlight({ distance, bonus }: SkyGame): number {
 
 export function stepFlight(game: SkyGame, seconds: number, random: Random): void {
   if (game.isOver) return;
-  const level = readLevel(scoreFlight(game));
+  const level = readLevel(scoreFlight(game), game.difficulty);
   const travelled = flightSpeed(game) * seconds;
   const follow = 1 - Math.exp(-(8 + game.power * 0.6) * seconds);
   game.distance += travelled;

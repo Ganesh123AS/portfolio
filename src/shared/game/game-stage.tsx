@@ -1,8 +1,9 @@
 import { cn } from "cn";
 import { Pause, Play, RotateCcw, Trophy } from "lucide-react";
-import { type ReactElement, type ReactNode, useRef } from "react";
+import { type ReactElement, type ReactNode, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
+import { difficulties } from "@/core/games/games";
 import { Button } from "@/shared/ui/button";
 
 import type { GameSession } from "./use-game-session";
@@ -47,10 +48,11 @@ export const GameStage = ({
   children,
 }: GameStageProps): ReactElement => {
   const { t } = useTranslation("games");
+  const modeId = useId();
   const isReady = useIsReady();
   const stage = useRef<HTMLDivElement>(null);
   const whole = useRef<HTMLDivElement>(null);
-  const { phase, score, best, play, pause } = session;
+  const { phase, score, best, difficulty, choose, play, pause } = session;
   const labels = { ready: "play", paused: "resume", over: "again" } as const;
 
   return (
@@ -90,9 +92,35 @@ export const GameStage = ({
             <p role="status" className="font-display text-3xl font-bold text-balance empty:hidden">
               {phase === "over" ? (message ?? t("over")) : phase === "paused" ? t("paused") : ""}
             </p>
+            {phase !== "paused" && (
+              <div
+                role="group"
+                aria-labelledby={modeId}
+                className="grid justify-items-center gap-3"
+              >
+                <p id={modeId} className="text-lg font-semibold">
+                  {t("mode")}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {difficulties.map((mode) => (
+                    <Button
+                      key={mode}
+                      variant={mode === difficulty ? "default" : "outline"}
+                      aria-pressed={mode === difficulty}
+                      disabled={!isReady}
+                      onClick={() => {
+                        choose(mode);
+                      }}
+                    >
+                      {t(`modes.${mode}`)}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
             <Button
               size="lg"
-              disabled={!isReady}
+              disabled={!isReady || difficulty === undefined}
               className="h-16 px-9 text-xl"
               onClick={() => {
                 play();

@@ -1,4 +1,5 @@
 import { type Random } from "./games";
+import { skyRules } from "./sky-levels";
 import { type SkyGame, flight, skyLimits, type Swarm } from "./sky-state";
 
 const damagePerSize = 14;
@@ -84,7 +85,10 @@ export function moveDrops(game: SkyGame, travelled: number): void {
 
 export function hurtShip(game: SkyGame, rockSize: number, random: Random): void {
   if (game.life === 0 || game.safeFor > 0) return;
-  const damage = Math.min(game.life, Math.round(rockSize * damagePerSize));
+  const damage = Math.min(
+    game.life,
+    Math.round(rockSize * damagePerSize * skyRules[game.difficulty].damage),
+  );
   game.life -= damage;
   game.lastDamage = damage;
   game.hits += 1;

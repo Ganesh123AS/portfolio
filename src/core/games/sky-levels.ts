@@ -1,3 +1,5 @@
+import type { Difficulty } from "./games";
+
 export interface SkyLevel {
   readonly rocks: number;
   readonly toughness: number;
@@ -18,10 +20,35 @@ export const skyLevels = [
   { rocks: 60, toughness: 4.5, aimed: 0.36, drifting: 0.5, blackRockEvery: 50, dropShare: 0.16 },
 ] as const satisfies readonly SkyLevel[];
 
+export interface SkyRules {
+  readonly toughness: number;
+  readonly aimed: number;
+  readonly damage: number;
+}
+
+export const skyRules: Readonly<Record<Difficulty, SkyRules>> = {
+  easy: { toughness: 0.7, aimed: 0.6, damage: 0.6 },
+  medium: { toughness: 1, aimed: 1, damage: 1 },
+  hard: { toughness: 1.4, aimed: 1.6, damage: 1.5 },
+};
+
+const planLevels = ({ toughness, aimed }: SkyRules): readonly SkyLevel[] =>
+  skyLevels.map((level) => ({
+    ...level,
+    toughness: level.toughness * toughness,
+    aimed: level.aimed * aimed,
+  }));
+
+const levelsOf: Readonly<Record<Difficulty, readonly SkyLevel[]>> = {
+  easy: planLevels(skyRules.easy),
+  medium: skyLevels,
+  hard: planLevels(skyRules.hard),
+};
+
 export function countLevel(score: number): number {
   return Math.min(skyLevels.length, 1 + Math.floor(score / pointsPerLevel));
 }
 
-export function readLevel(score: number): SkyLevel {
-  return skyLevels[countLevel(score) - 1] ?? skyLevels[0];
+export function readLevel(score: number, difficulty: Difficulty = "medium"): SkyLevel {
+  return levelsOf[difficulty][countLevel(score) - 1] ?? skyLevels[0];
 }

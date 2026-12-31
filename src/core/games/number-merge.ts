@@ -1,4 +1,4 @@
-import type { Random } from "./games";
+import type { Difficulty, Random } from "./games";
 
 export const columnCount = 5;
 export const rowCount = 6;
@@ -8,7 +8,17 @@ export const mostBonuses = 3;
 const startValues = [2, 4, 8] as const;
 const highestDrop = 64;
 const firstBonus = 6;
-const bonusEvery = 10;
+
+interface MergeRules {
+  readonly fallTime: number;
+  readonly bonusEvery: number;
+}
+
+const mergeRules: Readonly<Record<Difficulty, MergeRules>> = {
+  easy: { fallTime: 1.4, bonusEvery: 7 },
+  medium: { fallTime: 1, bonusEvery: 10 },
+  hard: { fallTime: 0.6, bonusEvery: 16 },
+};
 
 export interface Tile {
   readonly id: number;
@@ -18,6 +28,7 @@ export interface Tile {
 }
 
 export interface MergeGame {
+  readonly difficulty: Difficulty;
   readonly tiles: readonly Tile[];
   readonly fallingId: number;
   readonly falling: number;
@@ -38,8 +49,9 @@ function pickValue(tiles: readonly Tile[], random: Random): number {
   return 2 ** (1 + Math.floor(random() * choices));
 }
 
-export function startMerge(random: Random): MergeGame {
+export function startMerge(random: Random, difficulty: Difficulty = "medium"): MergeGame {
   return {
+    difficulty,
     tiles: [],
     fallingId: 1,
     falling: pickValue([], random),
@@ -74,6 +86,7 @@ export function aimAt(game: MergeGame, column: number): MergeGame {
 export function dropNumber(game: MergeGame, column: number, random: Random): MergeGame {
   if (game.isSettling || game.isOver || !canDrop(game, column)) return game;
   const drops = game.drops + 1;
+  const { bonusEvery } = mergeRules[game.difficulty];
   const isBonusDue = drops >= firstBonus && (drops - firstBonus) % bonusEvery === 0;
   const dropped: Tile = {
     id: game.fallingId,
@@ -168,8 +181,8 @@ export function spendBonus(game: MergeGame, firstId: number, secondId: number): 
   return { ...merged, bonuses: game.bonuses - 1 };
 }
 
-export function secondsToFall({ drops }: MergeGame): number {
-  return Math.max(2.4, 7 - drops * 0.05);
+export function secondsToFall({ difficulty, drops }: MergeGame): number {
+  return Math.max(2.4, 7 - drops * 0.05) * mergeRules[difficulty].fallTime;
 }
 
 export function hasReachedGoal({ tiles }: MergeGame): boolean {

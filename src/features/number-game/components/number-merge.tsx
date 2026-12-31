@@ -60,8 +60,8 @@ export const NumberMerge = (): ReactElement => {
   const [motion, setMotion] = useState<Motion>(standStill);
   const [pointed, setPointed] = useState<number>();
   const falling = useRef<HTMLSpanElement>(null);
-  const session = useGameSession("number-merge", () => {
-    setGame(startMerge(Math.random));
+  const session = useGameSession("number-merge", (difficulty) => {
+    setGame(startMerge(Math.random, difficulty));
     setIsChoosing(false);
     setChosen(undefined);
     setMotion(standStill);

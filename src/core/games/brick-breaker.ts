@@ -1,12 +1,25 @@
+import type { Difficulty } from "./games";
+
 export const court = { width: 480, height: 600 } as const;
 export const paddle = { width: 92, height: 14, top: 560 } as const;
 export const ballRadius = 8;
 export const brick = { width: 52, height: 20, gap: 6, top: 70, left: 11 } as const;
 export const brickColumns = 8;
 const brickRows = 5;
-const startLives = 3;
+
+export interface BrickRules {
+  readonly lives: number;
+  readonly speed: number;
+}
+
+export const brickRules: Readonly<Record<Difficulty, BrickRules>> = {
+  easy: { lives: 5, speed: 0.8 },
+  medium: { lives: 3, speed: 1 },
+  hard: { lives: 2, speed: 1.25 },
+};
 
 export interface BrickGame {
+  readonly difficulty: Difficulty;
   readonly bricks: Uint8Array;
   left: number;
   paddleX: number;
@@ -39,8 +52,9 @@ function holdBall(game: BrickGame): void {
   game.ballY = paddle.top - ballRadius;
 }
 
-export function startBricks(): BrickGame {
+export function startBricks(difficulty: Difficulty = "medium"): BrickGame {
   const game: BrickGame = {
+    difficulty,
     bricks: new Uint8Array(brickColumns * brickRows),
     left: 0,
     paddleX: court.width / 2,
@@ -49,7 +63,7 @@ export function startBricks(): BrickGame {
     speedX: 0,
     speedY: 0,
     level: 1,
-    lives: startLives,
+    lives: brickRules[difficulty].lives,
     score: 0,
     isServing: true,
   };
@@ -58,8 +72,8 @@ export function startBricks(): BrickGame {
   return game;
 }
 
-export function ballSpeed({ level }: BrickGame): number {
-  return Math.min(620, 360 + level * 40);
+export function ballSpeed({ difficulty, level }: BrickGame): number {
+  return Math.min(620, 360 + level * 40) * brickRules[difficulty].speed;
 }
 
 export function movePaddle(game: BrickGame, x: number): void {

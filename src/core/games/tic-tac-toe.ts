@@ -1,4 +1,10 @@
-import type { Random } from "./games";
+import type { Difficulty, Random } from "./games";
+
+export const mistakeShare: Readonly<Record<Difficulty, number>> = {
+  easy: 0.6,
+  medium: 0.25,
+  hard: 0,
+};
 
 export type Mark = "x" | "o";
 export type Board = readonly (Mark | null)[];

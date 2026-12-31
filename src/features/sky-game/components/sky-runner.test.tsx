@@ -14,6 +14,7 @@ test("loads the scene after Play and shows what happens in it", async () => {
   scene.mockReturnValue(<p>Live scene</p>);
   renderOnSite(<SkyRunner />);
   expect(screen.queryByText("Live scene")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   expect(await screen.findByText("Live scene")).toBeInTheDocument();
 
@@ -50,6 +51,7 @@ test("says so when the browser cannot show 3D", async () => {
     throw new Error("No WebGL");
   });
   renderOnSite(<SkyRunner />);
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   expect(await screen.findByText(/cannot show 3D/)).toBeInTheDocument();
 });

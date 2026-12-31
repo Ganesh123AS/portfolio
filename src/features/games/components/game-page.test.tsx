@@ -20,7 +20,6 @@ test("names the game, explains it and links back and to the source", () => {
     </GamePage>,
   );
   expect(screen.getByRole("heading", { level: 1, name: "Sample game" })).toBeVisible();
-  expect(screen.getByText("Medium")).toBeVisible();
   expect(screen.getByText("Board")).toBeVisible();
   expect(screen.getByRole("region", { name: "How to play" })).toHaveTextContent("Press a key.");
   expect(screen.getByRole("link", { name: "All games" })).toHaveAttribute("href", "/games");

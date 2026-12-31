@@ -11,6 +11,7 @@ test("runs into the wall and offers another game", () => {
   const frames = controlFrames();
   renderOnSite(<Snake />);
   expect(fill).toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   fireEvent.keyDown(window, { code: "ArrowUp" });
   frames.run(20, 50);

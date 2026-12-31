@@ -16,7 +16,7 @@ export interface GamePageProps {
 }
 
 export const GamePage = ({ game, children }: GamePageProps): ReactElement => {
-  const { t } = useTranslation(["games", "common"]);
+  const { t } = useTranslation("games");
   return (
     <article className="page pt-6 pb-14">
       <Button asChild variant="link" className="-ml-3 px-3">
@@ -25,10 +25,7 @@ export const GamePage = ({ game, children }: GamePageProps): ReactElement => {
           {t("back")}
         </Link>
       </Button>
-      <header className="mt-3 mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h1 className="section-title">{game.name}</h1>
-        <p className="text-lg text-ink-soft">{t(`common:levels.${game.level}`)}</p>
-      </header>
+      <h1 className="section-title mt-3 mb-6">{game.name}</h1>
       <div className="min-h-[32rem]">
         <ErrorBoundary>
           <Suspense fallback={<LoadingPanel label={t("loading")} className="min-h-[32rem]" />}>

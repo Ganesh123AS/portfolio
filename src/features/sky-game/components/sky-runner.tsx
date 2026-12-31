@@ -49,8 +49,8 @@ export const SkyRunner = (): ReactElement => {
   const { colors } = useTheme();
   const game = useRef<SkyGame>(null);
   const [plane, setPlane] = useState<Plane>(newPlane);
-  const session = useGameSession("sky-runner", () => {
-    game.current = startFlight(Math.random);
+  const session = useGameSession("sky-runner", (difficulty) => {
+    game.current = startFlight(Math.random, difficulty);
     setPlane(newPlane);
   });
   const isPlaying = session.phase === "playing";

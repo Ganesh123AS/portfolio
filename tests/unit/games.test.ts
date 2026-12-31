@@ -99,6 +99,7 @@ describe("tic-tac-toe", () => {
 
 describe("memory match", () => {
   const dealt: MemoryGame = {
+    difficulty: "medium",
     cards: Array.from({ length: pairCount * 2 }, (_, card) => Math.floor(card / 2)),
     open: [],
     found: new Set(),

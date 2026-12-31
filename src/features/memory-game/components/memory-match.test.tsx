@@ -12,6 +12,7 @@ const turn = (card: number): void => {
 test("shows a card, hides a wrong pair again and ends with every pair", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0);
   renderOnSite(<MemoryMatch />);
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   turn(1);
   expect(screen.getByRole("button", { name: "Card 1: code" })).toBeVisible();

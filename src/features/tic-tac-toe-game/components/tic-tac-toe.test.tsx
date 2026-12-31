@@ -12,6 +12,7 @@ const cell = (row: number, column: number): HTMLElement =>
 test("the computer answers each move, and three in a row wins", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0);
   renderOnSite(<TicTacToe />);
+  await userEvent.click(screen.getByRole("button", { name: "Easy" }));
   await userEvent.click(screen.getByRole("button", { name: "Play" }));
   await userEvent.click(cell(3, 1));
   expect(await screen.findByRole("button", { name: "Row 1, column 1: O" })).toBeVisible();
@@ -26,9 +27,9 @@ test("the computer answers each move, and three in a row wins", async () => {
   expect(screen.getAllByRole("button", { name: /empty/ })).toHaveLength(9);
 });
 
-test("the unbeatable computer takes the win it is offered", async () => {
+test("on hard the computer takes the win it is offered", async () => {
   renderOnSite(<TicTacToe />);
-  await userEvent.click(screen.getByRole("switch", { name: "Unbeatable computer" }));
+  await userEvent.click(screen.getByRole("button", { name: "Hard" }));
   await userEvent.click(screen.getByRole("button", { name: "Play" }));
   for (let turn = 0; turn < 4 && screen.queryByRole("status") === null; turn += 1) {
     const free = screen.getAllByRole("button", { name: /empty/ }).at(-1);

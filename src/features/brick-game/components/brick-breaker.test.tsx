@@ -13,6 +13,7 @@ test("serves with Space, breaks bricks and ends after three missed balls", () =>
   fakeCanvas();
   const frames = controlFrames();
   renderOnSite(<BrickBreaker />);
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   fireEvent.keyDown(window, { code: "ArrowLeft" });
   frames.run(20);

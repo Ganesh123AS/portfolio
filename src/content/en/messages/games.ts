@@ -5,6 +5,8 @@ export const games = {
   loading: "Loading the game",
   score: "Score",
   best: "Best",
+  mode: "Choose a mode",
+  modes: { easy: "Easy", medium: "Medium", hard: "Hard" },
   play: "Play",
   again: "Play again",
   resume: "Continue",
@@ -20,7 +22,6 @@ export const games = {
     won: "You won",
     lost: "The computer won",
     draw: "Nobody won",
-    hard: "Unbeatable computer",
   },
   memory: {
     turns: "Turns",

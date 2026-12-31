@@ -32,6 +32,7 @@ test("a tap drops the number in that column, and equal numbers join and score", 
   fireEvent.click(column(1));
   expect(column(1)).toHaveAccessibleName(/0 numbers there/);
 
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   fireEvent.click(column(1));
   settle();
@@ -50,6 +51,7 @@ test("a tap drops the number in that column, and equal numbers join and score", 
 test("the arrow keys aim and drop, and a number that is left alone lands by itself", () => {
   vi.spyOn(Math, "random").mockReturnValue(0);
   renderOnSite(<NumberMerge />);
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   fireEvent.keyDown(window, { code: "ArrowRight" });
   fireEvent.keyDown(window, { code: "ArrowDown" });
@@ -69,6 +71,7 @@ test("a bonus joins any two chosen numbers", () => {
   let turn = 0;
   vi.spyOn(Math, "random").mockImplementation(() => values[turn++ % values.length] ?? 0);
   renderOnSite(<NumberMerge />);
+  fireEvent.click(screen.getByRole("button", { name: "Medium" }));
   fireEvent.click(screen.getByRole("button", { name: "Play" }));
   expect(screen.getByRole("button", { name: "Bonus 0" })).toBeDisabled();
   for (let drop = 1; drop <= 6; drop += 1) {

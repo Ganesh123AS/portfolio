@@ -9,6 +9,8 @@ export const games: TranslationOf<typeof english> = {
   loading: "खेल लोड हुँदै छ",
   score: "अङ्क",
   best: "उत्कृष्ट",
+  mode: "मोड छान्नुहोस्",
+  modes: { easy: "सजिलो", medium: "मध्यम", hard: "गाह्रो" },
   play: "खेल्नुहोस्",
   again: "फेरि खेल्नुहोस्",
   resume: "जारी राख्नुहोस्",
@@ -24,7 +26,6 @@ export const games: TranslationOf<typeof english> = {
     won: "तपाईंले जित्नुभयो",
     lost: "कम्प्युटरले जित्यो",
     draw: "कसैले जितेन",
-    hard: "हराउन नसकिने कम्प्युटर",
   },
   memory: {
     turns: "पाला",

@@ -1,3 +1,5 @@
+import type { Difficulty } from "./games";
+
 export interface BattleLevel {
   readonly sight: number;
   readonly speed: number;
@@ -35,10 +37,27 @@ export const battleLevels = [
   },
 ] as const satisfies readonly BattleLevel[];
 
+type BotSkill = Pick<BattleLevel, "sight" | "reaction" | "accuracy" | "damage">;
+
+const planLevels = (skill: BotSkill): readonly BattleLevel[] =>
+  battleLevels.map((level) => ({
+    ...level,
+    sight: level.sight * skill.sight,
+    reaction: level.reaction * skill.reaction,
+    accuracy: level.accuracy * skill.accuracy,
+    damage: Math.round(level.damage * skill.damage),
+  }));
+
+const levelsOf: Readonly<Record<Difficulty, readonly BattleLevel[]>> = {
+  easy: planLevels({ sight: 0.8, reaction: 1.5, accuracy: 0.65, damage: 0.6 }),
+  medium: battleLevels,
+  hard: planLevels({ sight: 1.25, reaction: 0.6, accuracy: 1.5, damage: 1.6 }),
+};
+
 export function countBattleLevel(left: number): number {
   return left <= sharperFrom ? 2 : 1;
 }
 
-export function readBattleLevel(left: number): BattleLevel {
-  return battleLevels[countBattleLevel(left) - 1] ?? battleLevels[0];
+export function readBattleLevel(left: number, difficulty: Difficulty = "medium"): BattleLevel {
+  return levelsOf[difficulty][countBattleLevel(left) - 1] ?? battleLevels[0];
 }

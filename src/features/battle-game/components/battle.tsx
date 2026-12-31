@@ -27,8 +27,8 @@ export const Battle = (): ReactElement => {
   const game = useRef<BattleGame>(null);
   const board = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<BattleStatus>(newStatus);
-  const session = useGameSession("last-standing", () => {
-    game.current = startBattle(Math.random);
+  const session = useGameSession("last-standing", (difficulty) => {
+    game.current = startBattle(Math.random, difficulty);
     setStatus(newStatus);
   });
   const isPlaying = session.phase === "playing";
