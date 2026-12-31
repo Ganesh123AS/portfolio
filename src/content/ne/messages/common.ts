@@ -29,6 +29,7 @@ export const common: TranslationOf<typeof english> = {
     cv: "CV डाउनलोड गर्नुहोस्",
     email: "मलाई इमेल लेख्नुहोस्",
     github: "मेरो GitHub खोल्नुहोस्",
+    linkedin: "मेरो LinkedIn खोल्नुहोस्",
   },
   levels: { easy: "सजिलो", medium: "मध्यम", advanced: "गाह्रो" },
   drawer: { open: "मेनु खोल्नुहोस्", title: "मेनु", close: "मेनु बन्द गर्नुहोस्" },

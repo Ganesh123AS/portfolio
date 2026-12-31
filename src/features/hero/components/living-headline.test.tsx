@@ -31,6 +31,11 @@ test("reads as one sentence, while its letters follow the pointer", () => {
   expect(letters(container)[0]?.style.fontWeight).toBe("");
 });
 
+test("holds its text once, so search engines do not read it twice", () => {
+  renderOnSite(<LivingHeadline id="title" text="I build" />);
+  expect(screen.getByRole("heading", { level: 1 }).textContent.trim()).toBe("I build");
+});
+
 test("stays still with reduced motion", () => {
   setReducedMotion(true);
   const { container } = renderOnSite(<LivingHeadline id="title" text="I build" />);

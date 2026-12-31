@@ -83,32 +83,26 @@ export const LivingHeadline = ({ id, text, className }: LivingHeadlineProps): Re
     <h1
       id={id}
       lang={hasLetters ? "en" : undefined}
+      aria-label={hasLetters ? text : undefined}
       ref={heading}
       className={cn("hero-title", className)}
       onPointerMove={hasLetters ? followPointer : undefined}
       onPointerLeave={hasLetters ? rest : undefined}
     >
       {hasLetters ? (
-        <>
-          <span className="sr-only">{text}</span>
-          <span aria-hidden="true" className="flex flex-col">
-            {text.split(" ").map((word, place) => (
-              <span key={place} className="lg:last:not-first:self-end">
-                <span className="inline-block whitespace-nowrap">
-                  {Array.from(word, (letter, index) => (
-                    <span
-                      key={index}
-                      data-letter
-                      className="living-letter inline-block text-center"
-                    >
-                      {letter}
-                    </span>
-                  ))}
-                </span>{" "}
-              </span>
-            ))}
-          </span>
-        </>
+        <span aria-hidden="true" className="flex flex-col">
+          {text.split(" ").map((word, place) => (
+            <span key={place} className="lg:last:not-first:self-end">
+              <span className="inline-block whitespace-nowrap">
+                {Array.from(word, (letter, index) => (
+                  <span key={index} data-letter className="living-letter inline-block text-center">
+                    {letter}
+                  </span>
+                ))}
+              </span>{" "}
+            </span>
+          ))}
+        </span>
       ) : (
         text
       )}

@@ -25,6 +25,7 @@ export const common = {
     cv: "Download CV",
     email: "Write me an email",
     github: "Open my GitHub",
+    linkedin: "Open my LinkedIn",
   },
   levels: { easy: "Easy", medium: "Medium", advanced: "Advanced" },
   drawer: { open: "Open the menu", title: "Menu", close: "Close the menu" },

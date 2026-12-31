@@ -1,12 +1,13 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
-import { cvFile, email, github } from "@/core/profile";
+import { cvFile, email, github, linkedin } from "@/core/profile";
 import { Button } from "@/shared/ui/button";
 
 const contacts = [
   { name: "email", href: `mailto:${email}` },
   { name: "github", href: github },
+  { name: "linkedin", href: linkedin },
   { name: "cv", href: cvFile },
 ] as const;
 
