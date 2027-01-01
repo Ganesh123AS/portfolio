@@ -4,6 +4,7 @@ import { botCount } from "./battle-levels";
 import { findHouse, type Spot, openSpots, houses } from "./battle-map";
 import { closePanes } from "./battle-openings";
 import { placeCamera } from "./battle-player";
+import { firstMagazines } from "./battle-return";
 import {
   type Soldier,
   type BattleGame,
@@ -18,15 +19,13 @@ import { type Difficulty, type Random } from "./games";
 import { fullLife } from "./life";
 import { shuffle } from "./shuffle";
 
-const firstMagazines = 3;
-
 const groundMagazines = 2;
 
 const botLoot = { magazines: 1, life: 30 } as const;
 
 const houseLoot = { magazines: 2, life: 0 } as const;
 
-const botGap = 20;
+const botGap = 13;
 
 const safeStart = 30;
 
@@ -68,6 +67,9 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
       lastX: spot.x,
       lastZ: spot.z,
       thinkIn: random() * 0.5,
+      detourFor: 0,
+      returnIn: 0,
+      hasReturned: false,
       alertFor: 0,
       seenFor: 0,
       isSeeing: false,
@@ -109,13 +111,16 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
         isThere: true,
       })),
     ],
-    guns: [loadGun("m416", firstMagazines), loadGun("s12k", firstMagazines)],
+    guns: [loadGun("m416", firstMagazines)],
     vehicles: parkVehicles(start),
     riding: undefined,
     panes: closePanes(),
     isSprinting: false,
-    supplies: placeSupplies(start),
-    hasBag: false,
+    isAirborne: false,
+    rise: 0,
+    leftFrom: 0,
+    supplies: placeSupplies(),
+    bagLevel: 1,
     medkits: 0,
     drinks: 0,
     slot: 0,
@@ -129,6 +134,10 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
     shootIn: 0,
     left: botCount,
     heads: 0,
+    kills: 0,
+    clock: 0,
+    returnIn: 0,
+    hasReturned: false,
     shotsLanded: 0,
     hits: 0,
     lastDamage: 0,

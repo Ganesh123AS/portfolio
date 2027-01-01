@@ -6,7 +6,7 @@ const switchTime = 0.4;
 const takeReach = 2;
 
 export function readGun({ guns, slot }: BattleGame): CarriedGun {
-  return guns[slot];
+  return guns[slot] ?? guns[0];
 }
 
 export function readRules(game: BattleGame): GunRules {
@@ -30,7 +30,7 @@ function holdGun(game: BattleGame): void {
 }
 
 export function switchGun(game: BattleGame, slot: 0 | 1 = game.slot === 0 ? 1 : 0): void {
-  if (slot === game.slot || game.player.life === 0) return;
+  if (slot === game.slot || game.guns[slot] === undefined || game.player.life === 0) return;
   game.slot = slot;
   holdGun(game);
 }
@@ -57,6 +57,13 @@ export function takeGun(game: BattleGame): void {
   if (own !== undefined) {
     own.spare += gun.ammo + gun.spare;
     found.isThere = false;
+    return;
+  }
+  if (game.guns.length === 1) {
+    game.guns.push(gun);
+    game.slot = 1;
+    found.isThere = false;
+    holdGun(game);
     return;
   }
   found.gun = readGun(game);

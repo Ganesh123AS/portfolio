@@ -1,10 +1,4 @@
-import {
-  type BattleGame,
-  findGroundGun,
-  findVehicle,
-  needsBag,
-  type VehicleKind,
-} from "@/core/games/battle";
+import { type BattleGame, findGroundGun, findVehicle, type VehicleKind } from "@/core/games/battle";
 import { type CarriedGun, type GunName, loadGun } from "@/core/games/battle-guns";
 import { botCount } from "@/core/games/battle-levels";
 import { fullLife } from "@/core/games/life";
@@ -27,8 +21,8 @@ export interface BattleStatus {
   readonly shotsLanded: number;
   readonly isOutside: boolean;
   readonly isSprinting: boolean;
-  readonly hasBag: boolean;
-  readonly needsBag: boolean;
+  readonly bagLevel: number;
+  readonly returnIn: number;
   readonly medkits: number;
   readonly drinks: number;
   readonly isWon: boolean;
@@ -39,7 +33,7 @@ export const newStatus: BattleStatus = {
   hits: 0,
   lastDamage: 0,
   left: botCount,
-  guns: [loadGun("m416", 0), loadGun("s12k", 0)],
+  guns: [loadGun("m416", 0)],
   slot: 0,
   nearGun: undefined,
   nearVehicle: undefined,
@@ -52,8 +46,8 @@ export const newStatus: BattleStatus = {
   shotsLanded: 0,
   isOutside: false,
   isSprinting: false,
-  hasBag: false,
-  needsBag: false,
+  bagLevel: 1,
+  returnIn: 0,
   medkits: 0,
   drinks: 0,
   isWon: false,
@@ -62,6 +56,7 @@ export const newStatus: BattleStatus = {
 const toKilometres = 3.6;
 
 const hasSameGuns = (shown: BattleStatus, { guns }: BattleGame): boolean =>
+  shown.guns.length === guns.length &&
   guns.every((gun, index) => {
     const old = shown.guns[index];
     return old?.name === gun.name && old.ammo === gun.ammo && old.spare === gun.spare;
@@ -88,8 +83,8 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     shown.isOutside === game.outsideFor > 0 &&
     shown.isWon === game.isWon &&
     shown.isSprinting === game.isSprinting &&
-    shown.hasBag === game.hasBag &&
-    shown.needsBag === needsBag(game) &&
+    shown.bagLevel === game.bagLevel &&
+    shown.returnIn === Math.ceil(game.returnIn) &&
     shown.medkits === game.medkits &&
     shown.drinks === game.drinks &&
     hasSameGuns(shown, game);
@@ -113,8 +108,8 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     isOutside: game.outsideFor > 0,
     isWon: game.isWon,
     isSprinting: game.isSprinting,
-    hasBag: game.hasBag,
-    needsBag: needsBag(game),
+    bagLevel: game.bagLevel,
+    returnIn: Math.ceil(game.returnIn),
     medkits: game.medkits,
     drinks: game.drinks,
   };

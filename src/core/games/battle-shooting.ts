@@ -16,6 +16,7 @@ import {
   between,
   highestPitch,
 } from "./battle-state";
+import { isWaiting, loseBot } from "./battle-return";
 import { reachCars } from "./battle-vehicles";
 import { type Random } from "./games";
 
@@ -116,15 +117,21 @@ export function hurtBot(game: BattleGame, bot: Bot, damage: number, isHead: bool
   game.shotsLanded += 1;
   alertBot(bot, game.player);
   if (bot.life > 0) return;
+  if (isHead) game.heads += 1;
+  game.kills += 1;
+  dropBot(game, bot);
+}
+
+export function dropBot(game: BattleGame, bot: Bot): void {
   bot.isMoving = false;
   game.left -= 1;
-  if (isHead) game.heads += 1;
-  const loot = game.loot[game.left];
+  loseBot(game, bot);
+  const loot = game.loot[game.bots.indexOf(bot)];
   if (loot !== undefined) Object.assign(loot, { x: bot.x, y: bot.y, z: bot.z, isThere: true });
   const dropped = game.groundGuns[game.bots.indexOf(bot)];
   if (dropped !== undefined)
     Object.assign(dropped, { x: bot.x + 0.8, y: bot.y, z: bot.z, isThere: true });
-  if (game.left > 0) return;
+  if (game.left > 0 || game.bots.some(isWaiting)) return;
   game.isWon = true;
   game.endFor = endTime;
 }

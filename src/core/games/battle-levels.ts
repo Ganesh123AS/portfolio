@@ -11,7 +11,7 @@ export interface BattleLevel {
   readonly hunting: number;
 }
 
-export const botCount = 20;
+export const botCount = 50;
 export const sharperFrom = 10;
 
 export const battleLevels = [

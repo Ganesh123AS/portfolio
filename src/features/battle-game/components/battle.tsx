@@ -33,7 +33,7 @@ export const Battle = (): ReactElement => {
   });
   const isPlaying = session.phase === "playing";
   const { setScore, finish } = session;
-  const { controls, fire, ask } = useControls(isPlaying, board, session.pause);
+  const { controls, fire, run, ask } = useControls(isPlaying, board, session.pause);
 
   const report = useCallback(
     (current: BattleGame): void => {
@@ -49,7 +49,8 @@ export const Battle = (): ReactElement => {
   return (
     <GameStage
       session={session}
-      className="max-w-5xl"
+      className="max-w-none"
+      fillsScreen
       onWarmUp={warmUp}
       message={
         status.isWon
@@ -66,7 +67,7 @@ export const Battle = (): ReactElement => {
     >
       <div
         ref={board}
-        className="blueprint relative aspect-4/5 touch-none select-none sm:aspect-video"
+        className="blueprint relative aspect-4/5 touch-none select-none group-fullscreen/game:aspect-auto group-fullscreen/game:h-full sm:aspect-video"
       >
         <div role="img" aria-label={t("battle.board")} className="absolute inset-0">
           {session.phase !== "ready" && (
@@ -86,7 +87,7 @@ export const Battle = (): ReactElement => {
         {session.phase !== "ready" && (
           <>
             <BattleHud status={status} onAsk={ask} />
-            <TouchButtons onFire={fire} onAsk={ask} />
+            <TouchButtons onFire={fire} onRun={run} onAsk={ask} />
           </>
         )}
       </div>

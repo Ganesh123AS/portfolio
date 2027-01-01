@@ -20,6 +20,9 @@ export interface Bot extends Soldier {
   lastX: number;
   lastZ: number;
   thinkIn: number;
+  detourFor: number;
+  returnIn: number;
+  hasReturned: boolean;
   alertFor: number;
   seenFor: number;
   isSeeing: boolean;
@@ -56,6 +59,7 @@ export interface Loot extends Spot {
 export type SupplyKind = "bag" | "medkit" | "drink";
 
 export interface Supply extends Point {
+  readonly level: number;
   readonly kind: SupplyKind;
   isThere: boolean;
 }
@@ -83,12 +87,15 @@ export interface BattleGame {
   readonly vehicles: readonly Vehicle[];
   readonly panes: readonly Pane[];
   isSprinting: boolean;
+  isAirborne: boolean;
+  rise: number;
+  leftFrom: number;
   readonly supplies: readonly Supply[];
-  hasBag: boolean;
+  bagLevel: number;
   medkits: number;
   drinks: number;
   riding: Vehicle | undefined;
-  readonly guns: [CarriedGun, CarriedGun];
+  readonly guns: [CarriedGun, ...CarriedGun[]];
   slot: 0 | 1;
   switchFor: number;
   isScoped: boolean;
@@ -105,6 +112,10 @@ export interface BattleGame {
   shootIn: number;
   left: number;
   heads: number;
+  kills: number;
+  clock: number;
+  returnIn: number;
+  hasReturned: boolean;
   shotsLanded: number;
   hits: number;
   lastDamage: number;
@@ -120,6 +131,7 @@ export interface Orders {
   readonly isFiring: boolean;
   readonly isAiming: boolean;
   readonly isTouch: boolean;
+  readonly isRunning?: boolean;
 }
 
 export const headHeight = 1.62;

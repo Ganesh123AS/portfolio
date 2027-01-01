@@ -10,9 +10,9 @@ export type Wish =
   | "scope"
   | "closer"
   | "wider"
-  | "run"
   | "medkit"
-  | "drink";
+  | "drink"
+  | "jump";
 
 export interface Controls {
   readonly held: Set<string>;
@@ -23,6 +23,7 @@ export interface Controls {
   mouseFires: boolean;
   mouseAims: boolean;
   touchFires: boolean;
+  touchRuns: boolean;
   isTouch: boolean;
   wishes: readonly Wish[];
 }
@@ -42,7 +43,8 @@ const usedKeys = new Set([
   "KeyA",
   "KeyS",
   "KeyD",
-  "Space",
+  "KeyX",
+  "KeyP",
   "ArrowUp",
   "ArrowDown",
   "ArrowLeft",
@@ -56,7 +58,7 @@ const wishKeys: ReadonlyMap<string, Wish> = new Map([
   ["Digit2", "second"],
   ["KeyF", "take"],
   ["KeyE", "ride"],
-  ["KeyP", "run"],
+  ["Space", "jump"],
   ["Digit3", "medkit"],
   ["Digit4", "drink"],
   ["KeyO", "scope"],
@@ -72,6 +74,7 @@ const createControls = (): Controls => ({
   mouseFires: false,
   mouseAims: false,
   touchFires: false,
+  touchRuns: false,
   isTouch: false,
   wishes: [],
 });
@@ -123,6 +126,7 @@ const startFinger = ({ pointerId, clientX, clientY }: PointerEvent): Finger => (
 export interface ControlPanel {
   readonly controls: RefObject<Controls>;
   readonly fire: (isFiring: boolean) => void;
+  readonly run: (isRunning: boolean) => void;
   readonly ask: (wish: Wish) => void;
 }
 
@@ -205,6 +209,7 @@ export function useControls(
       state.mouseFires = false;
       state.mouseAims = false;
       state.touchFires = false;
+      state.touchRuns = false;
     };
     const watchLock = (): void => {
       const isLocked = document.pointerLockElement === element;
@@ -237,6 +242,13 @@ export function useControls(
     window.addEventListener("keyup", releaseKey, { signal });
     window.addEventListener("blur", releaseAll, { signal });
     document.addEventListener("pointerlockchange", watchLock, { signal });
+    document.addEventListener(
+      "fullscreenchange",
+      () => {
+        if (document.fullscreenElement !== null && !state.isTouch) void lockMouse(element);
+      },
+      { signal },
+    );
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) void lockMouse(element);
 
     return () => {
@@ -249,9 +261,12 @@ export function useControls(
   const fire = useCallback((isFiring: boolean): void => {
     controls.current.touchFires = isFiring;
   }, []);
+  const run = useCallback((isRunning: boolean): void => {
+    controls.current.touchRuns = isRunning;
+  }, []);
   const ask = useCallback((wish: Wish): void => {
     controls.current.wishes = [...controls.current.wishes, wish];
   }, []);
 
-  return { controls, fire, ask };
+  return { controls, fire, run, ask };
 }

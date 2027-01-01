@@ -112,9 +112,18 @@ export const fieldColors = {
   chrome: "#C5CBD4",
   lampLight: "#FFE7A6",
   tailLight: "#C22A22",
+  trim: "#FBF6EA",
+  stone: "#8C867C",
 } as const;
 
-export const housePaints = ["#B98468", "#D9CDB6", "#C79F78", "#A9B3AE", "#CBB7A2"] as const;
+export const housePaints = [
+  "#C4694A",
+  "#F0E2C0",
+  "#E0A84E",
+  "#93B09A",
+  "#86A5C0",
+  "#D99A8B",
+] as const;
 export const roofPaints = ["#9A5A48", "#5E6672", "#7C4B3C", "#6F6358"] as const;
 export const vehiclePaints = [
   "#B3261E",

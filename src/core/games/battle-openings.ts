@@ -17,6 +17,9 @@ const paneHalf = 0.06;
 const doorReach = 2.6;
 const swingSpeed = 3;
 const passableFrom = 0.5;
+const bodyRadius = 0.45;
+const tuckedFrom = 0.3;
+const tuckedTo = 1;
 
 function fitHouse({ x, z }: (typeof houses)[number], house: number): Opening[] {
   const { halfWidth: wide, halfDepth: deep, height } = houseSize;
@@ -77,6 +80,19 @@ export function reachPanes(
     pane = state;
   });
   return { distance, pane };
+}
+
+export function hitsWindow({ panes }: BattleGame, { x, y, z }: Point): boolean {
+  return openings.some((opening, index) => {
+    const pane = panes[index];
+    if (opening.opens !== "window" || pane === undefined || isBroken(pane)) return false;
+    return (
+      Math.abs(x - opening.x) < opening.halfWidth + bodyRadius &&
+      Math.abs(z - opening.z) < opening.halfDepth + bodyRadius &&
+      opening.top > y + tuckedFrom &&
+      opening.bottom < y + tuckedTo
+    );
+  });
 }
 
 export function moveDoors({ panes, player, bots }: BattleGame, seconds: number): void {

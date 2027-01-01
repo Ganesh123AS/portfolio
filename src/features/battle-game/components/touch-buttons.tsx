@@ -1,4 +1,12 @@
-import { ArrowLeftRight, Crosshair, type LucideIcon, RotateCw, ScanSearch } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowUp,
+  ChevronsUp,
+  Crosshair,
+  type LucideIcon,
+  RotateCw,
+  ScanSearch,
+} from "lucide-react";
 import { memo, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -6,11 +14,12 @@ import type { Wish } from "../use-controls";
 
 export interface TouchButtonsProps {
   readonly onFire: (isFiring: boolean) => void;
+  readonly onRun: (isRunning: boolean) => void;
   readonly onAsk: (wish: Wish) => void;
 }
 
 interface SmallButton {
-  readonly wish: "reload" | "switch";
+  readonly wish: "reload" | "switch" | "jump";
   readonly icon: LucideIcon;
   readonly place: string;
 }
@@ -18,12 +27,16 @@ interface SmallButton {
 const smallButtons: readonly SmallButton[] = [
   { wish: "reload", icon: RotateCw, place: "right-28 bottom-4" },
   { wish: "switch", icon: ArrowLeftRight, place: "right-8 bottom-28" },
+  { wish: "jump", icon: ArrowUp, place: "right-44 bottom-4" },
 ];
 
-const TouchButtonsView = ({ onFire, onAsk }: TouchButtonsProps): ReactElement => {
+const TouchButtonsView = ({ onFire, onRun, onAsk }: TouchButtonsProps): ReactElement => {
   const { t } = useTranslation("games");
   const stop = (): void => {
     onFire(false);
+  };
+  const walk = (): void => {
+    onRun(false);
   };
   return (
     <>
@@ -56,6 +69,18 @@ const TouchButtonsView = ({ onFire, onAsk }: TouchButtonsProps): ReactElement =>
           onPointerCancel={stop}
         >
           <Crosshair aria-hidden="true" className="size-9" />
+        </button>
+        <button
+          type="button"
+          aria-label={t("battle.run")}
+          className="absolute bottom-9 left-34 grid size-16 touch-none place-items-center rounded-full border-2 bg-surface/85"
+          onPointerDown={() => {
+            onRun(true);
+          }}
+          onPointerUp={walk}
+          onPointerCancel={walk}
+        >
+          <ChevronsUp aria-hidden="true" className="size-8" />
         </button>
         {smallButtons.map(({ wish, icon: Icon, place }) => (
           <button

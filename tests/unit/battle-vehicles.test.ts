@@ -154,7 +154,7 @@ describe("riding", () => {
       run(game, 0.1, rest);
       return game.left;
     };
-    expect([meet("car", 15), meet("car", 3), meet("bicycle", 10)]).toEqual([19, 20, 20]);
+    expect([meet("car", 15), meet("car", 3), meet("bicycle", 10)]).toEqual([49, 50, 50]);
   });
 
   test("the rider falls off when the life is over", () => {

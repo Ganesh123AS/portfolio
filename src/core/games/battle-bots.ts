@@ -1,8 +1,8 @@
 import { type BattleLevel, readBattleLevel } from "./battle-levels";
-import { mapSize, canSee } from "./battle-map";
+import { canSee, findHouse, houses, houseSize, mapSize, type Spot } from "./battle-map";
 import { reachPanes } from "./battle-openings";
 import { hurtPlayer, settle, walk } from "./battle-player";
-import { alertBot, addTracer, hurtBot } from "./battle-shooting";
+import { alertBot, addTracer, dropBot, hurtBot } from "./battle-shooting";
 import {
   type Bot,
   type BattleGame,
@@ -32,6 +32,20 @@ const knockFrom = 6;
 
 const botRadius = 0.45;
 
+const lastFew = 3;
+
+const zoneRoom = 2;
+
+const hurrySpeed = 6.5;
+
+const doorHalf = 0.7;
+
+const doorstep = houseSize.halfDepth + 2.5;
+
+const highestStep = 0.5;
+
+const isOutside = ({ zone }: BattleGame, { x, z }: Bot): boolean => !isInZone(zone, x, z, zoneRoom);
+
 function chooseGoal(bot: Bot, game: BattleGame, hunting: number, random: Random): void {
   const { zone, player } = game;
   const isHunting = random() < hunting;
@@ -59,17 +73,30 @@ function notices(bot: Bot, game: BattleGame, { sight }: BattleLevel): boolean {
   return reachPanes(game, eye, way, 1).distance >= 1 && reachCars(game, eye, way, 1) >= 1;
 }
 
+function goAround(bot: Bot, { zone }: BattleGame, random: Random): void {
+  const ahead = Math.atan2(zone.z - bot.z, zone.x - bot.x);
+  const angle = ahead + between(1, 2.4, random) * (random() < 0.5 ? -1 : 1);
+  bot.detourFor = between(1.5, 3.5, random);
+  bot.goalX = bot.x + Math.cos(angle) * 16;
+  bot.goalZ = bot.z + Math.sin(angle) * 16;
+}
+
 function think(bot: Bot, game: BattleGame, level: BattleLevel, random: Random): void {
   bot.thinkIn = between(0.2, 0.4, random);
   bot.isSeeing = notices(bot, game, level);
+  const mustLeave = isOutside(game, bot);
+  const isStuck = Math.hypot(bot.x - bot.lastX, bot.z - bot.lastZ) < 0.25;
   if (bot.isSeeing) {
     alertBot(bot, game.player);
     if (random() < 0.2) bot.side = -bot.side;
-  } else {
-    const isStuck = Math.hypot(bot.x - bot.lastX, bot.z - bot.lastZ) < 0.25;
+  }
+  if (isStuck && (mustLeave || !bot.isSeeing)) {
+    goAround(bot, game, random);
+  } else if (bot.detourFor === 0 && (mustLeave || !bot.isSeeing)) {
     const isThere = Math.hypot(bot.goalX - bot.x, bot.goalZ - bot.z) < 2;
-    const isLost = !isInZone(game.zone, bot.goalX, bot.goalZ, 2);
-    if (isStuck || isThere || isLost) chooseGoal(bot, game, isStuck ? 0 : level.hunting, random);
+    const isLost = !isInZone(game.zone, bot.goalX, bot.goalZ, zoneRoom);
+    const hunting = mustLeave ? 0 : game.left <= lastFew ? 1 : level.hunting;
+    if (isThere || isLost) chooseGoal(bot, game, hunting, random);
   }
   bot.lastX = bot.x;
   bot.lastZ = bot.z;
@@ -97,22 +124,46 @@ function turnBot(bot: Bot, awayX: number, awayZ: number, seconds: number): void 
   bot.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, seconds * 9);
 }
 
+function findWay(bot: Bot, game: BattleGame, isFighting: boolean): Spot {
+  const target = isFighting ? game.player : { x: bot.goalX, z: bot.goalZ };
+  const inside = findHouse(bot.x, bot.z, 0.3);
+  const house = houses[inside];
+  if (isFighting || house === undefined || findHouse(target.x, target.z) === inside) return target;
+  if (Math.abs(bot.x - house.x) > doorHalf) return { x: house.x, z: bot.z };
+  return { x: house.x, z: house.z + (target.z < house.z ? -doorstep : doorstep) };
+}
+
 function moveBot(bot: Bot, game: BattleGame, level: BattleLevel, seconds: number): void {
-  const awayX = (bot.isSeeing ? game.player.x : bot.goalX) - bot.x;
-  const awayZ = (bot.isSeeing ? game.player.z : bot.goalZ) - bot.z;
+  const mustLeave = isOutside(game, bot);
+  const isFighting = bot.isSeeing && !mustLeave;
+  const target = findWay(bot, game, isFighting);
+  const awayX = target.x - bot.x;
+  const awayZ = target.z - bot.z;
   const distance = Math.max(0.01, Math.hypot(awayX, awayZ));
-  const ahead = bot.isSeeing ? (distance > keepAway ? 0.7 : -0.2) : 1;
-  const side = bot.isSeeing ? bot.side * 0.6 : 0;
-  const step = (level.speed * seconds) / distance;
-  turnBot(bot, awayX, awayZ, seconds);
+  const ahead = isFighting ? (distance > keepAway ? 0.7 : -0.2) : 1;
+  const side = isFighting ? bot.side * 0.6 : 0;
+  const step = ((mustLeave ? hurrySpeed : level.speed) * seconds) / distance;
+  if (bot.isSeeing) turnBot(bot, game.player.x - bot.x, game.player.z - bot.z, seconds);
+  else turnBot(bot, awayX, awayZ, seconds);
   bot.isMoving = true;
   settle(bot, seconds);
+  const { x, y, z } = bot;
   walk(
     bot,
     (awayX * ahead - awayZ * side) * step,
     (awayZ * ahead + awayX * side) * step,
     game.vehicles,
   );
+  if (bot.y > y + 0.001 && bot.y > highestStep) Object.assign(bot, { x, y, z });
+}
+
+export function hurtOutsideBots(game: BattleGame, damage: number): void {
+  for (const bot of game.bots) {
+    if (bot.life === 0 || game.isWon || isInZone(game.zone, bot.x, bot.z)) continue;
+    bot.life = Math.max(0, bot.life - damage);
+    if (bot.life > 0) continue;
+    dropBot(game, bot);
+  }
 }
 
 export function meetBots(game: BattleGame, vehicle: Vehicle): void {
@@ -141,6 +192,7 @@ export function stepBots(game: BattleGame, seconds: number, random: Random): voi
       continue;
     }
     bot.alertFor = Math.max(0, bot.alertFor - seconds);
+    bot.detourFor = Math.max(0, bot.detourFor - seconds);
     bot.thinkIn -= seconds;
     if (bot.thinkIn <= 0) think(bot, game, level, random);
     moveBot(bot, game, level, seconds);

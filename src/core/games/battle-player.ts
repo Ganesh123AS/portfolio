@@ -1,4 +1,5 @@
 import { scopedFrom, gunRules } from "./battle-guns";
+import { fly, isStoppedByGlass } from "./battle-jump";
 import { castRay, floorAt, hitsStair, keepClear } from "./battle-map";
 import { reachPanes } from "./battle-openings";
 import {
@@ -11,8 +12,8 @@ import {
   type Soldier,
   type Orders,
   type Vehicle,
-  endTime,
 } from "./battle-state";
+import { losePlayer } from "./battle-return";
 import { keepFromCars, reachCars } from "./battle-vehicles";
 import { fullLife } from "./life";
 
@@ -22,7 +23,7 @@ const playerSpeed = 6.4;
 
 const aimingSpeed = 3.6;
 
-const sprintSpeed = 10;
+const sprintSpeed = 13;
 
 const houseLootBack = 40;
 
@@ -41,10 +42,6 @@ export function turnPlayer(game: BattleGame, yaw: number, pitch: number): void {
   if (game.player.life === 0) return;
   game.player.yaw += yaw;
   game.pitch = Math.min(highestPitch, Math.max(-highestPitch, game.pitch + pitch));
-}
-
-export function toggleSprint(game: BattleGame): void {
-  game.isSprinting = !game.isSprinting;
 }
 
 export function placeCamera(game: BattleGame): void {
@@ -86,30 +83,33 @@ export function walk(
   moveX: number,
   moveZ: number,
   vehicles: readonly Vehicle[],
+  isTucked = false,
 ): void {
   const { x, z } = soldier;
   soldier.x += moveX;
   soldier.z += moveZ;
   soldier.stride += Math.hypot(moveX, moveZ) * 2.1;
   keepFromCars(soldier, soldierRadius, vehicles);
-  keepClear(soldier, soldierRadius, soldier.y);
+  keepClear(soldier, soldierRadius, soldier.y, isTucked);
   if (hitsStair(soldier.x, soldier.z, soldier.y)) Object.assign(soldier, { x, z });
   soldier.y = Math.max(soldier.y, floorAt(soldier.x, soldier.z, soldier.y));
 }
 
-export function movePlayer(
-  { player, isAiming, isSprinting, vehicles }: BattleGame,
-  { moveX, moveY }: Orders,
-  seconds: number,
-): void {
-  settle(player, seconds);
-  const length = Math.hypot(moveX, moveY);
-  player.isMoving = length > 0.1;
+export function movePlayer(game: BattleGame, { moveX, moveY }: Orders, seconds: number): void {
+  const { player, isAiming, isSprinting, vehicles } = game;
+  const damage = fly(game, seconds);
+  if (damage > 0) hurtPlayer(game, damage);
+  const ahead = isSprinting ? 1 : moveY;
+  const length = Math.hypot(moveX, ahead);
+  player.isMoving = length > 0.1 && player.life > 0;
   if (!player.isMoving) return;
   const speed = isAiming ? aimingSpeed : isSprinting ? sprintSpeed : playerSpeed;
   const step = (speed * seconds) / Math.max(1, length);
   const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
-  walk(player, (cos * moveX - sin * moveY) * step, (-sin * moveX - cos * moveY) * step, vehicles);
+  const { x, z } = player;
+  const [awayX, awayZ] = [(cos * moveX - sin * ahead) * step, (-sin * moveX - cos * ahead) * step];
+  walk(player, awayX, awayZ, vehicles, game.isAirborne);
+  if (isStoppedByGlass(game)) Object.assign(player, { x, z });
 }
 
 export function hurtPlayer(game: BattleGame, amount: number): void {
@@ -121,7 +121,7 @@ export function hurtPlayer(game: BattleGame, amount: number): void {
   game.hits += 1;
   if (player.life > 0) return;
   player.isMoving = false;
-  game.endFor = endTime;
+  losePlayer(game);
 }
 
 export function takeLoot(game: BattleGame, seconds: number): void {

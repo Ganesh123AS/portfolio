@@ -27,7 +27,7 @@ test("loads the scene after Play and shows life, bots and level", async () => {
   const { game, onChange } = await startGame();
   const { current } = game;
   if (current === null) throw new Error("The scene has no game");
-  expect(screen.getByText("Left").nextElementSibling).toHaveTextContent("20");
+  expect(screen.getByText("Left").nextElementSibling).toHaveTextContent("50");
   expect(screen.getByText("Level").nextElementSibling).toHaveTextContent("1");
 
   Object.assign(current, { left: 10, hits: 1, lastDamage: 7 });
@@ -45,7 +45,7 @@ test("loads the scene after Play and shows life, bots and level", async () => {
   act(() => {
     onChange(current);
   });
-  expect(screen.getByText("You finished 7 of 21")).toBeVisible();
+  expect(screen.getByText("You finished 7 of 51")).toBeVisible();
 });
 
 test("reads the keys and the mouse while the game runs", async () => {
@@ -60,7 +60,7 @@ test("reads the keys and the mouse while the game runs", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Scope and zoom" }));
   expect(controls.current.wishes).toEqual(["reload", "second", "scope", "scope"]);
 
-  fireEvent.keyDown(window, { code: "Space" });
+  fireEvent.keyDown(window, { code: "KeyX" });
   fireEvent.click(screen.getByRole("button", { name: "Pause" }));
   expect(controls.current.held.size).toBe(0);
 });

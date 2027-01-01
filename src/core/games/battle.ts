@@ -1,9 +1,9 @@
 import { takeSupplies } from "./battle-bag";
-import { meetBots, stepBots } from "./battle-bots";
+import { hurtOutsideBots, meetBots, stepBots } from "./battle-bots";
 import { readRules } from "./battle-hand";
-import { botCount } from "./battle-levels";
 import { moveDoors } from "./battle-openings";
 import { hurtPlayer, movePlayer, placeCamera, takeLoot } from "./battle-player";
+import { bringBack } from "./battle-return";
 import { runGun } from "./battle-shooting";
 import { type BattleGame, type Orders } from "./battle-state";
 import { driveVehicle, leaveVehicle } from "./battle-vehicles";
@@ -20,8 +20,9 @@ export {
   moveScope,
   changeZoom,
 } from "./battle-hand";
-export { useMedkit, useDrink, needsBag } from "./battle-bag";
-export { turnPlayer, toggleSprint } from "./battle-player";
+export { jump, readFallDamage } from "./battle-jump";
+export { useMedkit, useDrink, carryLimit } from "./battle-bag";
+export { turnPlayer } from "./battle-player";
 export { tracerTime, puffTime } from "./battle-shooting";
 export { bicycleCount, carCount, findVehicle, ride } from "./battle-vehicles";
 export { startBattle } from "./battle-start";
@@ -43,8 +44,8 @@ export {
 
 const zoneDamage = 4;
 
-export function scoreBattle({ left, heads, isWon, player }: BattleGame): number {
-  return (botCount - left) * 100 + heads * 50 + (isWon ? 500 + player.life * 5 : 0);
+export function scoreBattle({ kills, heads, isWon, player }: BattleGame): number {
+  return kills * 100 + heads * 50 + (isWon ? 500 + player.life * 5 : 0);
 }
 
 function checkZone(game: BattleGame, seconds: number): void {
@@ -64,8 +65,11 @@ export function stepBattle(
   random: Random,
 ): void {
   if (game.isOver) return;
+  game.clock += seconds;
+  bringBack(game, seconds, random);
   for (const tracer of game.tracers) tracer.left = Math.max(0, tracer.left - seconds);
   for (const puff of game.puffs) puff.left = Math.max(0, puff.left - seconds);
+  game.isSprinting = orders.isRunning === true && game.player.life > 0 && game.riding === undefined;
   if (game.player.life > 0) {
     game.isTouch = orders.isTouch;
     const { riding } = game;
@@ -91,6 +95,7 @@ export function stepBattle(
   stepBots(game, seconds, random);
   moveDoors(game, seconds);
   checkZone(game, seconds);
+  hurtOutsideBots(game, zoneDamage * seconds);
   if (game.endFor === 0) return;
   game.endFor = Math.max(0, game.endFor - seconds);
   game.isOver = game.endFor === 0;

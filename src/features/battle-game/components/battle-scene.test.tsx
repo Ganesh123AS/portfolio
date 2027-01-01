@@ -71,6 +71,7 @@ const setUp = (isRunning: boolean, input: Partial<Controls> = {}): Match => {
     mouseFires: false,
     mouseAims: false,
     touchFires: false,
+    touchRuns: false,
     isTouch: false,
     wishes: [],
     ...input,
@@ -89,7 +90,7 @@ const setUp = (isRunning: boolean, input: Partial<Controls> = {}): Match => {
 
 test("walks, turns and shoots, and the camera follows", () => {
   const { frames, game, onChange, unmount } = setUp(true, {
-    held: new Set(["KeyW", "Space"]),
+    held: new Set(["KeyW", "KeyX"]),
     lookX: 0.5,
   });
   const { x, z, yaw } = game.current.player;
@@ -105,16 +106,16 @@ test("walks, turns and shoots, and the camera follows", () => {
   const swarms = scene?.children.filter(
     (child): child is InstancedMesh => "isInstancedMesh" in child,
   );
-  expect(swarms?.filter(({ count }) => count === 21)).toHaveLength(7);
+  expect(swarms?.filter(({ count }) => count === 51)).toHaveLength(7);
   unmount();
   expect(dispose).toHaveBeenCalledOnce();
 });
 
 test("answers the wishes of the player once", () => {
-  const { frames, game } = setUp(true, { wishes: ["switch", "scope"] });
+  const { frames, game } = setUp(true, { wishes: ["jump", "scope"] });
   frames.run(2);
-  expect(readGun(game.current).name).toBe("s12k");
-  expect(game.current.zoom).toBe(1.4);
+  expect(game.current.isAirborne).toBe(true);
+  expect(game.current.zoom).toBe(1.6);
 });
 
 test("rides the bicycle that waits at the start", () => {

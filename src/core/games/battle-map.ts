@@ -37,6 +37,7 @@ const stairAway = houseSize.halfWidth - wallHalf - stairHalf;
 const stepUp = 0.6;
 const bodyHeight = 1.9;
 const stepOver = 0.3;
+const tuckedHeight = 1;
 const windowBottom = 1.1;
 const lintelBottom = 2.25;
 const trunkHalf = 0.42;
@@ -316,11 +317,11 @@ const solids = createBlockGrid(
   { area: mapSize, cellSize, margin: walkerRoom },
 );
 
-function pushOut(spot: Spot, radius: number, grid: BlockGrid, y = 0): void {
+function pushOut(spot: Spot, radius: number, grid: BlockGrid, y = 0, tall = bodyHeight): void {
   spot.x = clamp(spot.x, -mapSize.halfX, mapSize.halfX);
   spot.z = clamp(spot.z, -mapSize.halfZ, mapSize.halfZ);
   for (const { x, z, halfWidth, halfDepth, bottom, top } of grid.near(spot.x, spot.z)) {
-    if (bottom >= y + bodyHeight || top <= y + stepOver) continue;
+    if (bottom >= y + tall || top <= y + stepOver) continue;
     const awayX = spot.x - x;
     const awayZ = spot.z - z;
     const deepX = halfWidth + radius - Math.abs(awayX);
@@ -331,8 +332,8 @@ function pushOut(spot: Spot, radius: number, grid: BlockGrid, y = 0): void {
   }
 }
 
-export function keepClear(spot: Spot, radius: number, y = 0): void {
-  pushOut(spot, radius, walkers, y);
+export function keepClear(spot: Spot, radius: number, y = 0, isTucked = false): void {
+  pushOut(spot, radius, walkers, y, isTucked ? tuckedHeight : bodyHeight);
 }
 
 export function keepOutside(spot: Spot, radius: number): void {

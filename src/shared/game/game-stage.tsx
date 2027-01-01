@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { Pause, Play, RotateCcw, Trophy } from "lucide-react";
+import { Maximize, Pause, Play, RotateCcw, Trophy } from "lucide-react";
 import { type ReactElement, type ReactNode, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,6 +15,7 @@ export interface GameStageProps {
   readonly status?: ReactNode;
   readonly gauge?: ReactNode;
   readonly className?: string;
+  readonly fillsScreen?: boolean;
   readonly onWarmUp?: () => void;
   readonly children: ReactNode;
 }
@@ -38,12 +39,28 @@ export const GameCounter = ({ label, value, icon }: CounterProps): ReactElement 
   );
 };
 
+const fillScreen = async (element: HTMLElement | null): Promise<void> => {
+  if (element === null || !("requestFullscreen" in element)) return;
+  if (document.fullscreenElement === element) return;
+  try {
+    await element.requestFullscreen();
+  } catch {
+    element.scrollIntoView({ block: "nearest" });
+  }
+};
+
+const switchScreen = async (element: HTMLElement | null): Promise<void> => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await fillScreen(element);
+};
+
 export const GameStage = ({
   session,
   message,
   status,
   gauge,
   className,
+  fillsScreen = false,
   onWarmUp,
   children,
 }: GameStageProps): ReactElement => {
@@ -58,7 +75,10 @@ export const GameStage = ({
   return (
     <div
       ref={whole}
-      className={cn("mx-auto w-full max-w-xl scroll-my-3 lg:scroll-mt-24", className)}
+      className={cn(
+        "group/game mx-auto w-full max-w-xl scroll-my-3 fullscreen:flex fullscreen:flex-col fullscreen:bg-paper fullscreen:p-3 lg:scroll-mt-24",
+        className,
+      )}
     >
       <div className="flex min-h-14 items-center justify-between gap-3 pb-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
@@ -70,23 +90,38 @@ export const GameStage = ({
           />
           {status}
         </div>
-        <Button
-          variant="outline"
-          className={cn("shrink-0", phase !== "playing" && "invisible")}
-          onClick={pause}
-        >
-          <Pause aria-hidden="true" />
-          {t("pause")}
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          {fillsScreen && (
+            <Button
+              variant="outline"
+              aria-label={t("fullScreen")}
+              onClick={() => {
+                void switchScreen(whole.current);
+              }}
+            >
+              <Maximize aria-hidden="true" />
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            className={cn("shrink-0", phase !== "playing" && "invisible")}
+            onClick={pause}
+          >
+            <Pause aria-hidden="true" />
+            {t("pause")}
+          </Button>
+        </div>
       </div>
       {gauge}
       <div
         ref={stage}
         tabIndex={-1}
-        className="relative isolate overflow-hidden rounded-xl border bg-surface outline-none"
+        className="relative isolate overflow-hidden rounded-xl border bg-surface outline-none group-fullscreen/game:min-h-0 group-fullscreen/game:flex-1"
         onPointerEnter={onWarmUp}
       >
-        <div inert={phase !== "playing"}>{children}</div>
+        <div inert={phase !== "playing"} className="group-fullscreen/game:h-full">
+          {children}
+        </div>
         {phase !== "playing" && (
           <div className="absolute inset-0 z-10 grid place-content-center justify-items-center gap-5 bg-paper/80 p-6 text-center">
             <p role="status" className="font-display text-3xl font-bold text-balance empty:hidden">
@@ -124,6 +159,7 @@ export const GameStage = ({
               className="h-16 px-9 text-xl"
               onClick={() => {
                 play();
+                if (fillsScreen) void fillScreen(whole.current);
                 stage.current?.focus({ preventScroll: true });
                 whole.current?.scrollIntoView({ block: "nearest" });
               }}

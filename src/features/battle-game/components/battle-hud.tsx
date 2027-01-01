@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { memo, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { carryLimit } from "@/core/games/battle";
 import { type GunName, scopedFrom } from "@/core/games/battle-guns";
 import { sharperFrom } from "@/core/games/battle-levels";
 
@@ -43,10 +44,11 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
   const { t } = useTranslation("games");
   const { guns, slot, nearGun, zoom, hits, isOutside, isReloading, left, shotsLanded } = status;
   const { lootTaken, lootLife } = status;
-  const { nearVehicle, riding, speed, isSprinting, hasBag, medkits, drinks } = status;
+  const { nearVehicle, riding, speed, isSprinting, bagLevel, medkits, drinks } = status;
+  const room = carryLimit(bagLevel);
   const carried = [
-    { wish: "medkit", keyName: "3", count: medkits },
-    { wish: "drink", keyName: "4", count: drinks },
+    { wish: "medkit", keyName: "3", count: medkits, most: room.medkit },
+    { wish: "drink", keyName: "4", count: drinks, most: room.drink },
   ] as const;
   const rideOffer = riding === undefined ? nearVehicle : "leave";
   const isScoped = zoom >= scopedFrom;
@@ -80,9 +82,9 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
             {t("battle.running")}
           </p>
         )}
-        {status.needsBag && (
-          <p className="rounded-full bg-surface px-4 py-1 text-center font-semibold">
-            {t("battle.needBag")}
+        {status.returnIn > 0 && (
+          <p className="rounded-full bg-panel px-4 py-1 text-center font-semibold text-on-panel">
+            {t("battle.return", { seconds: status.returnIn })}
           </p>
         )}
         {lootTaken > 0 && (
@@ -133,25 +135,26 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
           </OfferButton>
         )}
       </div>
-      {hasBag && (
-        <div
-          role="group"
-          aria-label={t("battle.bag")}
-          className="absolute top-14 right-3 grid gap-1.5"
-        >
-          {carried.map(({ wish, keyName, count }) => (
-            <OfferButton
-              key={wish}
-              keyName={keyName}
-              onPress={() => {
-                onAsk(wish);
-              }}
-            >
-              {t(`battle.${wish}`, { total: count })}
-            </OfferButton>
-          ))}
-        </div>
-      )}
+      <div
+        role="group"
+        aria-label={t("battle.bag", { level: bagLevel })}
+        className="absolute top-14 right-3 grid justify-items-end gap-1.5"
+      >
+        <p className="rounded-md bg-paper/80 px-2 font-semibold">
+          {t("battle.bag", { level: bagLevel })}
+        </p>
+        {carried.map(({ wish, keyName, count, most }) => (
+          <OfferButton
+            key={wish}
+            keyName={keyName}
+            onPress={() => {
+              onAsk(wish);
+            }}
+          >
+            {t(`battle.${wish}`, { total: count, most })}
+          </OfferButton>
+        ))}
+      </div>
       <ul
         aria-label={t("battle.guns")}
         className="absolute bottom-3 left-3 grid gap-1.5 pointer-coarse:top-3 pointer-coarse:bottom-auto"

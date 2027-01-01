@@ -14,6 +14,7 @@ import { createVehicles } from "./vehicle-model";
 
 const sharpest = 1.5;
 const zoomEase = 0.3;
+const runningZoom = 0.85;
 const effectCount = 32;
 
 function frameBattle(camera: PerspectiveCamera, aspect: number): void {
@@ -72,9 +73,12 @@ export function createBattleView(
 
   return {
     draw: (game) => {
-      if (zoom !== game.zoom) {
-        zoom += (game.zoom - zoom) * zoomEase;
-        if (Math.abs(game.zoom - zoom) < 0.01) zoom = game.zoom;
+      const { player, isSprinting, isAiming, riding } = game;
+      const isRunning = isSprinting && player.isMoving && !isAiming && riding === undefined;
+      const wanted = isRunning ? runningZoom : game.zoom;
+      if (zoom !== wanted) {
+        zoom += (wanted - zoom) * zoomEase;
+        if (Math.abs(wanted - zoom) < 0.01) zoom = wanted;
         camera.zoom = zoom;
         camera.updateProjectionMatrix();
       }

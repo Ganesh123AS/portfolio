@@ -1,60 +1,57 @@
-import { countStoreys, houses, houseSize, keepOutside, type Spot } from "./battle-map";
+import { countStoreys, houses, houseSize } from "./battle-map";
 import type { BattleGame, Supply, SupplyKind } from "./battle-state";
 import { fullLife } from "./life";
 
-export const carryLimit = { medkit: 3, drink: 5 } as const;
+export const carryLimit = (level: number): { readonly medkit: number; readonly drink: number } => ({
+  medkit: level + 1,
+  drink: level * 2 + 1,
+});
 
 export const healing = { medkit: 70, drink: 25 } as const;
 
 const takeReach = 1.2;
 const sameFloor = 1;
 const bagEvery = 4;
+const tallest = 4;
 
-const lay = (kind: SupplyKind, x: number, y: number, z: number): Supply => ({
+const lay = (kind: SupplyKind, x: number, y: number, z: number, level = 0): Supply => ({
   kind,
+  level,
   x,
   y,
   z,
   isThere: true,
 });
 
-export function placeSupplies(start: Readonly<Spot>): readonly Supply[] {
-  const nearby = { x: start.x - 1.8, z: start.z };
-  keepOutside(nearby, 0.4);
-  return [
-    lay("bag", nearby.x, 0, nearby.z),
-    ...houses.flatMap(({ x, z }, house) => {
-      const roof = countStoreys(house) * houseSize.height;
-      const upper = Array.from({ length: countStoreys(house) - 1 }, (_, index) =>
-        lay(index % 2 === 0 ? "drink" : "medkit", x, (index + 1) * houseSize.height, z + 2),
-      );
-      return [
-        lay("drink", x - 2, 0, z - 2),
-        ...(house % bagEvery === 0 ? [lay("bag", x - 2.4, 0, z + 1)] : []),
-        ...upper,
-        lay("medkit", x, roof, z),
-      ];
-    }),
-  ];
+export function placeSupplies(): readonly Supply[] {
+  return houses.flatMap(({ x, z }, house) => {
+    const storeys = countStoreys(house);
+    const roof = storeys * houseSize.height;
+    const upper = Array.from({ length: storeys - 1 }, (_, index) =>
+      lay(index % 2 === 0 ? "drink" : "medkit", x, (index + 1) * houseSize.height, z + 2),
+    );
+    return [
+      lay("drink", x - 2, 0, z - 2),
+      ...(house % bagEvery === 0 ? [lay("bag", x - 2.4, 0, z + 1, 2)] : []),
+      ...(storeys === tallest ? [lay("bag", x - 2, roof, z, 3)] : []),
+      ...upper,
+      lay("medkit", x, roof, z),
+    ];
+  });
 }
 
 const isBeside = ({ player }: BattleGame, { x, y, z }: Supply): boolean =>
   Math.abs(y - player.y) < sameFloor && Math.hypot(x - player.x, z - player.z) < takeReach;
 
-export function needsBag(game: BattleGame): boolean {
-  if (game.hasBag) return false;
-  return game.supplies.some((item) => item.isThere && item.kind !== "bag" && isBeside(game, item));
-}
-
 export function takeSupplies(game: BattleGame): void {
   for (const item of game.supplies) {
     if (!item.isThere || !isBeside(game, item)) continue;
     if (item.kind === "bag") {
-      if (game.hasBag) continue;
-      game.hasBag = true;
+      if (item.level <= game.bagLevel) continue;
+      game.bagLevel = item.level;
     } else {
       const carried = item.kind === "medkit" ? "medkits" : "drinks";
-      if (!game.hasBag || game[carried] >= carryLimit[item.kind]) continue;
+      if (game[carried] >= carryLimit(game.bagLevel)[item.kind]) continue;
       game[carried] += 1;
     }
     item.isThere = false;

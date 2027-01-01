@@ -16,7 +16,17 @@ import { battleMap, mapSize } from "@/core/games/battle-map";
 import type { Zone } from "@/core/games/battle-zone";
 import { fieldColors, type ThemeColors } from "@/shared/theme";
 
-import { createCrates, createFloors, createStairs, createTimber, createWalls } from "./house-model";
+import {
+  createAccents,
+  createCrates,
+  createFloors,
+  createPlinth,
+  createStairs,
+  createTanks,
+  createTimber,
+  createTrim,
+  createWalls,
+} from "./house-model";
 import {
   createAsphalt,
   createLampLights,
@@ -99,7 +109,12 @@ export function createField(colors: ThemeColors): Field {
   );
   const still = [
     new Mesh(createLampPosts(), new MeshLambertMaterial({ color: fieldColors.post })),
-    new Mesh(createWalls(), bricks),
+    new Mesh(createWalls("brick"), bricks),
+    new Mesh(createWalls("plaster"), new MeshLambertMaterial({ vertexColors: true })),
+    new Mesh(createTrim(), new MeshLambertMaterial({ color: fieldColors.trim })),
+    new Mesh(createAccents(), new MeshLambertMaterial({ vertexColors: true })),
+    new Mesh(createPlinth(), new MeshLambertMaterial({ color: fieldColors.stone })),
+    new Mesh(createTanks(), new MeshLambertMaterial({ color: fieldColors.tyre })),
     new Mesh(createTimber(), timber),
     new Mesh(createFence(), timber),
     new Mesh(
