@@ -16,6 +16,11 @@ export const roads: readonly Road[] = [
   { along: "x", at: 109 },
   { along: "z", at: -140 },
   { along: "z", at: 150 },
+  { along: "z", at: -230 },
+  { along: "z", at: -302 },
+  { along: "z", at: 252 },
+  { along: "x", at: -165 },
+  { along: "x", at: 172 },
 ];
 
 export function isOnRoad(x: number, z: number, room = 0): boolean {

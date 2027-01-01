@@ -10,6 +10,7 @@ import {
   OctahedronGeometry,
 } from "three";
 import { type BattleGame, puffTime, tracerTime } from "@/core/games/battle";
+import { placeSupplies } from "@/core/games/battle-bag";
 import { gunNames } from "@/core/games/battle-guns";
 import { botCount } from "@/core/games/battle-levels";
 import { houses } from "@/core/games/battle-map";
@@ -64,7 +65,8 @@ export function createEffects(
   const steel = new MeshLambertMaterial({ vertexColors: true });
   const guns = gunNames.map((name) => swarm(createGun(name), steel, botCount + houses.length));
   const paint = new MeshLambertMaterial({ vertexColors: true });
-  const supplies = supplyKinds.map((kind) => swarm(createSupplyShape(kind), paint, 200));
+  const supplyCount = placeSupplies().length;
+  const supplies = supplyKinds.map((kind) => swarm(createSupplyShape(kind), paint, supplyCount));
   const parts = [tracers, puffs, crosses, ammoBoxes, ...guns, ...supplies];
   const pen = new Object3D();
   const ownColor = new Color(colors.engrave);

@@ -20,8 +20,8 @@ import {
   turnPlayer,
 } from "@/core/games/battle";
 import { bridges, isDesert, readDepth, readPace, river } from "@/core/games/battle-land";
-import { gunNames, gunRules, loadGun } from "@/core/games/battle-guns";
-import { battleLevels, botCount, countBattleLevel } from "@/core/games/battle-levels";
+import { type GunName, gunNames, gunRules, loadGun } from "@/core/games/battle-guns";
+import { botCount, readBattleLevel } from "@/core/games/battle-levels";
 import {
   battleMap,
   canSee,
@@ -37,6 +37,7 @@ import {
 } from "@/core/games/battle-map";
 import { walk } from "@/core/games/battle-player";
 import { isBroken, openings } from "@/core/games/battle-openings";
+import { restBot, takeCover } from "@/core/games/battle-wits";
 import { isInZone, openZone, shrinkZone, zoneStages } from "@/core/games/battle-zone";
 import { fullLife } from "@/core/games/life";
 
@@ -141,7 +142,7 @@ describe("battle zone", () => {
     shrinkZone(zone, 10, random);
     expect(zone.radius).toBe(first);
     let before = { ...zone };
-    for (let step = 0; step < 300 * 10; step += 1) {
+    for (let step = 0; step < 320 * 10; step += 1) {
       shrinkZone(zone, 0.1, random);
       const moved = Math.hypot(zone.x - before.x, zone.z - before.z);
       expect(moved).toBeLessThanOrEqual(before.radius - zone.radius + 1e-9);
@@ -191,21 +192,40 @@ describe("battle", () => {
     expect(isClear([crate], game.player.x, game.player.z, 0.44)).toBe(true);
   });
 
-  test("a bot needs four shots to the body and leaves a cross behind", () => {
+  const countShots = (name: GunName, height: number, heads = Infinity): number => {
     const game = startBattle(repeatable());
     clearField(game);
-    const bot = putAhead(game, 0, 10);
+    const bot = putAhead(game, 0, 8);
     const { x, z } = bot;
     let shots = 0;
-    while (bot.life > 0 && shots < 9) {
+    while (bot.life > 0 && shots < 30) {
       Object.assign(bot, { x, z });
+      game.guns[0] = loadGun(name, 1);
       game.shootIn = 0;
-      aimAt(game, bot, 1.1);
+      aimAt(game, bot, shots < heads ? height : 1.1, { ...rest, isAiming: true });
       stepBattle(game, { ...rest, isFiring: true, isAiming: true }, 0.001, () => 0.5);
       shots += 1;
     }
-    expect(shots).toBe(4);
-    expect([game.left, game.shotsLanded, game.heads]).toEqual([49, 4, 0]);
+    return shots;
+  };
+
+  test.each([
+    ["m416", 20, 16],
+    ["groza", 15, 11],
+    ["awm", 2, 1],
+  ] as const)("%s needs %i bullets, or %i when one hits the head", (name, body, withHead) => {
+    expect(countShots(name, 1.1)).toBe(body);
+    expect(countShots(name, 1.62, 1)).toBe(withHead);
+  });
+
+  test("a bot that falls leaves a cross behind", () => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    const bot = putAhead(game, 0, 10);
+    bot.life = 1;
+    aimAt(game, bot, 1.1);
+    stepBattle(game, { ...rest, isFiring: true, isAiming: true }, 0.001, () => 0.5);
+    expect([game.left, game.shotsLanded, game.heads]).toEqual([49, 1, 0]);
     expect(scoreBattle(game)).toBe(100);
     expect(game.loot.slice(0, botCount).filter(({ isThere }) => isThere)).toHaveLength(1);
 
@@ -218,12 +238,12 @@ describe("battle", () => {
     expect(game.loot.slice(0, botCount).some(({ isThere }) => isThere)).toBe(false);
   });
 
-  test("two shots to the head are enough and give more points", () => {
+  test("four shots to the head are enough and give more points", () => {
     const game = startBattle(repeatable());
     clearField(game);
     const bot = putAhead(game, 0, 8);
     const { x, z } = bot;
-    for (let shot = 0; shot < 2; shot += 1) {
+    for (let shot = 0; shot < 4; shot += 1) {
       Object.assign(bot, { x, z });
       game.shootIn = 0;
       aimAt(game, bot, 1.62);
@@ -326,9 +346,9 @@ describe("battle", () => {
     expect([game.camera.x, game.camera.z]).toEqual([game.player.x, game.player.z]);
   });
 
-  test("the four guns differ: one shot, speed and many pellets", () => {
+  test("the four guns differ: strength, speed and many pellets", () => {
     const { awm, groza, m416, s12k } = gunRules;
-    expect(awm.body).toBeGreaterThanOrEqual(fullLife);
+    expect(awm.head).toBeGreaterThanOrEqual(fullLife);
     expect(groza.shotEvery).toBeLessThan(m416.shotEvery);
     expect(s12k.pellets).toBe(8);
     expect(s12k.range).toBeLessThan(m416.range);
@@ -337,6 +357,7 @@ describe("battle", () => {
     clearField(game);
     game.guns[0] = loadGun("awm", 1);
     const bot = putAhead(game, 0, 18);
+    bot.life = 50;
     aimAt(game, bot, 1.1, { ...rest, isAiming: true });
     stepBattle(game, { ...rest, isFiring: true, isAiming: true }, 0.001, () => 0.5);
     expect(bot.life).toBe(0);
@@ -355,21 +376,12 @@ describe("battle", () => {
     expect(gaps.filter((gap) => gap < 13)).toEqual([]);
   });
 
-  test("bots become sharper when ten are left", () => {
-    expect([20, 11, 10, 1].map(countBattleLevel)).toEqual([1, 1, 2, 2]);
-    const [first, second] = battleLevels;
-    expect(second.sight).toBeGreaterThan(first.sight);
-    expect(second.accuracy).toBeGreaterThan(first.accuracy);
-    expect(second.reaction).toBeLessThan(first.reaction);
-    expect(second.damage).toBeGreaterThan(first.damage);
-  });
-
   test("a bot that sees the player shoots after a moment, until the player falls", () => {
     const game = startBattle(repeatable());
     clearField(game);
     game.clock = 120;
     Object.assign(putAhead(game, 0, 12), { yaw: Math.PI, thinkIn: 0 });
-    run(game, battleLevels[0].reaction - 0.2);
+    run(game, readBattleLevel().reaction - 0.2);
     expect(game.hits).toBe(0);
     run(game, 60);
     expect(game.player.life).toBe(0);
@@ -444,7 +456,7 @@ describe("bots and the circle", () => {
     const random = repeatable(seed);
     const game = startBattle(random);
     Object.assign(game.player, { x: 500, z: 500 });
-    for (let step = 0; step < 300 * 30; step += 1) {
+    for (let step = 0; step < 320 * 30; step += 1) {
       game.player.life = fullLife;
       Object.assign(game.player, { x: game.zone.x, y: 30, z: game.zone.z });
       stepBattle(game, rest, 1 / 30, random);
@@ -629,5 +641,72 @@ describe("the land", () => {
     run(game, 40);
     expect(Math.min(first.life, second.life)).toBeLessThan(fullLife);
     expect([game.kills, game.hits]).toEqual([0, 0]);
+  });
+});
+
+describe("on a roof", () => {
+  const watch = (edge: number): BattleGame => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    game.clock = 120;
+    const roof = 12;
+    const place = houses
+      .map((house, index) => ({ ...house, index }))
+      .filter(({ index }) => countStoreys(index) === 4)
+      .flatMap(({ x, z }) => [-1, 1].map((side) => ({ x, z, side })))
+      .find(({ x, z, side }) =>
+        canSee({ x, y: 1.62, z: z + side * 30 }, { x, y: roof + 1.7, z: z + side * 3.8 }),
+      );
+    if (place === undefined) throw new Error("No roof can be seen from below");
+    const { x, z, side } = place;
+    const bot = takeBot(game, 0);
+    Object.assign(bot, { x, z: z + side * 30, yaw: side > 0 ? 0 : Math.PI, thinkIn: 0 });
+    for (let step = 0; step < 15 * 60; step += 1) {
+      Object.assign(game.player, { x, y: roof, z: z + side * edge });
+      stepBattle(game, rest, frame, Math.random);
+    }
+    return game;
+  };
+
+  test("a bot on the ground hits somebody who stands at the edge", () => {
+    expect(watch(3.8).hits).toBeGreaterThan(0);
+  });
+
+  test("but not somebody who stays in the middle", () => {
+    expect(watch(0).hits).toBe(0);
+  });
+});
+
+describe("clever bots", () => {
+  const meet = (): { game: BattleGame; bot: Bot } => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    game.clock = 130;
+    const bot = putAhead(game, 0, 15);
+    Object.assign(bot, { threat: game.player, life: 30, calmFor: 0 });
+    return { game, bot };
+  };
+
+  test("a hurt bot runs to a spot the shooter cannot see", () => {
+    const { game, bot } = meet();
+    const crate = battleMap.find(({ kind, top }) => kind === "crate" && top > 2);
+    if (crate === undefined) throw new Error("The map has no tall crate");
+    Object.assign(game.player, { x: crate.x, z: crate.z + 9 });
+    Object.assign(bot, { x: crate.x + crate.halfWidth + 1.5, z: crate.z });
+    takeCover(bot, game.zone, readBattleLevel(), () => 0);
+    expect(bot.coverFor).toBeGreaterThan(0);
+    const shooter = { x: game.player.x, y: 1.62, z: game.player.z };
+    expect(canSee(shooter, { x: bot.goalX, y: 1.15, z: bot.goalZ })).toBe(false);
+  });
+
+  test("it heals once when nobody has hit it for a while", () => {
+    const { bot } = meet();
+    restBot(bot, 1);
+    expect(bot.life).toBe(30);
+    restBot(bot, 2);
+    expect([bot.life, bot.medkits]).toEqual([80, 0]);
+    bot.life = 30;
+    restBot(bot, 5);
+    expect(bot.life).toBe(30);
   });
 });

@@ -1,4 +1,4 @@
-import { type BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute } from "three";
+import { type BufferGeometry, Color, CylinderGeometry, BufferAttribute } from "three";
 
 import { isDesert } from "@/core/games/battle-land";
 import {
@@ -21,11 +21,25 @@ export const housePaint = (house: number): string =>
     ? fieldColors.desertWall
     : (housePaints[house % housePaints.length] ?? housePaints[0]);
 
-export function tint(shape: BufferGeometry, color: Color): BufferGeometry {
-  const { count } = shape.getAttribute("position");
-  const colors = Array.from({ length: count }, () => color.toArray()).flat();
-  return shape.setAttribute("color", new Float32BufferAttribute(colors, 3));
+function shadeBy(
+  shape: BufferGeometry,
+  { r, g, b }: Color,
+  readLight: (y: number) => number,
+): BufferGeometry {
+  const places = shape.getAttribute("position");
+  const colors = new Float32Array(places.count * 3);
+  for (let index = 0; index < places.count; index += 1) {
+    const light = readLight(places.getY(index));
+    colors.set([r * light, g * light, b * light], index * 3);
+  }
+  return shape.setAttribute("color", new BufferAttribute(colors, 3));
 }
+
+export const tint = (shape: BufferGeometry, color: Color): BufferGeometry =>
+  shadeBy(shape, color, () => 1);
+
+const weather = (shape: BufferGeometry, color: Color): BufferGeometry =>
+  shadeBy(shape, color, (y) => (y < 0.1 ? 0.62 : (y + 0.01) % height < 0.05 ? 0.86 : 1));
 
 const isBrick = (house: number): boolean =>
   house % housePaints.length === 0 && !isDesert(houses[house]?.x ?? 0);
@@ -36,8 +50,13 @@ export function createWalls(finish: "brick" | "plaster"): BufferGeometry {
       .filter(({ kind }) => kind === "wall")
       .filter(({ x, z }) => isBrick(findHouse(x, z, 0.5)) === (finish === "brick"))
       .map(({ x, z, halfWidth, halfDepth, bottom, top }) =>
-        tint(
-          createBox(halfWidth * 2, top - bottom, halfDepth * 2).translate(x, (bottom + top) / 2, z),
+        weather(
+          createBox(
+            halfWidth * 2,
+            top - bottom,
+            halfDepth * 2,
+            finish === "brick" ? 2 : 5,
+          ).translate(x, (bottom + top) / 2, z),
           new Color(housePaint(findHouse(x, z, 0.5))),
         ),
       ),
@@ -109,7 +128,8 @@ const listFaces = (x: number, z: number): readonly (Face & { readonly half: numb
 const framed = (face: Face, half: number, base: number): BufferGeometry[] => [
   onFace(face, 0, base + 1.08, [half * 2 + 0.4, 0.14, 0.24], 0.08),
   onFace(face, 0, base + 2.31, [half * 2 + 0.3, 0.16, 0.16], 0.05),
-  ...[-half, 0, half].map((across) => onFace(face, across, base + 1.69, [0.1, 1.12, 0.1], 0.02)),
+  ...[-half, 0, half].map((across) => onFace(face, across, base + 1.69, [0.09, 1.12, 0.1], 0.02)),
+  onFace(face, 0, base + 1.92, [half * 2, 0.05, 0.07], 0.02),
 ];
 
 const levelsOf = (house: number): readonly number[] =>
@@ -134,13 +154,17 @@ export function createTrim(): BufferGeometry {
         createBox(wide * 2 + 0.7, 0.14, 0.6).translate(x, roof + 1.16, z + side * deep),
         createBox(0.6, 0.14, deep * 2 + 0.7).translate(x + side * wide, roof + 1.16, z),
       ]);
+      const stones = Math.floor((roof + 1.1) / 0.4);
       const corners = [-1, 1].flatMap((side) =>
-        [-1, 1].map((other) =>
-          createBox(0.52, roof + 1.1, 0.52).translate(
-            x + side * wide,
-            (roof + 1.1) / 2,
-            z + other * deep,
-          ),
+        [-1, 1].flatMap((other) =>
+          Array.from({ length: stones }, (_, stone) => {
+            const isLong = stone % 2 === 0;
+            return createBox(isLong ? 0.76 : 0.5, 0.36, isLong ? 0.5 : 0.76).translate(
+              x + side * (wide - (isLong ? 0.13 : 0)),
+              stone * 0.4 + 0.2,
+              z + other * (deep - (isLong ? 0 : 0.13)),
+            );
+          }),
         ),
       );
       return [...windows, ...bands, ...coping, ...corners];
@@ -154,11 +178,19 @@ export function createAccents(): BufferGeometry {
       const color = new Color(roofPaints[(house + 1) % roofPaints.length]);
       const shutters = levelsOf(house).flatMap((base) =>
         listFaces(x, z).flatMap((face) =>
-          base === 0 && face.along === "x"
+          (base === 0 && face.along === "x") || house % 3 === 1
             ? []
-            : [-1, 1].map((side) =>
-                onFace(face, side * (face.half + 0.55), base + 1.68, [0.7, 1.25, 0.08], 0.04),
-              ),
+            : [-1, 1].flatMap((side) => {
+                const across = side * (face.half + 0.5);
+                return [
+                  ...[-0.3, 0.3].map((edge) =>
+                    onFace(face, across + edge, base + 1.68, [0.08, 1.25, 0.08], 0.05),
+                  ),
+                  ...Array.from({ length: 7 }, (_, slat) =>
+                    onFace(face, across, base + 1.14 + slat * 0.18, [0.56, 0.14, 0.06], 0.03),
+                  ),
+                ];
+              }),
         ),
       );
       const canopies = [-1, 1].map((side) =>
@@ -177,6 +209,58 @@ export function createPlinth(): BufferGeometry {
         createBox(4.6, 0.4, 0.5).translate(x + 3.75, 0.2, z + side * deep),
         createBox(0.5, 0.4, deep * 2).translate(x + side * wide, 0.2, z),
       ]),
+    ),
+  );
+}
+
+export function createPipes(): BufferGeometry {
+  return joinShapes(
+    houses.flatMap(({ x, z }, house) => {
+      const roof = countStoreys(house) * height;
+      const drains = [-1, 1].flatMap((side) => {
+        const [pipeX, pipeZ] = [x + side * (wide - 1), z + side * (deep + 0.34)];
+        return [
+          new CylinderGeometry(0.06, 0.06, roof + 0.6, 8).translate(pipeX, (roof + 0.6) / 2, pipeZ),
+          createBox(0.26, 0.24, 0.2).translate(pipeX, roof + 0.6, pipeZ),
+          ...levelsOf(house).map((base) =>
+            createBox(0.2, 0.06, 0.2).translate(pipeX, base + 1.5, pipeZ),
+          ),
+        ];
+      });
+      const coolers = levelsOf(house)
+        .filter((base) => (base / height + house) % 2 === 0)
+        .flatMap((base) => {
+          const side = base % 2 === 0 ? 1 : -1;
+          const face: Face = { x: x + side * wide, z, along: "z", out: side };
+          return [
+            onFace(face, 3.3, base + 0.62, [0.86, 0.56, 0.36], 0.2),
+            onFace(face, 3, base + 0.3, [0.06, 0.06, 0.4], 0.18),
+            onFace(face, 3.6, base + 0.3, [0.06, 0.06, 0.4], 0.18),
+          ];
+        });
+      const mast = [
+        new CylinderGeometry(0.03, 0.03, 2.6, 6).translate(x + 3.4, roof + 1.3, z + 3.6),
+        ...[1.7, 2, 2.3].map((up) =>
+          createBox(1.1 - up * 0.2, 0.03, 0.03).translate(x + 3.4, roof + up, z + 3.6),
+        ),
+      ];
+      return [...drains, ...coolers, ...mast];
+    }),
+  );
+}
+
+export function createGrilles(): BufferGeometry {
+  return joinShapes(
+    houses.flatMap(({ x, z }, house) =>
+      levelsOf(house)
+        .filter((base) => (base / height + house) % 2 === 0)
+        .flatMap((base) => {
+          const side = base % 2 === 0 ? 1 : -1;
+          const face: Face = { x: x + side * wide, z, along: "z", out: side };
+          return Array.from({ length: 5 }, (_, bar) =>
+            onFace(face, 3.3, base + 0.44 + bar * 0.09, [0.7, 0.045, 0.02], 0.39),
+          );
+        }),
     ),
   );
 }
@@ -223,16 +307,16 @@ export function createFloors(): BufferGeometry {
   const ground = houses.map(({ x, z }) =>
     tint(createBox(wide * 2, 0.06, deep * 2).translate(x, 0.03, z), wood),
   );
-  const slabs = battleMap
+  return joinShapes([...ground, ...listSlabs(false).map((slab) => tint(slab, wood))]);
+}
+
+export const createRoofs = (): BufferGeometry => joinShapes(listSlabs(true));
+
+function listSlabs(isRoof: boolean): readonly BufferGeometry[] {
+  return battleMap
     .filter(({ kind }) => kind === "floor")
-    .map(({ x, z, halfWidth, halfDepth, bottom, top }) => {
-      const house = findHouse(x, z, 0.5);
-      const isRoof = top === countStoreys(house) * height;
-      const color = isRoof ? new Color(roofPaints[house % roofPaints.length]) : wood;
-      return tint(
-        createBox(halfWidth * 2, top - bottom, halfDepth * 2).translate(x, (bottom + top) / 2, z),
-        color,
-      );
-    });
-  return joinShapes([...ground, ...slabs]);
+    .filter(({ x, z, top }) => (top === countStoreys(findHouse(x, z, 0.5)) * height) === isRoof)
+    .map(({ x, z, halfWidth, halfDepth, bottom, top }) =>
+      createBox(halfWidth * 2, top - bottom, halfDepth * 2).translate(x, (bottom + top) / 2, z),
+    );
 }

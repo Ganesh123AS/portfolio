@@ -60,7 +60,30 @@ const water: Shade = (x, y) => {
   return 0.66 + wave * 0.2 + (wave > 0.64 ? 0.14 : 0);
 };
 
-const shades = { asphalt, brick, plank, shingle, grass, bark, leaf, sand, water } as const;
+const plaster: Shade = (x, y) => {
+  const stain = speckle(x, y, 4) * 0.5 + speckle(x, y, 8) * 0.5;
+  const streak = readNoise((x / size) * 16, (y / size) * 2, 4, 16);
+  return 0.78 + stain * 0.14 + streak * 0.06 + hash(x, y, 3) * 0.06;
+};
+
+const concrete: Shade = (x, y) => {
+  const isJoint = x % 64 < 1.5 || y % 64 < 1.5;
+  return (isJoint ? 0.5 : 0.7) + speckle(x, y, 8) * 0.18 + hash(x, y, 2) * 0.1;
+};
+
+const shades = {
+  plaster,
+  concrete,
+  asphalt,
+  brick,
+  plank,
+  shingle,
+  grass,
+  bark,
+  leaf,
+  sand,
+  water,
+} as const;
 
 export type SurfaceName = keyof typeof shades;
 

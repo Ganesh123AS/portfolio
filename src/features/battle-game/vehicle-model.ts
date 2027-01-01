@@ -3,148 +3,36 @@ import {
   type BufferGeometry,
   Color,
   CylinderGeometry,
+  DoubleSide,
   Euler,
-  ExtrudeGeometry,
-  Float32BufferAttribute,
   type Material,
   Matrix4,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   type Object3D,
   PlaneGeometry,
-  Quaternion,
-  Shape,
   TorusGeometry,
-  Vector3,
 } from "three";
 
 import { type BattleGame, bicycleCount, carCount, type Vehicle } from "@/core/games/battle";
-import { fieldColors, type ThemeColors, vehiclePaints } from "@/shared/theme";
+import { fieldColors, vehiclePaints } from "@/shared/theme";
 import { createSwarmMesh, disposeSwarms, type SwarmMesh } from "@/shared/three/swarm";
 
+import {
+  carWheel,
+  createCarBody,
+  createCarGloss,
+  createCarTrim,
+  createCarWheel,
+} from "./car-model";
 import { joinShapes } from "./shapes";
+import { box, paint, type Place, tube } from "./tone-shapes";
 
-type Tone = "tyre" | "glass" | "chrome" | "lampLight" | "tailLight";
-type Place = readonly [x: number, y: number, z: number];
-
-const carWheel = { radius: 0.34, side: 0.8, away: 1.3 } as const;
 const bicycleWheel = { radius: 0.36, away: 0.53 } as const;
 const steerAngle = 0.5;
 const leanAngle = 0.22;
-const toneColor = new Color();
-const up = new Vector3(0, 1, 0);
-
-function paint(shape: BufferGeometry, tone: Tone): BufferGeometry {
-  toneColor.set(fieldColors[tone]);
-  const flat = shape.index === null ? shape : shape.toNonIndexed();
-  const colors = Array.from({ length: flat.getAttribute("position").count }, () =>
-    toneColor.toArray(),
-  ).flat();
-  return flat.setAttribute("color", new Float32BufferAttribute(colors, 3));
-}
-
-const box = (size: Place, [x, y, z]: Place): BufferGeometry =>
-  new BoxGeometry(...size).translate(x, y, z).toNonIndexed();
-
-function tube(from: Place, to: Place, radius: number): BufferGeometry {
-  const start = new Vector3(...from);
-  const way = new Vector3(...to).sub(start);
-  const turn = new Quaternion().setFromUnitVectors(up, way.clone().normalize());
-  return new CylinderGeometry(radius, radius, way.length(), 8)
-    .applyQuaternion(turn)
-    .translate(...start.addScaledVector(way, 0.5).toArray())
-    .toNonIndexed();
-}
-
-function pressPanel(outline: Shape, width: number, bevel: number): BufferGeometry {
-  const depth = width - bevel * 2;
-  return new ExtrudeGeometry(outline, {
-    depth,
-    bevelSize: bevel,
-    bevelThickness: bevel,
-    bevelSegments: 3,
-    curveSegments: 14,
-  })
-    .translate(0, 0, -depth / 2)
-    .rotateY(Math.PI / 2);
-}
-
-const outlineOf = (points: readonly (readonly [number, number])[]): Shape => {
-  const shape = new Shape();
-  points.forEach(([along, high], index) => {
-    if (index === 0) shape.moveTo(along, high);
-    else shape.lineTo(along, high);
-  });
-  return shape;
-};
-
-function createCarBody(): BufferGeometry {
-  const { away, radius } = carWheel;
-  const arch = radius + 0.08;
-  const side = new Shape();
-  side.moveTo(-2.02, 0.32);
-  side.lineTo(-2.05, 0.82);
-  side.quadraticCurveTo(-2, 0.94, -1.8, 0.95);
-  side.lineTo(0.8, 0.93);
-  side.quadraticCurveTo(1.6, 0.88, 1.95, 0.72);
-  side.quadraticCurveTo(2.06, 0.6, 2.04, 0.32);
-  side.lineTo(away + arch, 0.32);
-  side.absarc(away, 0.32, arch, 0, Math.PI, false);
-  side.lineTo(-away + arch, 0.32);
-  side.absarc(-away, 0.32, arch, 0, Math.PI, false);
-  side.closePath();
-  const roof = outlineOf([
-    [-1.12, 1.4],
-    [-1, 1.47],
-    [0.15, 1.48],
-    [0.3, 1.41],
-  ]);
-  return joinShapes([
-    pressPanel(side, 1.78, 0.07),
-    pressPanel(roof, 1.44, 0.04),
-    box([1.46, 0.5, 0.09], [0, 1.18, 0.4]),
-    ...[-1, 1].map((edge) => box([0.16, 0.12, 0.2], [edge * 0.96, 1.02, -0.62])),
-  ]);
-}
-
-function createCarTrim(): BufferGeometry {
-  const cabin = outlineOf([
-    [-1.68, 0.9],
-    [-1.12, 1.42],
-    [0.3, 1.42],
-    [0.98, 0.9],
-  ]);
-  return joinShapes([
-    paint(pressPanel(cabin, 1.42, 0.05), "glass"),
-    paint(box([1.7, 0.16, 0.14], [0, 0.4, -2.06]), "tyre"),
-    paint(box([1.7, 0.16, 0.14], [0, 0.4, 2.06]), "tyre"),
-    paint(box([0.7, 0.14, 0.06], [0, 0.6, -2.08]), "tyre"),
-    paint(box([0.46, 0.12, 0.04], [0, 0.6, 2.12]), "chrome"),
-    paint(box([1.5, 0.08, 2.1], [0, 0.28, 0]), "tyre"),
-    ...[-1, 1].flatMap((edge) => [
-      paint(box([0.36, 0.14, 0.1], [edge * 0.62, 0.64, -2.03]), "lampLight"),
-      paint(box([0.36, 0.14, 0.08], [edge * 0.62, 0.72, 2.09]), "tailLight"),
-      ...[0.12, -0.85].map((z) => paint(box([0.04, 0.04, 0.2], [edge * 0.9, 0.8, z]), "chrome")),
-    ]),
-  ]);
-}
-
-function createCarWheel(): BufferGeometry {
-  const { radius } = carWheel;
-  const disc = (size: number, width: number): BufferGeometry =>
-    new CylinderGeometry(size, size, width, 20).rotateZ(Math.PI / 2);
-  const spokes = Array.from({ length: 5 }, (_, index) =>
-    paint(
-      new BoxGeometry(0.25, 0.2, 0.05).translate(0, 0.11, 0).rotateX((index / 5) * Math.PI * 2),
-      "chrome",
-    ),
-  );
-  return joinShapes([
-    paint(disc(radius, 0.22), "tyre"),
-    paint(disc(0.06, 0.26), "chrome"),
-    ...spokes,
-  ]);
-}
 
 const crank: Place = [0, 0.32, 0.04];
 const saddle: Place = [0, 0.88, 0.2];
@@ -202,12 +90,12 @@ export interface Vehicles {
   readonly dispose: () => void;
 }
 
-export function createVehicles(colors: ThemeColors): Vehicles {
+export function createVehicles(): Vehicles {
   const trim = new MeshLambertMaterial({ vertexColors: true });
   const part = (shape: BufferGeometry, material: Material, count: number): SwarmMesh =>
     createSwarmMesh(shape, material, count);
   const shade = new MeshBasicMaterial({
-    color: colors.plateInk,
+    color: fieldColors.tyre,
     transparent: true,
     opacity: 0.38,
     depthWrite: false,
@@ -215,7 +103,27 @@ export function createVehicles(colors: ThemeColors): Vehicles {
   const flat = (width: number, length: number): BufferGeometry =>
     new PlaneGeometry(width, length).rotateX(-Math.PI / 2).translate(0, 0.06, 0);
   const car = {
-    body: part(createCarBody(), new MeshLambertMaterial(), carCount),
+    body: part(
+      createCarBody(),
+      new MeshPhysicalMaterial({
+        metalness: 0.35,
+        roughness: 0.42,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+        side: DoubleSide,
+      }),
+      carCount,
+    ),
+    gloss: part(
+      createCarGloss(),
+      new MeshStandardMaterial({
+        vertexColors: true,
+        metalness: 0.5,
+        roughness: 0.1,
+        side: DoubleSide,
+      }),
+      carCount,
+    ),
     trim: part(createCarTrim(), trim, carCount),
     shade: part(flat(1.95, 4.3), shade, carCount),
     wheels: part(createCarWheel(), trim, carCount * 4),
@@ -258,6 +166,7 @@ export function createVehicles(colors: ThemeColors): Vehicles {
     place.makeRotationFromEuler(turn).setPosition(x, 0, z);
     model.body.setMatrixAt(index, place);
     model.trim.setMatrixAt(index, place);
+    if (isCar) car.gloss.setMatrixAt(index, place);
     if (!isCar) {
       const { radius, away } = bicycleWheel;
       putWheel(model.wheels, index * 2, [0, radius, -away], vehicle);

@@ -42,6 +42,16 @@ const heardFrom = 34;
 
 const alertTime = 6;
 
+const raisedFrom = 2;
+
+const standoffShare = 2.2;
+
+const flankFrom = 16;
+
+const flankTurn = 0.8;
+
+const flankShare = 0.5;
+
 function addPuff(game: BattleGame, { x, y, z }: Point): void {
   const puff = game.puffs[game.nextPuff];
   if (puff === undefined) return;
@@ -106,14 +116,27 @@ function findTarget(game: BattleGame, from: Point, ray: Point, nearest: number):
   return aim;
 }
 
-export function alertBot(bot: Bot, { x, z }: Soldier): void {
+export const readStandoff = (bot: Soldier, target: Soldier): number => {
+  const above = target.y - bot.y;
+  return above > raisedFrom ? above * standoffShare : 0;
+};
+
+export function alertBot(bot: Bot, target: Soldier): void {
   bot.alertFor = alertTime;
-  bot.goalX = x;
-  bot.goalZ = z;
+  bot.threat = target;
+  if (bot.coverFor > 0) return;
+  const standoff = readStandoff(bot, target);
+  const away = Math.hypot(bot.x - target.x, bot.z - target.z);
+  const flank = !bot.isSeeing && away > flankFrom ? bot.side * flankTurn : 0;
+  const angle = Math.atan2(bot.z - target.z, bot.x - target.x) + flank;
+  const keep = Math.max(standoff, flank === 0 ? 0 : away * flankShare);
+  bot.goalX = target.x + Math.cos(angle) * keep;
+  bot.goalZ = target.z + Math.sin(angle) * keep;
 }
 
 export function hurtBot(game: BattleGame, bot: Bot, damage: number, isHead: boolean): void {
   bot.life = Math.max(0, bot.life - damage);
+  bot.calmFor = 0;
   game.shotsLanded += 1;
   alertBot(bot, game.player);
   if (bot.life > 0) return;

@@ -63,22 +63,28 @@ export interface PaneHit {
   readonly pane: Pane | undefined;
 }
 
+const isOffLine = (start: number, way: number, place: number, half: number): boolean =>
+  Math.max(start, start + way) < place - half || Math.min(start, start + way) > place + half;
+
 export function reachPanes(
   { panes }: BattleGame,
   from: Point,
   way: Point,
   farthest: number,
 ): PaneHit {
+  const [lineX, lineZ] = [way.x * farthest, way.z * farthest];
   let distance = farthest;
   let pane: Pane | undefined;
-  openings.forEach((opening, index) => {
+  for (const [index, opening] of openings.entries()) {
+    if (isOffLine(from.x, lineX, opening.x, opening.halfWidth)) continue;
+    if (isOffLine(from.z, lineZ, opening.z, opening.halfDepth)) continue;
     const state = panes[index];
-    if (state === undefined || isBroken(state) || state.swing >= passableFrom) return;
+    if (state === undefined || isBroken(state) || state.swing >= passableFrom) continue;
     const reached = reachBlock(opening, from, way);
-    if (reached >= distance) return;
+    if (reached >= distance) continue;
     distance = reached;
     pane = state;
-  });
+  }
   return { distance, pane };
 }
 
@@ -95,13 +101,22 @@ export function hitsWindow({ panes }: BattleGame, { x, y, z }: Point): boolean {
   });
 }
 
+const doors = openings.flatMap(({ opens, x, z }, index) =>
+  opens === "door" ? [{ x, z, index }] : [],
+);
+
 export function moveDoors({ panes, player, bots }: BattleGame, seconds: number): void {
+  const step = seconds * swingSpeed;
   const walkers = [player, ...bots].filter(({ life, y }) => life > 0 && y < 1);
-  openings.forEach(({ opens, x, z }, index) => {
+  for (const { x, z, index } of doors) {
     const pane = panes[index];
-    if (opens !== "door" || pane === undefined) return;
-    const isWanted = walkers.some((walker) => Math.hypot(walker.x - x, walker.z - z) < doorReach);
-    const step = seconds * swingSpeed;
+    if (pane === undefined) continue;
+    const isWanted = walkers.some(
+      (walker) =>
+        Math.abs(walker.x - x) < doorReach &&
+        Math.abs(walker.z - z) < doorReach &&
+        Math.hypot(walker.x - x, walker.z - z) < doorReach,
+    );
     pane.swing = isWanted ? Math.min(1, pane.swing + step) : Math.max(0, pane.swing - step);
-  });
+  }
 }

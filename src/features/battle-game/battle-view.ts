@@ -8,6 +8,7 @@ import { createStage } from "@/shared/three/stage";
 import { createEffects } from "./effects-model";
 import { createField } from "./field-model";
 import { createOpenings } from "./opening-model";
+import { createSky } from "./sky";
 import { createSquad } from "./soldier-model";
 import { createVehicles } from "./vehicle-model";
 
@@ -43,8 +44,8 @@ export function createBattleView(
   const stage = createStage(canvas, {
     sharpest,
     sky: fieldColors.sky,
-    fog: { near: 35, far: 135 },
-    lens: { fieldOfView: 68, farthest: 170 },
+    fog: { near: 50, far: 185 },
+    lens: { fieldOfView: 68, farthest: 200 },
     frame: frameBattle,
   });
   const { renderer, scene, camera } = stage;
@@ -53,10 +54,15 @@ export function createBattleView(
   renderer.shadowMap.needsUpdate = true;
   camera.rotation.order = "YXZ";
 
+  const sky = createSky();
+  scene.background = sky;
+  scene.environment = sky;
+  scene.environmentIntensity = 0.55;
+
   const field = createField(colors);
   const squad = createSquad(colors);
   const openings = createOpenings();
-  const vehicles = createVehicles(colors);
+  const vehicles = createVehicles();
   const effects = createEffects(colors, effectCount, effectCount);
   const sun = createSun(colors.onPanel);
   scene.add(
@@ -104,6 +110,7 @@ export function createBattleView(
     resize: stage.resize,
     lowerQuality: stage.lowerQuality,
     dispose: () => {
+      sky.dispose();
       field.dispose();
       squad.dispose();
       openings.dispose();

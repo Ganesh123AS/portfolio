@@ -4,7 +4,7 @@ import { river } from "@/core/games/battle-land";
 import { roadHalf, roads } from "@/core/games/battle-roads";
 import { fieldColors, type ThemeColors } from "@/shared/theme";
 
-const scale = 1.5;
+const scale = 1;
 const edge = 4;
 const alwaysShown = 3;
 

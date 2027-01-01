@@ -2,7 +2,7 @@ import { lazy, type ReactElement, Suspense, useCallback, useRef, useState } from
 import { useTranslation } from "react-i18next";
 
 import { type BattleGame, scoreBattle, startBattle } from "@/core/games/battle";
-import { botCount, countBattleLevel } from "@/core/games/battle-levels";
+import { botCount } from "@/core/games/battle-levels";
 import { GameCounter, GameStage, LifeBar, useGameSession } from "@/shared/game";
 import { useTheme } from "@/shared/theme";
 import { ErrorBoundary } from "@/shared/ui/error-boundary";
@@ -62,7 +62,6 @@ export const Battle = (): ReactElement => {
         <>
           <GameCounter label={t("battle.kills")} value={status.kills} />
           <GameCounter label={t("battle.left")} value={status.left} />
-          <GameCounter label={t("level")} value={countBattleLevel(status.left)} />
         </>
       }
     >

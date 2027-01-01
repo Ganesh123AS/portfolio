@@ -1,17 +1,20 @@
 import {
   type BufferGeometry,
   CylinderGeometry,
+  type DataTexture,
   DoubleSide,
   InstancedMesh,
+  type Material,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  MeshStandardMaterial,
   type Object3D,
   Vector3,
 } from "three";
 
-import { battleMap, mapSize } from "@/core/games/battle-map";
+import { battleMap, type Block, mapSize } from "@/core/games/battle-map";
 import type { Zone } from "@/core/games/battle-zone";
 import { fieldColors, type ThemeColors } from "@/shared/theme";
 
@@ -19,7 +22,10 @@ import {
   createAccents,
   createCrates,
   createFloors,
+  createGrilles,
+  createPipes,
   createPlinth,
+  createRoofs,
   createStairs,
   createTanks,
   createTimber,
@@ -42,6 +48,7 @@ import {
   createPavement,
 } from "./road-model";
 import { createBox, joinShapes } from "./shapes";
+import { findCell, splitShape } from "./split-shape";
 import { createSurface } from "./surfaces";
 import { createLeaves, createNeedles, createPineTrunk, createTrunk } from "./tree-model";
 
@@ -86,6 +93,8 @@ export function createField(colors: ThemeColors): Field {
     bark: createSurface("bark"),
     leaf: createSurface("leaf"),
     asphalt: createSurface("asphalt"),
+    plaster: createSurface("plaster"),
+    concrete: createSurface("concrete"),
   };
   surfaces.bark.repeat.set(2, 1);
   surfaces.leaf.repeat.set(3, 2);
@@ -106,7 +115,8 @@ export function createField(colors: ThemeColors): Field {
     water,
   ];
   const timber = new MeshLambertMaterial({ color: fieldColors.timber, map: surfaces.plank });
-  const bricks = new MeshLambertMaterial({ map: surfaces.brick, vertexColors: true });
+  const face = (map: DataTexture, bumpScale: number): MeshStandardMaterial =>
+    new MeshStandardMaterial({ map, bumpMap: map, bumpScale, roughness: 0.94, vertexColors: true });
   const bark = new MeshLambertMaterial({ color: fieldColors.bark, map: surfaces.bark });
   const roadParts = [
     new Mesh(
@@ -124,29 +134,33 @@ export function createField(colors: ThemeColors): Field {
     createLampLights(),
     new MeshBasicMaterial({ color: fieldColors.lampLight }),
   );
-  const still = [
-    new Mesh(createLampPosts(), new MeshLambertMaterial({ color: fieldColors.post })),
-    new Mesh(createWalls("brick"), bricks),
-    new Mesh(createWalls("plaster"), new MeshLambertMaterial({ vertexColors: true })),
-    new Mesh(createTrim(), new MeshLambertMaterial({ color: fieldColors.trim })),
-    new Mesh(createAccents(), new MeshLambertMaterial({ vertexColors: true })),
-    new Mesh(createPlinth(), new MeshLambertMaterial({ color: fieldColors.stone })),
-    new Mesh(createTanks(), new MeshLambertMaterial({ color: fieldColors.tyre })),
-    new Mesh(createTimber(), timber),
-    new Mesh(createFence(), timber),
-    new Mesh(
-      createCrates(),
-      new MeshLambertMaterial({ color: fieldColors.crate, map: surfaces.plank }),
-    ),
-    new Mesh(createFloors(), new MeshLambertMaterial({ map: surfaces.plank, vertexColors: true })),
-    new Mesh(createStairs(), timber),
-    new Mesh(createBridges(), new MeshLambertMaterial({ color: fieldColors.stone })),
-    new Mesh(createCacti(), new MeshLambertMaterial({ color: fieldColors.cactus })),
-    new Mesh(
-      createRocks(),
-      new MeshLambertMaterial({ color: fieldColors.rock, flatShading: true }),
-    ),
+  const stone = new MeshLambertMaterial({ color: fieldColors.stone, map: surfaces.concrete });
+  const standing: readonly (readonly [BufferGeometry, Material])[] = [
+    [createLampPosts(), new MeshLambertMaterial({ color: fieldColors.post })],
+    [createWalls("brick"), face(surfaces.brick, -2.5)],
+    [createWalls("plaster"), face(surfaces.plaster, 1.2)],
+    [createTrim(), new MeshLambertMaterial({ color: fieldColors.trim, map: surfaces.plaster })],
+    [createAccents(), new MeshLambertMaterial({ vertexColors: true })],
+    [createPlinth(), stone],
+    [createPipes(), new MeshStandardMaterial({ color: fieldColors.chrome, roughness: 0.6 })],
+    [createGrilles(), new MeshLambertMaterial({ color: fieldColors.post })],
+    [createTanks(), new MeshStandardMaterial({ color: fieldColors.tyre, roughness: 0.5 })],
+    [createTimber(), timber],
+    [createFence(), timber],
+    [createCrates(), new MeshLambertMaterial({ color: fieldColors.crate, map: surfaces.plank })],
+    [createFloors(), new MeshLambertMaterial({ map: surfaces.plank, vertexColors: true })],
+    [
+      createRoofs(),
+      new MeshLambertMaterial({ color: fieldColors.roofing, map: surfaces.concrete }),
+    ],
+    [createStairs(), timber],
+    [createBridges(), stone],
+    [createCacti(), new MeshLambertMaterial({ color: fieldColors.cactus })],
+    [createRocks(), new MeshLambertMaterial({ color: fieldColors.rock, flatShading: true })],
   ];
+  const still = standing.flatMap(([shape, material]) =>
+    splitShape(shape).map((piece) => new Mesh(piece, material)),
+  );
 
   const plant = (
     kind: "tree" | "pine",
@@ -154,23 +168,27 @@ export function createField(colors: ThemeColors): Field {
     crown: BufferGeometry,
     color: string,
   ): readonly InstancedMesh[] => {
-    const places = battleMap.filter((block) => block.kind === kind);
-    const trunks = new InstancedMesh(trunk, bark, places.length);
-    const crowns = new InstancedMesh(
-      crown,
-      new MeshLambertMaterial({ color, map: surfaces.leaf, vertexColors: true }),
-      places.length,
-    );
-    places.forEach(({ x, z }, index) => {
-      const size = 0.92 + ((index * 37) % 10) * 0.035;
-      matrix
-        .makeRotationY(index * 1.7)
-        .scale(scale.set(1, size, 1))
-        .setPosition(x, 0, z);
-      trunks.setMatrixAt(index, matrix);
-      crowns.setMatrixAt(index, matrix.scale(scale.set(size, 1, size)));
+    const leaves = new MeshLambertMaterial({ color, map: surfaces.leaf, vertexColors: true });
+    const groves = new Map<string, Block[]>();
+    for (const block of battleMap) {
+      if (block.kind !== kind) continue;
+      const name = findCell(block.x, block.z);
+      groves.set(name, [...(groves.get(name) ?? []), block]);
+    }
+    return [...groves.values()].flatMap((places) => {
+      const trunks = new InstancedMesh(trunk, bark, places.length);
+      const crowns = new InstancedMesh(crown, leaves, places.length);
+      places.forEach(({ x, z }, index) => {
+        const size = 0.92 + ((index * 37) % 10) * 0.035;
+        matrix
+          .makeRotationY(index * 1.7)
+          .scale(scale.set(1, size, 1))
+          .setPosition(x, 0, z);
+        trunks.setMatrixAt(index, matrix);
+        crowns.setMatrixAt(index, matrix.scale(scale.set(size, 1, size)));
+      });
+      return [trunks, crowns];
     });
-    return [trunks, crowns];
   };
   const trees = [
     ...plant("tree", createTrunk(), createLeaves(), fieldColors.leaf),

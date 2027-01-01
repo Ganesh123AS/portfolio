@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { carryLimit } from "@/core/games/battle";
 import { type GunName, scopedFrom } from "@/core/games/battle-guns";
-import { sharperFrom } from "@/core/games/battle-levels";
 
 import type { BattleStatus } from "../battle-status";
 import type { Wish } from "../use-controls";
@@ -101,11 +100,6 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
             className="battle-note rounded-full bg-surface px-4 py-1 text-center font-semibold"
           >
             {t(lootLife > 0 ? "battle.botLoot" : "battle.houseLoot", { life: lootLife })}
-          </p>
-        )}
-        {left === sharperFrom && (
-          <p className="battle-note rounded-full bg-panel px-4 py-1 text-center font-semibold text-on-panel">
-            {t("battle.sharper", { left })}
           </p>
         )}
       </div>

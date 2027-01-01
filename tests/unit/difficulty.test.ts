@@ -34,10 +34,10 @@ const dropsToSecondBonus = (difficulty: Difficulty): number => {
 };
 
 test.each<[string, (difficulty: Difficulty) => number]>([
-  ["battle: bots see further", (mode) => readBattleLevel(20, mode).sight],
-  ["battle: bots react faster", (mode) => -readBattleLevel(20, mode).reaction],
-  ["battle: bots shoot better", (mode) => readBattleLevel(5, mode).accuracy],
-  ["battle: bots hurt more", (mode) => readBattleLevel(5, mode).damage],
+  ["battle: bots see further", (mode) => readBattleLevel(mode).sight],
+  ["battle: bots react faster", (mode) => -readBattleLevel(mode).reaction],
+  ["battle: bots shoot better", (mode) => readBattleLevel(mode).accuracy],
+  ["battle: bots hurt more", (mode) => readBattleLevel(mode).damage],
   ["sky runner: rocks are tougher", (mode) => readLevel(0, mode).toughness],
   ["sky runner: more rocks are aimed", (mode) => readLevel(9000, mode).aimed],
   ["sky runner: a crash hurts more", loseLife],

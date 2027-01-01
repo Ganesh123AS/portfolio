@@ -1,9 +1,15 @@
-import { Color, Matrix4, MeshLambertMaterial, type Object3D } from "three";
+import { Color, Matrix4, MeshLambertMaterial, MeshStandardMaterial, type Object3D } from "three";
 
 import type { BattleGame } from "@/core/games/battle";
-import { isBroken, type Opening, openings } from "@/core/games/battle-openings";
+import {
+  hitsToBreak,
+  isBroken,
+  type Opening,
+  openings,
+  type Pane,
+} from "@/core/games/battle-openings";
 import { fieldColors } from "@/shared/theme";
-import { createSwarmMesh, disposeSwarms } from "@/shared/three/swarm";
+import { createSwarmMesh, disposeSwarms, type SwarmMesh } from "@/shared/three/swarm";
 
 import { tint } from "./house-model";
 import { createBox, joinShapes } from "./shapes";
@@ -33,52 +39,61 @@ export function createOpenings(): Openings {
   );
   const glass = createSwarmMesh(
     createBox(0.05, 1.15, 3.4),
-    new MeshLambertMaterial({ transparent: true, opacity: 0.55, depthWrite: false }),
+    new MeshStandardMaterial({
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+      roughness: 0.06,
+      metalness: 0.7,
+    }),
     windows.length,
   );
   const parts = [leaf, glass];
   const place = new Matrix4();
   const narrow = new Matrix4().makeScale(1, 1, 2.8 / 3.4);
-  const whole = new Color(fieldColors.sky);
+  const nothing = new Matrix4().makeScale(0, 0, 0);
+  const whole = new Color(fieldColors.pane);
   const cracked = new Color(fieldColors.marks);
   const plain = new Color("white");
   const damaged = new Color("gray");
 
-  const drawList = (
-    { panes }: BattleGame,
-    list: readonly Opening[],
-    draw: (opening: Opening, index: number, hits: number, swing: number) => void,
-  ): void => {
-    list.forEach((opening, index) => {
-      const pane = panes[openings.indexOf(opening)];
-      if (pane === undefined) return;
-      draw(opening, index, pane.hits, pane.swing);
-      if (isBroken(pane)) {
-        const mesh = opening.opens === "door" ? leaf : glass;
-        mesh.setMatrixAt(index, place.makeScale(0, 0, 0));
-      }
-    });
+  const spots = openings.map((opening) =>
+    (opening.opens === "door" ? doors : windows).indexOf(opening),
+  );
+  const shown = openings.map(() => -1);
+
+  const drawDoor = ({ x, z, halfWidth, side }: Opening, index: number, pane: Pane): void => {
+    place.makeRotationY(side * pane.swing * doorAngle).setPosition(x - halfWidth, 0, z);
+    leaf.setMatrixAt(index, isBroken(pane) ? nothing : place);
+    leaf.setColorAt(index, pane.hits > 0 ? damaged : plain);
+  };
+  const drawWindow = (opening: Opening, index: number, pane: Pane): void => {
+    const { x, z, bottom, top, halfWidth, halfDepth } = opening;
+    if (halfWidth > halfDepth) place.makeRotationY(Math.PI / 2).multiply(narrow);
+    else place.identity();
+    place.setPosition(x, (bottom + top) / 2, z);
+    glass.setMatrixAt(index, isBroken(pane) ? nothing : place);
+    glass.setColorAt(index, pane.hits > 0 ? cracked : whole);
+  };
+  const refresh = (mesh: SwarmMesh): void => {
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
   };
 
   return {
     parts,
-    draw: (game) => {
-      drawList(game, doors, ({ x, z, halfWidth, side }, index, hits, swing) => {
-        place.makeRotationY(side * swing * doorAngle).setPosition(x - halfWidth, 0, z);
-        leaf.setMatrixAt(index, place);
-        leaf.setColorAt(index, hits > 0 ? damaged : plain);
+    draw: ({ panes }) => {
+      openings.forEach((opening, index) => {
+        const pane = panes[index];
+        const spot = spots[index];
+        if (pane === undefined || spot === undefined) return;
+        const state = Math.min(pane.hits, hitsToBreak) * 2 + pane.swing;
+        if (shown[index] === state) return;
+        shown[index] = state;
+        const isDoor = opening.opens === "door";
+        (isDoor ? drawDoor : drawWindow)(opening, spot, pane);
+        refresh(isDoor ? leaf : glass);
       });
-      drawList(game, windows, ({ x, z, bottom, top, halfWidth, halfDepth }, index, hits) => {
-        if (halfWidth > halfDepth) place.makeRotationY(Math.PI / 2).multiply(narrow);
-        else place.identity();
-        glass.setMatrixAt(index, place.setPosition(x, (bottom + top) / 2, z));
-        glass.setColorAt(index, hits > 0 ? cracked : whole);
-      });
-      for (const mesh of parts) {
-        mesh.count = mesh === leaf ? doors.length : windows.length;
-        mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
-      }
     },
     dispose: () => {
       disposeSwarms(parts);

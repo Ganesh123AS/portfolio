@@ -1,3 +1,5 @@
+import { fullLife } from "./life";
+
 export const gunNames = ["m416", "awm", "groza", "s12k"] as const;
 export type GunName = (typeof gunNames)[number];
 
@@ -15,13 +17,17 @@ export interface GunRules {
   readonly scopes: readonly number[];
 }
 
+function countDamage(bullets: number, savedByHead: number): Pick<GunRules, "body" | "head"> {
+  const body = Math.ceil((fullLife / bullets) * 100) / 100;
+  return { body, head: body * (1 + savedByHead) };
+}
+
 export const gunRules = {
   m416: {
     magazine: 30,
     shotEvery: 0.11,
     reload: 1.5,
-    body: 26,
-    head: 70,
+    ...countDamage(20, 4),
     pellets: 1,
     range: 130,
     spread: 0.011,
@@ -33,8 +39,7 @@ export const gunRules = {
     magazine: 5,
     shotEvery: 1.4,
     reload: 2.6,
-    body: 100,
-    head: 100,
+    ...countDamage(2, 1),
     pellets: 1,
     range: 220,
     spread: 0.04,
@@ -46,8 +51,7 @@ export const gunRules = {
     magazine: 30,
     shotEvery: 0.08,
     reload: 1.9,
-    body: 30,
-    head: 76,
+    ...countDamage(15, 4),
     pellets: 1,
     range: 110,
     spread: 0.015,

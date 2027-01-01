@@ -15,13 +15,13 @@ export interface Zone {
   toRadius: number;
 }
 
-const firstRadius = 240;
+const firstRadius = 410;
 
 export const zoneStages = [
-  { wait: 50, shrink: 40, radius: 135 },
-  { wait: 35, shrink: 35, radius: 78 },
-  { wait: 30, shrink: 25, radius: 42 },
-  { wait: 25, shrink: 20, radius: 22 },
+  { wait: 55, shrink: 50, radius: 220 },
+  { wait: 40, shrink: 40, radius: 120 },
+  { wait: 30, shrink: 30, radius: 60 },
+  { wait: 25, shrink: 25, radius: 28 },
 ] as const;
 
 export function openZone(): Zone {

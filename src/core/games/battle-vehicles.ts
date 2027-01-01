@@ -83,6 +83,17 @@ const parkedCars = [
   [152.1, -2, 0],
   [147.9, 70, half],
   [96, 46.1, quarter],
+  [-227.9, -40, 0],
+  [-232.1, 120, half],
+  [-299.9, 60, 0],
+  [-304.1, -120, half],
+  [254.1, -120, 0],
+  [249.9, 80, half],
+  [-60, -162.9, -quarter],
+  [140, -167.1, quarter],
+  [20, 174.1, quarter],
+  [-170, 169.9, -quarter],
+  [300, 41.9, -quarter],
 ] as const;
 
 const bicycleEvery = 3;

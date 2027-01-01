@@ -10,7 +10,6 @@ import {
   createPavement,
 } from "@/features/battle-game/road-model";
 import { createVehicles } from "@/features/battle-game/vehicle-model";
-import { themes } from "@/shared/theme";
 
 test("the marks lie above the asphalt, the asphalt above the pavement", () => {
   const heights = [createPavement(), createAsphalt(), createMarks()].map((shape) => {
@@ -23,7 +22,7 @@ test("the marks lie above the asphalt, the asphalt above the pavement", () => {
 });
 
 test("a car has the size the rules use, and its model follows the one that is driven", () => {
-  const vehicles = createVehicles(themes.dark);
+  const vehicles = createVehicles();
   const game = startBattle(() => 0.5);
   const [car] = game.vehicles;
   const body = vehicles.parts.find(
@@ -57,7 +56,7 @@ test("a car has the size the rules use, and its model follows the one that is dr
 });
 
 test("a bicycle stands upright again after the rider gets off in a turn", () => {
-  const vehicles = createVehicles(themes.dark);
+  const vehicles = createVehicles();
   const game = startBattle(() => 0.5);
   const bicycle = game.vehicles.at(-1);
   const frames = vehicles.parts.filter(

@@ -80,7 +80,6 @@ export const games = {
     botLoot: "Bullets for both guns, +{{life}}% life",
     houseLoot: "Bullets for both guns",
     outside: "Get back inside the circle",
-    sharper: "{{left}} left. They are sharper now",
     won: "You won. Last one standing",
     lost: "You finished {{place}} of {{all}}",
   },

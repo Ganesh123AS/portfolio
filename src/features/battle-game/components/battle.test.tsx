@@ -23,12 +23,11 @@ const startGame = async (): Promise<BattleSceneProps> => {
   return props;
 };
 
-test("loads the scene after Play and shows life, bots and level", async () => {
+test("loads the scene after Play and shows life and bots", async () => {
   const { game, onChange } = await startGame();
   const { current } = game;
   if (current === null) throw new Error("The scene has no game");
   expect(screen.getByText("Left").nextElementSibling).toHaveTextContent("50");
-  expect(screen.getByText("Level").nextElementSibling).toHaveTextContent("1");
 
   Object.assign(current, { left: 10, hits: 1, lastDamage: 7 });
   current.guns[0].ammo = 12;
@@ -37,7 +36,7 @@ test("loads the scene after Play and shows life, bots and level", async () => {
     onChange(current);
   });
   expect(screen.getByText("Left").nextElementSibling).toHaveTextContent("10");
-  expect(screen.getByText("Level").nextElementSibling).toHaveTextContent("2");
+  expect(screen.queryByText("Level")).not.toBeInTheDocument();
   expect(screen.getByRole("meter", { name: "Life" })).toHaveAttribute("aria-valuenow", "45");
   expect(screen.getByText("12 / 90")).toBeInTheDocument();
 

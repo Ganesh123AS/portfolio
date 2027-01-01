@@ -22,12 +22,11 @@ test("shows both guns, the one in hand and its bullets", () => {
   expect(screen.queryByTestId("hit-mark")).not.toBeInTheDocument();
 });
 
-test("marks a hit, warns outside the circle and says when bots get sharper", () => {
+test("marks a hit and warns outside the circle", () => {
   show({ shotsLanded: 3, isReloading: true, isOutside: true, left: 10 });
   expect(screen.getByTestId("hit-mark")).toBeInTheDocument();
   expect(screen.getByText("Reloading")).toBeInTheDocument();
   expect(screen.getByText("Get back inside the circle")).toBeInTheDocument();
-  expect(screen.getByText("10 left. They are sharper now")).toBeInTheDocument();
 });
 
 test.each([

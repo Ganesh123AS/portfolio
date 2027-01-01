@@ -25,6 +25,7 @@ import { createSwarmMesh, disposeSwarms, type SwarmMesh } from "@/shared/three/s
 import { createGun } from "./gun-model";
 import { tint } from "./house-model";
 import { joinShapes } from "./shapes";
+import { createOwnTrooper, gunShift } from "./trooper-model";
 
 const soldierCount = botCount + 1;
 const hipHeight = 0.82;
@@ -32,6 +33,7 @@ const fallTime = 0.45;
 const restTime = 4;
 const sinkTime = 1;
 const closestView = 0.95;
+const longestStep = 0.1;
 const saddleLift = 0.14;
 const pedalReach = 0.45;
 const thighLift = 0.75;
@@ -154,8 +156,14 @@ export function createSquad(colors: ThemeColors): Squad {
       depthWrite: false,
     }),
   );
-  const people = [body, skin, armour, gear, leftLeg, rightLeg, shade];
-  const parts = [...people, ...guns];
+  const people = [body, skin, armour, gear, leftLeg, rightLeg];
+  const parts = [...people, shade, ...guns];
+  const trooper = createOwnTrooper(colors.panel);
+  let real: Soldier | undefined;
+  let drawnAt = performance.now();
+  let seconds = 0;
+  let shades = 0;
+  const shift = new Matrix4().makeTranslation(...gunShift);
   const place = new Matrix4();
   const swing = new Matrix4();
   const turn = new Euler(0, 0, 0, "YXZ");
@@ -172,15 +180,25 @@ export function createSquad(colors: ThemeColors): Squad {
     place
       .makeRotationFromEuler(turn)
       .setPosition(x, y + (isDown ? 0.16 : isCycling ? saddleLift : 0) - sunk * 0.6, z);
+    const isReal = soldier === real;
+    if (!isDown && !isCycling) {
+      swing.copy(place);
+      if (isReal) swing.multiply(shift);
+      guns[gunNames.indexOf(gun)]?.setMatrixAt(gunsShown[gun], swing);
+      gunsShown[gun] += 1;
+    }
+    if (isReal) {
+      trooper.pose(soldier, place, seconds);
+      place.makeTranslation(x, y + 0.02 - sunk, z);
+      shade.setMatrixAt(shades, place);
+      shades += 1;
+      return;
+    }
     body.setMatrixAt(shown, place);
     skin.setMatrixAt(shown, place);
     armour.setMatrixAt(shown, place);
     gear.setMatrixAt(shown, place);
     armour.setColorAt(shown, color);
-    if (!isDown && !isCycling) {
-      guns[gunNames.indexOf(gun)]?.setMatrixAt(gunsShown[gun], place);
-      gunsShown[gun] += 1;
-    }
     const lift = isCycling ? thighLift : 0;
     const swinging = isCycling ? pedalReach : isMoving ? 0.6 : 0;
     const step = Math.sin(stride) * swinging;
@@ -195,25 +213,34 @@ export function createSquad(colors: ThemeColors): Squad {
       .premultiply(place);
     rightLeg.setMatrixAt(shown, swing);
     place.makeTranslation(x, y + 0.02 - sunk, z);
-    shade.setMatrixAt(shown, place);
+    shade.setMatrixAt(shades, place);
+    shades += 1;
     shown += 1;
   };
 
   return {
-    parts,
+    parts: [...parts, trooper.group],
     draw: ({ player, bots, camera, riding }) => {
+      const now = performance.now();
+      seconds = Math.min(longestStep, Math.max(0, (now - drawnAt) / 1000));
+      drawnAt = now;
       shown = 0;
+      shades = 0;
       for (const name of gunNames) gunsShown[name] = 0;
       const distance = Math.hypot(
         camera.x - player.x,
         camera.y - player.y - headHeight,
         camera.z - player.z,
       );
-      if (distance > closestView && riding?.kind !== "car") {
+      const isPlayerShown = distance > closestView && riding?.kind !== "car";
+      real = isPlayerShown && riding === undefined && trooper.isReady() ? player : undefined;
+      if (real === undefined) trooper.hide();
+      if (isPlayerShown) {
         drawSoldier(player, ownColor, riding !== undefined);
       }
       for (const bot of bots) drawSoldier(bot, botColor);
       for (const mesh of people) mesh.count = shown;
+      shade.count = shades;
       gunNames.forEach((name, index) => {
         const mesh = guns[index];
         if (mesh !== undefined) mesh.count = gunsShown[name];
@@ -223,6 +250,7 @@ export function createSquad(colors: ThemeColors): Squad {
     },
     dispose: () => {
       disposeSwarms(parts);
+      trooper.dispose();
     },
   };
 }

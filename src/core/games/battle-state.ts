@@ -27,6 +27,12 @@ export interface Bot extends Soldier {
   seenFor: number;
   isSeeing: boolean;
   foe: Soldier | undefined;
+  aimHeight: number;
+  threat: Soldier | undefined;
+  coverFor: number;
+  coverAgainIn: number;
+  calmFor: number;
+  medkits: number;
   shootIn: number;
   shownFor: number;
   side: number;
