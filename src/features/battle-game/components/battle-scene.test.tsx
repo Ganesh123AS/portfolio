@@ -105,7 +105,7 @@ test("walks, turns and shoots, and the camera follows", () => {
   const swarms = scene?.children.filter(
     (child): child is InstancedMesh => "isInstancedMesh" in child,
   );
-  expect(swarms?.filter(({ count }) => count === 21)).toHaveLength(6);
+  expect(swarms?.filter(({ count }) => count === 21)).toHaveLength(7);
   unmount();
   expect(dispose).toHaveBeenCalledOnce();
 });

@@ -1,5 +1,6 @@
 import { scopedFrom, gunRules } from "./battle-guns";
 import { castRay, keepClear } from "./battle-map";
+import { reachPanes } from "./battle-openings";
 import {
   type BattleGame,
   highestPitch,
@@ -21,6 +22,8 @@ const playerSpeed = 6.4;
 
 const aimingSpeed = 3.6;
 
+const sprintSpeed = 10;
+
 const houseLootBack = 40;
 
 const lootReach = 1.4;
@@ -34,6 +37,10 @@ export function turnPlayer(game: BattleGame, yaw: number, pitch: number): void {
   if (game.player.life === 0) return;
   game.player.yaw += yaw;
   game.pitch = Math.min(highestPitch, Math.max(-highestPitch, game.pitch + pitch));
+}
+
+export function toggleSprint(game: BattleGame): void {
+  game.isSprinting = !game.isSprinting;
 }
 
 export function placeCamera(game: BattleGame): void {
@@ -57,7 +64,8 @@ export function placeCamera(game: BattleGame): void {
   way.x = awayX;
   way.y = awayY;
   way.z = awayZ;
-  const free = reachCars(game, eye, way, castRay(eye, way, 1.12));
+  const solid = reachPanes(game, eye, way, castRay(eye, way, 1.12)).distance;
+  const free = reachCars(game, eye, way, solid);
   const share = Math.max(0.05, Math.min(1, free - 0.12));
   camera.x = eye.x + awayX * share;
   camera.y = Math.max(0.3, eye.y + awayY * share);
@@ -78,14 +86,15 @@ export function walk(
 }
 
 export function movePlayer(
-  { player, isAiming, vehicles }: BattleGame,
+  { player, isAiming, isSprinting, vehicles }: BattleGame,
   { moveX, moveY }: Orders,
   seconds: number,
 ): void {
   const length = Math.hypot(moveX, moveY);
   player.isMoving = length > 0.1;
   if (!player.isMoving) return;
-  const step = ((isAiming ? aimingSpeed : playerSpeed) * seconds) / Math.max(1, length);
+  const speed = isAiming ? aimingSpeed : isSprinting ? sprintSpeed : playerSpeed;
+  const step = (speed * seconds) / Math.max(1, length);
   const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
   walk(player, (cos * moveX - sin * moveY) * step, (-sin * moveX - cos * moveY) * step, vehicles);
 }

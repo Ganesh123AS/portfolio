@@ -1,5 +1,6 @@
 import { type BattleLevel, readBattleLevel } from "./battle-levels";
 import { mapSize, canSee } from "./battle-map";
+import { reachPanes } from "./battle-openings";
 import { hurtPlayer, walk } from "./battle-player";
 import { alertBot, addTracer, hurtBot } from "./battle-shooting";
 import {
@@ -55,7 +56,7 @@ function notices(bot: Bot, game: BattleGame, { sight }: BattleLevel): boolean {
   way.x = goal.x - eye.x;
   way.y = goal.y - eye.y;
   way.z = goal.z - eye.z;
-  return reachCars(game, eye, way, 1) >= 1;
+  return reachPanes(game, eye, way, 1).distance >= 1 && reachCars(game, eye, way, 1) >= 1;
 }
 
 function think(bot: Bot, game: BattleGame, level: BattleLevel, random: Random): void {

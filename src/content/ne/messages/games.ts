@@ -70,6 +70,7 @@ export const games: TranslationOf<typeof english> = {
     reloading: "गोली भर्दै",
     fire: "गोली हान्नुहोस्",
     reload: "गोली भर्नुहोस्",
+    running: "दौडँदै",
     botLoot: "दुवै बन्दुकका लागि गोली, +{{life}}% जीवन",
     houseLoot: "दुवै बन्दुकका लागि गोली",
     outside: "घेराभित्र फर्कनुहोस्",

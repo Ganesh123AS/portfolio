@@ -14,7 +14,7 @@ const tilt = Math.atan2(roofRise, deep + eaves);
 export const housePaint = (house: number): string =>
   housePaints[house % housePaints.length] ?? housePaints[0];
 
-function tint(shape: BufferGeometry, color: Color): BufferGeometry {
+export function tint(shape: BufferGeometry, color: Color): BufferGeometry {
   const { count } = shape.getAttribute("position");
   const colors = Array.from({ length: count }, () => color.toArray()).flat();
   return shape.setAttribute("color", new Float32BufferAttribute(colors, 3));

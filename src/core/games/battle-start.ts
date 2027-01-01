@@ -1,6 +1,7 @@
 import { type GunName, gunNames, loadGun } from "./battle-guns";
 import { botCount } from "./battle-levels";
 import { findHouse, type Spot, openSpots, houses } from "./battle-map";
+import { closePanes } from "./battle-openings";
 import { placeCamera } from "./battle-player";
 import {
   type Soldier,
@@ -108,6 +109,8 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
     guns: [loadGun("m416", firstMagazines), loadGun("s12k", firstMagazines)],
     vehicles: parkVehicles(start),
     riding: undefined,
+    panes: closePanes(),
+    isSprinting: false,
     slot: 0,
     switchFor: 0,
     isScoped: false,

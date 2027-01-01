@@ -8,6 +8,7 @@ import { createStage } from "@/shared/three/stage";
 
 import { createEffects } from "./effects-model";
 import { createField } from "./field-model";
+import { createOpenings } from "./opening-model";
 import { createSquad } from "./soldier-model";
 import { createVehicles } from "./vehicle-model";
 
@@ -53,6 +54,7 @@ export function createBattleView(
 
   const field = createField(colors);
   const squad = createSquad(colors);
+  const openings = createOpenings();
   const vehicles = createVehicles(colors);
   const effects = createEffects(colors, effectCount, effectCount);
   const sun = createSun(colors.onPanel);
@@ -61,6 +63,7 @@ export function createBattleView(
     sun,
     ...field.parts,
     ...squad.parts,
+    ...openings.parts,
     ...vehicles.parts,
     ...effects.parts,
   );
@@ -80,6 +83,7 @@ export function createBattleView(
       field.showZone(game.zone);
       field.openRoof(game.player.x, game.player.z);
       squad.draw(game);
+      openings.draw(game);
       vehicles.draw(game);
       effects.draw(game);
       stage.render();
@@ -89,6 +93,7 @@ export function createBattleView(
     dispose: () => {
       field.dispose();
       squad.dispose();
+      openings.dispose();
       vehicles.dispose();
       effects.dispose();
       sun.dispose();

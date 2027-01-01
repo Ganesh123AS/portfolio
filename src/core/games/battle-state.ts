@@ -1,5 +1,6 @@
 import { type GunName, type CarriedGun } from "./battle-guns";
 import { type Spot, type Point } from "./battle-map";
+import { type Pane } from "./battle-openings";
 import { type Zone } from "./battle-zone";
 import { type Difficulty, type Random } from "./games";
 
@@ -70,6 +71,8 @@ export interface BattleGame {
   readonly loot: readonly Loot[];
   readonly groundGuns: readonly GroundGun[];
   readonly vehicles: readonly Vehicle[];
+  readonly panes: readonly Pane[];
+  isSprinting: boolean;
   riding: Vehicle | undefined;
   readonly guns: [CarriedGun, CarriedGun];
   slot: 0 | 1;

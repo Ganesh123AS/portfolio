@@ -1,5 +1,6 @@
 import { readRules, readGun, reloadGun } from "./battle-hand";
 import { type Point, castRay } from "./battle-map";
+import { type Pane, reachPanes } from "./battle-openings";
 import {
   type BattleGame,
   puffCount,
@@ -64,6 +65,7 @@ interface Aim {
   bot: Bot | undefined;
   distance: number;
   isHead: boolean;
+  pane: Pane | undefined;
 }
 
 function reachCircle(awayX: number, awayZ: number, ray: Point, radius: number): number {
@@ -77,8 +79,12 @@ function reachCircle(awayX: number, awayZ: number, ray: Point, radius: number): 
 
 function findTarget(game: BattleGame, from: Point, ray: Point, nearest: number): Aim {
   const wall = castRay(from, ray, range);
-  const car = reachCars(game, from, ray, wall);
-  const aim: Aim = { bot: undefined, distance: car < nearest ? wall : car, isHead: false };
+  const closed = reachPanes(game, from, ray, wall);
+  const solid = closed.distance < nearest ? wall : closed.distance;
+  const car = reachCars(game, from, ray, solid);
+  const distance = car < nearest ? solid : car;
+  const pane = distance === closed.distance ? closed.pane : undefined;
+  const aim: Aim = { bot: undefined, distance, isHead: false, pane };
   const help = game.isTouch ? touchHelp : 0;
   for (const bot of game.bots) {
     if (bot.life === 0) continue;
@@ -91,6 +97,7 @@ function findTarget(game: BattleGame, from: Point, ray: Point, nearest: number):
     const isHead = head < aim.distance && Math.abs(from.y + ray.y * head - headHeight) < headRadius;
     if (!isHead && (bodyY < 0 || bodyY > bodyTop + help)) continue;
     aim.bot = bot;
+    aim.pane = undefined;
     aim.distance = isHead ? head : body;
     aim.isHead = isHead;
   }
@@ -140,6 +147,7 @@ function firePlayer(game: BattleGame, random: Random): void {
   way.z = goal.z - eye.z;
   const length = Math.hypot(way.x, way.y, way.z);
   const [aimX, aimY, aimZ] = [way.x / length, way.y / length, way.z / length];
+  const struck = new Set<Pane>();
   for (let pellet = 0; pellet < rules.pellets; pellet += 1) {
     way.x = aimX + between(-spread, spread, random);
     way.y = aimY + between(-spread, spread, random);
@@ -152,10 +160,12 @@ function firePlayer(game: BattleGame, random: Random): void {
     addTracer(game, player, goal, false);
     if (aim.distance >= rules.range) continue;
     addPuff(game, goal);
+    if (aim.pane !== undefined) struck.add(aim.pane);
     if (aim.bot !== undefined) {
       hurtBot(game, aim.bot, aim.isHead ? rules.head : rules.body, aim.isHead);
     }
   }
+  for (const pane of struck) pane.hits += 1;
   game.pitch = Math.min(highestPitch, game.pitch + rules.kick * (game.isAiming ? 0.5 : 1));
   for (const bot of bots) {
     const isNear = Math.hypot(bot.x - player.x, bot.z - player.z) < heardFrom;

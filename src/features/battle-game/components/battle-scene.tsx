@@ -9,6 +9,7 @@ import {
   stepBattle,
   switchGun,
   takeGun,
+  toggleSprint,
   turnPlayer,
 } from "@/core/games/battle";
 import { useSceneView } from "@/shared/game";
@@ -35,6 +36,7 @@ const answers: Readonly<Record<Wish, (game: BattleGame) => void>> = {
   },
   take: takeGun,
   ride,
+  run: toggleSprint,
   scope: moveScope,
   closer: (game) => {
     changeZoom(game, 1);

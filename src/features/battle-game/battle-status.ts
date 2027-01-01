@@ -20,6 +20,7 @@ export interface BattleStatus {
   readonly isReloading: boolean;
   readonly shotsLanded: number;
   readonly isOutside: boolean;
+  readonly isSprinting: boolean;
   readonly isWon: boolean;
 }
 
@@ -40,6 +41,7 @@ export const newStatus: BattleStatus = {
   isReloading: false,
   shotsLanded: 0,
   isOutside: false,
+  isSprinting: false,
   isWon: false,
 };
 
@@ -71,6 +73,7 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     shown.shotsLanded === game.shotsLanded &&
     shown.isOutside === game.outsideFor > 0 &&
     shown.isWon === game.isWon &&
+    shown.isSprinting === game.isSprinting &&
     hasSameGuns(shown, game);
   if (isSame) return shown;
   return {
@@ -91,5 +94,6 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     shotsLanded: game.shotsLanded,
     isOutside: game.outsideFor > 0,
     isWon: game.isWon,
+    isSprinting: game.isSprinting,
   };
 }

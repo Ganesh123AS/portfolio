@@ -43,7 +43,7 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
   const { t } = useTranslation("games");
   const { guns, slot, nearGun, zoom, hits, isOutside, isReloading, left, shotsLanded } = status;
   const { lootTaken, lootLife } = status;
-  const { nearVehicle, riding, speed } = status;
+  const { nearVehicle, riding, speed, isSprinting } = status;
   const rideOffer = riding === undefined ? nearVehicle : "leave";
   const isScoped = zoom >= scopedFrom;
   return (
@@ -69,6 +69,11 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
         {isOutside && (
           <p className="rounded-full bg-stamp px-4 py-1 text-center font-semibold text-on-stamp">
             {t("battle.outside")}
+          </p>
+        )}
+        {isSprinting && riding === undefined && (
+          <p className="rounded-full bg-panel px-4 py-1 font-semibold text-on-panel">
+            {t("battle.running")}
           </p>
         )}
         {lootTaken > 0 && (

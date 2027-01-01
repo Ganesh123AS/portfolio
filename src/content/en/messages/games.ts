@@ -66,6 +66,7 @@ export const games = {
     reloading: "Reloading",
     fire: "Fire",
     reload: "Reload",
+    running: "Running",
     botLoot: "Bullets for both guns, +{{life}}% life",
     houseLoot: "Bullets for both guns",
     outside: "Get back inside the circle",

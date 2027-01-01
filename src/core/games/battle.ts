@@ -1,6 +1,7 @@
 import { meetBots, stepBots } from "./battle-bots";
 import { readRules } from "./battle-hand";
 import { botCount } from "./battle-levels";
+import { moveDoors } from "./battle-openings";
 import { hurtPlayer, movePlayer, placeCamera, takeLoot } from "./battle-player";
 import { runGun } from "./battle-shooting";
 import { type BattleGame, type Orders } from "./battle-state";
@@ -18,7 +19,7 @@ export {
   moveScope,
   changeZoom,
 } from "./battle-hand";
-export { turnPlayer } from "./battle-player";
+export { turnPlayer, toggleSprint } from "./battle-player";
 export { tracerTime, puffTime } from "./battle-shooting";
 export { bicycleCount, carCount, findVehicle, ride } from "./battle-vehicles";
 export { startBattle } from "./battle-start";
@@ -83,6 +84,7 @@ export function stepBattle(
   }
   shrinkZone(game.zone, seconds, random);
   stepBots(game, seconds, random);
+  moveDoors(game, seconds);
   checkZone(game, seconds);
   if (game.endFor === 0) return;
   game.endFor = Math.max(0, game.endFor - seconds);

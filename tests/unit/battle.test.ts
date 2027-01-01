@@ -13,6 +13,7 @@ import {
   stepBattle,
   switchGun,
   takeGun,
+  toggleSprint,
   turnPlayer,
 } from "@/core/games/battle";
 import { gunNames, gunRules, loadGun } from "@/core/games/battle-guns";
@@ -28,6 +29,7 @@ import {
   mapSize,
   openSpots,
 } from "@/core/games/battle-map";
+import { isBroken, openings } from "@/core/games/battle-openings";
 import { isInZone, openZone, shrinkZone, zoneStages } from "@/core/games/battle-zone";
 import { fullLife } from "@/core/games/life";
 
@@ -375,5 +377,55 @@ describe("battle", () => {
     expect(scoreBattle(game)).toBe(2000 + 500 + 300);
     run(game, 2);
     expect(game.isOver).toBe(true);
+  });
+});
+
+describe("doors, windows and running", () => {
+  test("two shots break a closed door, and it stops bullets until then", () => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    const house = houses[0];
+    if (house === undefined) throw new Error("The map is empty");
+    Object.assign(game.player, { x: house.x, z: house.z + 10, yaw: 0 });
+    const index = openings.findIndex(({ opens, side }) => opens === "door" && side === 1);
+    const door = game.panes[index];
+    if (door === undefined) throw new Error("There is no door");
+    for (const hits of [1, 2]) {
+      game.shootIn = 0;
+      stepBattle(game, { ...rest, isFiring: true, isAiming: true }, 0.001, () => 0.5);
+      game.pitch = 0;
+      expect(door.hits).toBe(hits);
+    }
+    expect(isBroken(door)).toBe(true);
+  });
+
+  test("a door opens for someone near and closes again", () => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    const index = openings.findIndex(({ opens }) => opens === "door");
+    const [door, pane] = [openings[index], game.panes[index]];
+    if (door === undefined || pane === undefined) throw new Error("There is no door");
+    Object.assign(game.player, { x: door.x, z: door.z + door.side * 2 });
+    run(game, 1);
+    expect(pane.swing).toBe(1);
+    Object.assign(game.player, { z: door.z + door.side * 8 });
+    run(game, 1);
+    expect(pane.swing).toBe(0);
+  });
+
+  test("running is faster until it is turned off", () => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    const walked = (): number => {
+      clearField(game);
+      const { z } = game.player;
+      run(game, 1, { ...rest, moveY: 1 });
+      return z - game.player.z;
+    };
+    const slow = walked();
+    toggleSprint(game);
+    expect(walked()).toBeGreaterThan(slow * 1.4);
+    toggleSprint(game);
+    expect(walked()).toBeCloseTo(slow);
   });
 });
