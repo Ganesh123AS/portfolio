@@ -1,4 +1,5 @@
 import { type GunName, gunNames, loadGun } from "./battle-guns";
+import { placeSupplies } from "./battle-bag";
 import { botCount } from "./battle-levels";
 import { findHouse, type Spot, openSpots, houses } from "./battle-map";
 import { closePanes } from "./battle-openings";
@@ -34,7 +35,7 @@ const startRoom = 3;
 const pickGun = (index: number): GunName => gunNames[index % gunNames.length] ?? "m416";
 
 function createSoldier({ x, z }: Readonly<Spot>, yaw: number, gun: GunName): Soldier {
-  return { x, z, yaw, life: fullLife, stride: 0, isMoving: false, fallenFor: 0, gun };
+  return { x, y: 0, z, yaw, life: fullLife, stride: 0, isMoving: false, fallenFor: 0, gun };
 }
 
 function spreadBots(
@@ -84,8 +85,8 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
     })),
     puffs: Array.from({ length: puffCount }, () => ({ ...createPoint(), left: 0 })),
     loot: [
-      ...places.map(() => ({ x: 0, z: 0, ...botLoot, isThere: false, backIn: 0 })),
-      ...houses.map(({ x, z }) => ({ x, z, ...houseLoot, isThere: true, backIn: 0 })),
+      ...places.map(() => ({ x: 0, y: 0, z: 0, ...botLoot, isThere: false, backIn: 0 })),
+      ...houses.map(({ x, z }) => ({ x, y: 0, z, ...houseLoot, isThere: true, backIn: 0 })),
     ],
     pitch: -0.06,
     nextTracer: 0,
@@ -95,12 +96,14 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
     groundGuns: [
       ...places.map((_, index) => ({
         x: 0,
+        y: 0,
         z: 0,
         gun: loadGun(pickGun(index), 1),
         isThere: false,
       })),
       ...houses.map(({ x, z }, index) => ({
         x: x + 2.4,
+        y: 0,
         z,
         gun: loadGun(pickGun(index + 1), groundMagazines),
         isThere: true,
@@ -111,6 +114,10 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
     riding: undefined,
     panes: closePanes(),
     isSprinting: false,
+    supplies: placeSupplies(start),
+    hasBag: false,
+    medkits: 0,
+    drinks: 0,
     slot: 0,
     switchFor: 0,
     isScoped: false,

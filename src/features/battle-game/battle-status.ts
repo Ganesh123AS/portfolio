@@ -1,4 +1,10 @@
-import { type BattleGame, findGroundGun, findVehicle, type VehicleKind } from "@/core/games/battle";
+import {
+  type BattleGame,
+  findGroundGun,
+  findVehicle,
+  needsBag,
+  type VehicleKind,
+} from "@/core/games/battle";
 import { type CarriedGun, type GunName, loadGun } from "@/core/games/battle-guns";
 import { botCount } from "@/core/games/battle-levels";
 import { fullLife } from "@/core/games/life";
@@ -21,6 +27,10 @@ export interface BattleStatus {
   readonly shotsLanded: number;
   readonly isOutside: boolean;
   readonly isSprinting: boolean;
+  readonly hasBag: boolean;
+  readonly needsBag: boolean;
+  readonly medkits: number;
+  readonly drinks: number;
   readonly isWon: boolean;
 }
 
@@ -42,6 +52,10 @@ export const newStatus: BattleStatus = {
   shotsLanded: 0,
   isOutside: false,
   isSprinting: false,
+  hasBag: false,
+  needsBag: false,
+  medkits: 0,
+  drinks: 0,
   isWon: false,
 };
 
@@ -74,6 +88,10 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     shown.isOutside === game.outsideFor > 0 &&
     shown.isWon === game.isWon &&
     shown.isSprinting === game.isSprinting &&
+    shown.hasBag === game.hasBag &&
+    shown.needsBag === needsBag(game) &&
+    shown.medkits === game.medkits &&
+    shown.drinks === game.drinks &&
     hasSameGuns(shown, game);
   if (isSame) return shown;
   return {
@@ -95,5 +113,9 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     isOutside: game.outsideFor > 0,
     isWon: game.isWon,
     isSprinting: game.isSprinting,
+    hasBag: game.hasBag,
+    needsBag: needsBag(game),
+    medkits: game.medkits,
+    drinks: game.drinks,
   };
 }

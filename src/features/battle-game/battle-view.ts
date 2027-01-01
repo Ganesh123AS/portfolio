@@ -81,7 +81,6 @@ export function createBattleView(
       camera.position.set(game.camera.x, game.camera.y, game.camera.z);
       camera.rotation.set(game.pitch, game.player.yaw, 0);
       field.showZone(game.zone);
-      field.openRoof(game.player.x, game.player.z);
       squad.draw(game);
       openings.draw(game);
       vehicles.draw(game);

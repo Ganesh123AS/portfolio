@@ -1,5 +1,5 @@
 import { scopedFrom, gunRules } from "./battle-guns";
-import { castRay, keepClear } from "./battle-map";
+import { castRay, floorAt, hitsStair, keepClear } from "./battle-map";
 import { reachPanes } from "./battle-openings";
 import {
   type BattleGame,
@@ -28,6 +28,10 @@ const houseLootBack = 40;
 
 const lootReach = 1.4;
 
+const fallSpeed = 12;
+
+const sameFloor = 1;
+
 const seats = {
   car: { back: 7.4, up: 1.5 },
   bicycle: { back: 4.4, up: 0.6 },
@@ -47,7 +51,7 @@ export function placeCamera(game: BattleGame): void {
   const { player, pitch, camera, isAiming, zoom, riding } = game;
   if (zoom >= scopedFrom) {
     camera.x = player.x;
-    camera.y = headHeight;
+    camera.y = player.y + headHeight;
     camera.z = player.z;
     return;
   }
@@ -59,7 +63,7 @@ export function placeCamera(game: BattleGame): void {
   const awayY = (seat?.up ?? 0.3) - way.y * back;
   const awayZ = -Math.sin(player.yaw) * side - way.z * back;
   eye.x = player.x;
-  eye.y = headHeight;
+  eye.y = player.y + headHeight;
   eye.z = player.z;
   way.x = awayX;
   way.y = awayY;
@@ -72,17 +76,25 @@ export function placeCamera(game: BattleGame): void {
   camera.z = eye.z + awayZ * share;
 }
 
+export function settle(soldier: Soldier, seconds: number): void {
+  const floor = floorAt(soldier.x, soldier.z, soldier.y);
+  soldier.y = Math.max(floor, soldier.y - fallSpeed * seconds);
+}
+
 export function walk(
   soldier: Soldier,
   moveX: number,
   moveZ: number,
   vehicles: readonly Vehicle[],
 ): void {
+  const { x, z } = soldier;
   soldier.x += moveX;
   soldier.z += moveZ;
   soldier.stride += Math.hypot(moveX, moveZ) * 2.1;
   keepFromCars(soldier, soldierRadius, vehicles);
-  keepClear(soldier, soldierRadius);
+  keepClear(soldier, soldierRadius, soldier.y);
+  if (hitsStair(soldier.x, soldier.z, soldier.y)) Object.assign(soldier, { x, z });
+  soldier.y = Math.max(soldier.y, floorAt(soldier.x, soldier.z, soldier.y));
 }
 
 export function movePlayer(
@@ -90,6 +102,7 @@ export function movePlayer(
   { moveX, moveY }: Orders,
   seconds: number,
 ): void {
+  settle(player, seconds);
   const length = Math.hypot(moveX, moveY);
   player.isMoving = length > 0.1;
   if (!player.isMoving) return;
@@ -120,6 +133,7 @@ export function takeLoot(game: BattleGame, seconds: number): void {
       item.isThere = item.backIn === 0;
       continue;
     }
+    if (Math.abs(item.y - player.y) >= sameFloor) continue;
     if (Math.hypot(item.x - player.x, item.z - player.z) > lootReach) continue;
     item.isThere = false;
     if (item.life === 0) item.backIn = houseLootBack;

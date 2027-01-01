@@ -5,6 +5,7 @@ import { type Zone } from "./battle-zone";
 import { type Difficulty, type Random } from "./games";
 
 export interface Soldier extends Spot {
+  y: number;
   yaw: number;
   life: number;
   stride: number;
@@ -39,15 +40,24 @@ export interface Puff extends Point {
 }
 
 export interface GroundGun extends Spot {
+  y: number;
   gun: CarriedGun;
   isThere: boolean;
 }
 
 export interface Loot extends Spot {
+  y: number;
   readonly magazines: number;
   readonly life: number;
   isThere: boolean;
   backIn: number;
+}
+
+export type SupplyKind = "bag" | "medkit" | "drink";
+
+export interface Supply extends Point {
+  readonly kind: SupplyKind;
+  isThere: boolean;
 }
 
 export type VehicleKind = "car" | "bicycle";
@@ -73,6 +83,10 @@ export interface BattleGame {
   readonly vehicles: readonly Vehicle[];
   readonly panes: readonly Pane[];
   isSprinting: boolean;
+  readonly supplies: readonly Supply[];
+  hasBag: boolean;
+  medkits: number;
+  drinks: number;
   riding: Vehicle | undefined;
   readonly guns: [CarriedGun, CarriedGun];
   slot: 0 | 1;

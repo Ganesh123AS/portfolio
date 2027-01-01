@@ -1,7 +1,7 @@
 import { type BattleLevel, readBattleLevel } from "./battle-levels";
 import { mapSize, canSee } from "./battle-map";
 import { reachPanes } from "./battle-openings";
-import { hurtPlayer, walk } from "./battle-player";
+import { hurtPlayer, settle, walk } from "./battle-player";
 import { alertBot, addTracer, hurtBot } from "./battle-shooting";
 import {
   type Bot,
@@ -50,8 +50,8 @@ function notices(bot: Bot, game: BattleGame, { sight }: BattleLevel): boolean {
   if (player.life === 0 || distance > sight) return false;
   const facing = (-Math.sin(bot.yaw) * awayX - Math.cos(bot.yaw) * awayZ) / Math.max(1, distance);
   if (bot.alertFor === 0 && distance > 7 && facing < 0.35) return false;
-  Object.assign(eye, { x: bot.x, y: headHeight, z: bot.z });
-  Object.assign(goal, { x: player.x, y: chestHeight, z: player.z });
+  Object.assign(eye, { x: bot.x, y: bot.y + headHeight, z: bot.z });
+  Object.assign(goal, { x: player.x, y: player.y + chestHeight, z: player.z });
   if (!canSee(eye, goal)) return false;
   way.x = goal.x - eye.x;
   way.y = goal.y - eye.y;
@@ -84,7 +84,7 @@ function fireBot(game: BattleGame, bot: Bot, level: BattleLevel, random: Random)
   bot.shootIn = level.shotEvery * between(0.8, 1.3, random);
   bot.shownFor = shownTime;
   goal.x = player.x + Math.cos(bot.yaw) * miss;
-  goal.y = isHit ? chestHeight : between(0.6, 2, random);
+  goal.y = player.y + (isHit ? chestHeight : between(0.6, 2, random));
   goal.z = player.z - Math.sin(bot.yaw) * miss;
   addTracer(game, bot, goal, true);
   if (!isHit) return;
@@ -106,6 +106,7 @@ function moveBot(bot: Bot, game: BattleGame, level: BattleLevel, seconds: number
   const step = (level.speed * seconds) / distance;
   turnBot(bot, awayX, awayZ, seconds);
   bot.isMoving = true;
+  settle(bot, seconds);
   walk(
     bot,
     (awayX * ahead - awayZ * side) * step,

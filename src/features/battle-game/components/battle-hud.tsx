@@ -43,7 +43,11 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
   const { t } = useTranslation("games");
   const { guns, slot, nearGun, zoom, hits, isOutside, isReloading, left, shotsLanded } = status;
   const { lootTaken, lootLife } = status;
-  const { nearVehicle, riding, speed, isSprinting } = status;
+  const { nearVehicle, riding, speed, isSprinting, hasBag, medkits, drinks } = status;
+  const carried = [
+    { wish: "medkit", keyName: "3", count: medkits },
+    { wish: "drink", keyName: "4", count: drinks },
+  ] as const;
   const rideOffer = riding === undefined ? nearVehicle : "leave";
   const isScoped = zoom >= scopedFrom;
   return (
@@ -74,6 +78,11 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
         {isSprinting && riding === undefined && (
           <p className="rounded-full bg-panel px-4 py-1 font-semibold text-on-panel">
             {t("battle.running")}
+          </p>
+        )}
+        {status.needsBag && (
+          <p className="rounded-full bg-surface px-4 py-1 text-center font-semibold">
+            {t("battle.needBag")}
           </p>
         )}
         {lootTaken > 0 && (
@@ -124,6 +133,25 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
           </OfferButton>
         )}
       </div>
+      {hasBag && (
+        <div
+          role="group"
+          aria-label={t("battle.bag")}
+          className="absolute top-14 right-3 grid gap-1.5"
+        >
+          {carried.map(({ wish, keyName, count }) => (
+            <OfferButton
+              key={wish}
+              keyName={keyName}
+              onPress={() => {
+                onAsk(wish);
+              }}
+            >
+              {t(`battle.${wish}`, { total: count })}
+            </OfferButton>
+          ))}
+        </div>
+      )}
       <ul
         aria-label={t("battle.guns")}
         className="absolute bottom-3 left-3 grid gap-1.5 pointer-coarse:top-3 pointer-coarse:bottom-auto"

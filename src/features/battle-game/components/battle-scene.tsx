@@ -11,6 +11,8 @@ import {
   takeGun,
   toggleSprint,
   turnPlayer,
+  useDrink,
+  useMedkit,
 } from "@/core/games/battle";
 import { useSceneView } from "@/shared/game";
 import type { ThemeColors } from "@/shared/theme";
@@ -37,6 +39,8 @@ const answers: Readonly<Record<Wish, (game: BattleGame) => void>> = {
   take: takeGun,
   ride,
   run: toggleSprint,
+  medkit: useMedkit,
+  drink: useDrink,
   scope: moveScope,
   closer: (game) => {
     changeZoom(game, 1);

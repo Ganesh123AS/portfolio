@@ -1,7 +1,18 @@
 import { type RefObject, useCallback, useEffect, useEffectEvent, useRef } from "react";
 
 export type Wish =
-  "reload" | "switch" | "first" | "second" | "take" | "ride" | "scope" | "closer" | "wider" | "run";
+  | "reload"
+  | "switch"
+  | "first"
+  | "second"
+  | "take"
+  | "ride"
+  | "scope"
+  | "closer"
+  | "wider"
+  | "run"
+  | "medkit"
+  | "drink";
 
 export interface Controls {
   readonly held: Set<string>;
@@ -46,6 +57,8 @@ const wishKeys: ReadonlyMap<string, Wish> = new Map([
   ["KeyF", "take"],
   ["KeyE", "ride"],
   ["KeyP", "run"],
+  ["Digit3", "medkit"],
+  ["Digit4", "drink"],
   ["KeyO", "scope"],
   ["KeyZ", "scope"],
 ]);

@@ -17,6 +17,7 @@ import { fieldColors, type ThemeColors } from "@/shared/theme";
 import { createSwarmMesh, disposeSwarms, type SwarmMesh } from "@/shared/three/swarm";
 
 import { createGun } from "./gun-model";
+import { createSupplyShape, supplyKinds } from "./supply-model";
 import { createBox, joinShapes } from "./shapes";
 
 function createCross(): BufferGeometry {
@@ -62,7 +63,9 @@ export function createEffects(
   );
   const steel = new MeshLambertMaterial({ vertexColors: true });
   const guns = gunNames.map((name) => swarm(createGun(name), steel, botCount + houses.length));
-  const parts = [tracers, puffs, crosses, ammoBoxes, ...guns];
+  const paint = new MeshLambertMaterial({ vertexColors: true });
+  const supplies = supplyKinds.map((kind) => swarm(createSupplyShape(kind), paint, 96));
+  const parts = [tracers, puffs, crosses, ammoBoxes, ...guns, ...supplies];
   const pen = new Object3D();
   const ownColor = new Color(colors.engrave);
   const botColor = new Color(colors.stamp);
@@ -111,14 +114,14 @@ export function createEffects(
     let healing = 0;
     turn += 0.03;
     pen.scale.setScalar(1);
-    for (const { x, z, life, isThere } of game.loot) {
+    for (const { x, y, z, life, isThere } of game.loot) {
       if (!isThere) continue;
-      pen.position.set(x, 0.05, z);
+      pen.position.set(x, y + 0.05, z);
       pen.rotation.set(0, x, 0);
       put(ammoBoxes, boxes);
       boxes += 1;
       if (life === 0) continue;
-      pen.position.y = Math.sin(turn + healing) * 0.06;
+      pen.position.y = y + Math.sin(turn + healing) * 0.06;
       pen.rotation.y = turn;
       put(crosses, healing);
       healing += 1;
@@ -130,9 +133,23 @@ export function createEffects(
   const drawGuns = (game: BattleGame): void => {
     guns.forEach((mesh, index) => {
       let shown = 0;
-      for (const { x, z, gun, isThere } of game.groundGuns) {
+      for (const { x, y, z, gun, isThere } of game.groundGuns) {
         if (!isThere || gun.name !== gunNames[index]) continue;
-        pen.position.set(x, 0.42 + Math.sin(turn + x) * 0.05, z);
+        pen.position.set(x, y + 0.42 + Math.sin(turn + x) * 0.05, z);
+        pen.rotation.set(0, turn * 0.6, 0);
+        put(mesh, shown);
+        shown += 1;
+      }
+      show(mesh, shown);
+    });
+  };
+
+  const drawSupplies = (game: BattleGame): void => {
+    supplies.forEach((mesh, index) => {
+      let shown = 0;
+      for (const { kind, x, y, z, isThere } of game.supplies) {
+        if (!isThere || kind !== supplyKinds[index]) continue;
+        pen.position.set(x, y + 0.08, z);
         pen.rotation.set(0, turn * 0.6, 0);
         put(mesh, shown);
         shown += 1;
@@ -148,6 +165,7 @@ export function createEffects(
       drawPuffs(game);
       drawLoot(game);
       drawGuns(game);
+      drawSupplies(game);
     },
     dispose: () => {
       disposeSwarms(parts);

@@ -53,7 +53,7 @@ export function addTracer(game: BattleGame, shooter: Soldier, to: Point, isFromB
   if (tracer === undefined) return;
   const [sin, cos] = [Math.sin(shooter.yaw), Math.cos(shooter.yaw)];
   tracer.from.x = shooter.x + cos * 0.24 - sin * 0.95;
-  tracer.from.y = muzzleHeight;
+  tracer.from.y = shooter.y + muzzleHeight;
   tracer.from.z = shooter.z - sin * 0.24 - cos * 0.95;
   Object.assign(tracer.to, to);
   tracer.left = tracerTime;
@@ -92,9 +92,10 @@ function findTarget(game: BattleGame, from: Point, ray: Point, nearest: number):
     const awayZ = bot.z - from.z;
     const body = reachCircle(awayX, awayZ, ray, bodyRadius + help);
     if (body < nearest || body >= aim.distance) continue;
-    const bodyY = from.y + ray.y * body;
+    const bodyY = from.y + ray.y * body - bot.y;
     const head = reachCircle(awayX, awayZ, ray, headRadius);
-    const isHead = head < aim.distance && Math.abs(from.y + ray.y * head - headHeight) < headRadius;
+    const isHead =
+      head < aim.distance && Math.abs(from.y + ray.y * head - bot.y - headHeight) < headRadius;
     if (!isHead && (bodyY < 0 || bodyY > bodyTop + help)) continue;
     aim.bot = bot;
     aim.pane = undefined;
@@ -119,9 +120,10 @@ export function hurtBot(game: BattleGame, bot: Bot, damage: number, isHead: bool
   game.left -= 1;
   if (isHead) game.heads += 1;
   const loot = game.loot[game.left];
-  if (loot !== undefined) Object.assign(loot, { x: bot.x, z: bot.z, isThere: true });
+  if (loot !== undefined) Object.assign(loot, { x: bot.x, y: bot.y, z: bot.z, isThere: true });
   const dropped = game.groundGuns[game.bots.indexOf(bot)];
-  if (dropped !== undefined) Object.assign(dropped, { x: bot.x + 0.8, z: bot.z, isThere: true });
+  if (dropped !== undefined)
+    Object.assign(dropped, { x: bot.x + 0.8, y: bot.y, z: bot.z, isThere: true });
   if (game.left > 0) return;
   game.isWon = true;
   game.endFor = endTime;
@@ -131,7 +133,9 @@ function firePlayer(game: BattleGame, random: Random): void {
   const { player, camera, pitch, bots } = game;
   lookAlong(player.yaw, pitch);
   const past =
-    (player.x - camera.x) * way.x + (headHeight - camera.y) * way.y + (player.z - camera.z) * way.z;
+    (player.x - camera.x) * way.x +
+    (player.y + headHeight - camera.y) * way.y +
+    (player.z - camera.z) * way.z;
   const { distance } = findTarget(game, camera, way, past);
   const rules = readRules(game);
   const loose = game.isAiming ? rules.aimSpread : rules.spread;
@@ -140,7 +144,7 @@ function firePlayer(game: BattleGame, random: Random): void {
   goal.y = camera.y + way.y * distance;
   goal.z = camera.z + way.z * distance;
   eye.x = player.x;
-  eye.y = muzzleHeight;
+  eye.y = player.y + muzzleHeight;
   eye.z = player.z;
   way.x = goal.x - eye.x;
   way.y = goal.y - eye.y;

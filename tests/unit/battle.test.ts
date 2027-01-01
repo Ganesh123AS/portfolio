@@ -14,6 +14,8 @@ import {
   switchGun,
   takeGun,
   toggleSprint,
+  useDrink,
+  useMedkit,
   turnPlayer,
 } from "@/core/games/battle";
 import { gunNames, gunRules, loadGun } from "@/core/games/battle-guns";
@@ -24,11 +26,14 @@ import {
   castRay,
   isClear,
   findHouse,
+  countStoreys,
+  listStairs,
   houses,
   keepClear,
   mapSize,
   openSpots,
 } from "@/core/games/battle-map";
+import { walk } from "@/core/games/battle-player";
 import { isBroken, openings } from "@/core/games/battle-openings";
 import { isInZone, openZone, shrinkZone, zoneStages } from "@/core/games/battle-zone";
 import { fullLife } from "@/core/games/life";
@@ -427,5 +432,57 @@ describe("doors, windows and running", () => {
     expect(walked()).toBeGreaterThan(slow * 1.4);
     toggleSprint(game);
     expect(walked()).toBeCloseTo(slow);
+  });
+});
+
+describe("floors and the bag", () => {
+  test("the stairs lead from the ground to the roof", () => {
+    const game = startBattle(repeatable());
+    const { player } = game;
+    const index = 3;
+    const house = houses[index];
+    if (house === undefined) throw new Error("The map is empty");
+    expect(countStoreys(index)).toBe(4);
+    const goTo = (x: number, z: number): void => {
+      for (let step = 0; step < 200; step += 1) {
+        const [awayX, awayZ] = [x - player.x, z - player.z];
+        const share = Math.min(1, 0.1 / Math.max(0.001, Math.hypot(awayX, awayZ)));
+        walk(player, awayX * share, awayZ * share, []);
+      }
+    };
+    Object.assign(player, { x: house.x, y: 0, z: house.z });
+    for (const { x, side, level } of listStairs(index)) {
+      goTo(player.x, house.z - side * 3.5);
+      goTo(x, house.z - side * 3.5);
+      goTo(x, house.z + side * 3.5);
+      expect(player.y).toBeCloseTo((level + 1) * 3);
+    }
+    goTo(house.x, house.z);
+    expect(player.y).toBeCloseTo(12);
+    goTo(house.x + 20, house.z);
+    expect(player.x).toBeLessThan(house.x + 6);
+  });
+
+  test("medkits and drinks need a bag, and heal when used", () => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    const find = (kind: string): void => {
+      const item = game.supplies.find((supply) => supply.kind === kind && supply.isThere);
+      if (item === undefined) throw new Error(`There is no ${kind}`);
+      Object.assign(game.player, { x: item.x, y: item.y, z: item.z });
+      stepBattle(game, rest, 0, repeatable());
+    };
+    find("drink");
+    expect([game.hasBag, game.drinks]).toEqual([false, 0]);
+    find("bag");
+    find("drink");
+    find("medkit");
+    expect([game.hasBag, game.drinks, game.medkits]).toEqual([true, 1, 1]);
+    useMedkit(game);
+    expect(game.medkits).toBe(1);
+    game.player.life = 10;
+    useMedkit(game);
+    useDrink(game);
+    expect([game.player.life, game.medkits, game.drinks]).toEqual([fullLife, 0, 0]);
   });
 });

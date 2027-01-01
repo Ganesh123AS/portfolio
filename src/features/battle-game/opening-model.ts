@@ -38,6 +38,7 @@ export function createOpenings(): Openings {
   );
   const parts = [leaf, glass];
   const place = new Matrix4();
+  const narrow = new Matrix4().makeScale(1, 1, 2.8 / 3.4);
   const whole = new Color(fieldColors.sky);
   const cracked = new Color(fieldColors.marks);
   const plain = new Color("white");
@@ -67,8 +68,10 @@ export function createOpenings(): Openings {
         leaf.setMatrixAt(index, place);
         leaf.setColorAt(index, hits > 0 ? damaged : plain);
       });
-      drawList(game, windows, ({ x, z, bottom, top }, index, hits) => {
-        glass.setMatrixAt(index, place.makeTranslation(x, (bottom + top) / 2, z));
+      drawList(game, windows, ({ x, z, bottom, top, halfWidth, halfDepth }, index, hits) => {
+        if (halfWidth > halfDepth) place.makeRotationY(Math.PI / 2).multiply(narrow);
+        else place.identity();
+        glass.setMatrixAt(index, place.setPosition(x, (bottom + top) / 2, z));
         glass.setColorAt(index, hits > 0 ? cracked : whole);
       });
       for (const mesh of parts) {

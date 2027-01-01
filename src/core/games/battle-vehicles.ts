@@ -111,6 +111,7 @@ export function parkVehicles(start: Readonly<Spot>): readonly Vehicle[] {
 export function findVehicle({ vehicles, player }: BattleGame): Vehicle | undefined {
   let nearest: Vehicle | undefined;
   let closest = Infinity;
+  if (player.y >= 1) return undefined;
   for (const vehicle of vehicles) {
     const away = Math.hypot(vehicle.x - player.x, vehicle.z - player.z);
     if (away >= closest || away > vehicleRules[vehicle.kind].reach) continue;

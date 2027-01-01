@@ -40,6 +40,7 @@ export function findGroundGun({ groundGuns, player }: BattleGame): GroundGun | u
   let reach = takeReach;
   for (const item of groundGuns) {
     if (!item.isThere) continue;
+    if (Math.abs(item.y - player.y) >= 1) continue;
     const away = Math.hypot(item.x - player.x, item.z - player.z);
     if (away >= reach) continue;
     nearest = item;

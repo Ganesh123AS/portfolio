@@ -1,6 +1,5 @@
 import {
   type BufferGeometry,
-  Color,
   CylinderGeometry,
   DoubleSide,
   InstancedMesh,
@@ -13,19 +12,11 @@ import {
   Vector3,
 } from "three";
 
-import { battleMap, findHouse, houses, mapSize } from "@/core/games/battle-map";
+import { battleMap, mapSize } from "@/core/games/battle-map";
 import type { Zone } from "@/core/games/battle-zone";
-import { fieldColors, roofPaints, type ThemeColors } from "@/shared/theme";
+import { fieldColors, type ThemeColors } from "@/shared/theme";
 
-import {
-  createCrates,
-  createFloors,
-  createGables,
-  createRoof,
-  createTimber,
-  createWalls,
-  housePaint,
-} from "./house-model";
+import { createCrates, createFloors, createStairs, createTimber, createWalls } from "./house-model";
 import {
   createAsphalt,
   createLampLights,
@@ -41,7 +32,6 @@ const zoneHeight = 16;
 const fenceRoom = 0.8;
 const fenceStep = 4;
 const groundRoom = 90;
-const underRoof = 0.7;
 
 function createFence(): BufferGeometry {
   const [endX, endZ] = [mapSize.halfX + fenceRoom, mapSize.halfZ + fenceRoom];
@@ -64,7 +54,6 @@ function createFence(): BufferGeometry {
 export interface Field {
   readonly parts: readonly Object3D[];
   readonly showZone: (zone: Zone) => void;
-  readonly openRoof: (x: number, z: number) => void;
   readonly dispose: () => void;
 }
 
@@ -74,7 +63,6 @@ export function createField(colors: ThemeColors): Field {
   const surfaces = {
     brick: createSurface("brick"),
     plank: createSurface("plank"),
-    shingle: createSurface("shingle"),
     grass: createSurface("grass"),
     bark: createSurface("bark"),
     leaf: createSurface("leaf"),
@@ -118,27 +106,9 @@ export function createField(colors: ThemeColors): Field {
       createCrates(),
       new MeshLambertMaterial({ color: fieldColors.crate, map: surfaces.plank }),
     ),
-    new Mesh(
-      createFloors(),
-      new MeshLambertMaterial({ color: fieldColors.floor, map: surfaces.plank }),
-    ),
+    new Mesh(createFloors(), new MeshLambertMaterial({ map: surfaces.plank, vertexColors: true })),
+    new Mesh(createStairs(), timber),
   ];
-
-  const roofs = new InstancedMesh(
-    createRoof(),
-    new MeshLambertMaterial({ map: surfaces.shingle }),
-    houses.length,
-  );
-  const gables = new InstancedMesh(
-    createGables(),
-    new MeshLambertMaterial({ map: surfaces.brick }),
-    houses.length,
-  );
-  const color = new Color();
-  houses.forEach((_, index) => {
-    roofs.setColorAt(index, color.set(roofPaints[index % roofPaints.length] ?? roofPaints[0]));
-    gables.setColorAt(index, color.set(housePaint(index)));
-  });
 
   const plant = (
     kind: "tree" | "pine",
@@ -181,7 +151,7 @@ export function createField(colors: ThemeColors): Field {
     }),
   );
 
-  const solid = [...still, roofs, gables, ...trees];
+  const solid = [...still, ...trees];
   for (const mesh of flat) {
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
@@ -192,36 +162,14 @@ export function createField(colors: ThemeColors): Field {
     mesh.matrixAutoUpdate = false;
   }
 
-  let openHouse = -1;
-  const coverHouse = (index: number, isCovered: boolean): void => {
-    const house = houses[index];
-    if (house === undefined) return;
-    const size = isCovered ? 1 : 0;
-    matrix.makeScale(size, size, size).setPosition(house.x, 0, house.z);
-    for (const mesh of [roofs, gables]) {
-      mesh.setMatrixAt(index, matrix);
-      mesh.instanceMatrix.needsUpdate = true;
-    }
-  };
-  houses.forEach((_, index) => {
-    coverHouse(index, true);
-  });
-
   return {
     parts: [...flat, ...solid, lights, wall],
     showZone: ({ x, z, radius }) => {
       wall.position.set(x, 0, z);
       wall.scale.set(radius, 1, radius);
     },
-    openRoof: (x, z) => {
-      const inside = findHouse(x, z, underRoof);
-      if (inside === openHouse) return;
-      coverHouse(openHouse, true);
-      coverHouse(inside, false);
-      openHouse = inside;
-    },
     dispose: () => {
-      for (const mesh of [roofs, gables, ...trees]) mesh.dispose();
+      for (const mesh of trees) mesh.dispose();
       for (const mesh of [...flat, ...solid, lights, wall]) {
         mesh.geometry.dispose();
         for (const material of [mesh.material].flat()) material.dispose();

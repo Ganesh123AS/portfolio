@@ -162,14 +162,14 @@ export function createSquad(colors: ThemeColors): Squad {
   let shown = 0;
 
   const drawSoldier = (soldier: Soldier, color: Color, isCycling = false): void => {
-    const { x, z, yaw, stride, isMoving, fallenFor, gun } = soldier;
+    const { x, y, z, yaw, stride, isMoving, fallenFor, gun } = soldier;
     const isDown = soldier.life === 0;
     const sunk = isDown ? Math.max(0, fallenFor - restTime) / sinkTime : 0;
     if (sunk >= 1) return;
     turn.set(isDown ? (Math.min(1, fallenFor / fallTime) * Math.PI) / 2 : 0, yaw, 0);
     place
       .makeRotationFromEuler(turn)
-      .setPosition(x, (isDown ? 0.16 : isCycling ? saddleLift : 0) - sunk * 0.6, z);
+      .setPosition(x, y + (isDown ? 0.16 : isCycling ? saddleLift : 0) - sunk * 0.6, z);
     body.setMatrixAt(shown, place);
     skin.setMatrixAt(shown, place);
     armour.setMatrixAt(shown, place);
@@ -192,7 +192,7 @@ export function createSquad(colors: ThemeColors): Squad {
       .setPosition(0, hipHeight, 0)
       .premultiply(place);
     rightLeg.setMatrixAt(shown, swing);
-    place.makeTranslation(x, 0.02 - sunk, z);
+    place.makeTranslation(x, y + 0.02 - sunk, z);
     shade.setMatrixAt(shown, place);
     shown += 1;
   };
@@ -202,7 +202,11 @@ export function createSquad(colors: ThemeColors): Squad {
     draw: ({ player, bots, camera, riding }) => {
       shown = 0;
       for (const name of gunNames) gunsShown[name] = 0;
-      const distance = Math.hypot(camera.x - player.x, camera.y - headHeight, camera.z - player.z);
+      const distance = Math.hypot(
+        camera.x - player.x,
+        camera.y - player.y - headHeight,
+        camera.z - player.z,
+      );
       if (distance > closestView && riding?.kind !== "car") {
         drawSoldier(player, ownColor, riding !== undefined);
       }

@@ -1,3 +1,4 @@
+import { takeSupplies } from "./battle-bag";
 import { meetBots, stepBots } from "./battle-bots";
 import { readRules } from "./battle-hand";
 import { botCount } from "./battle-levels";
@@ -19,6 +20,7 @@ export {
   moveScope,
   changeZoom,
 } from "./battle-hand";
+export { useMedkit, useDrink, needsBag } from "./battle-bag";
 export { turnPlayer, toggleSprint } from "./battle-player";
 export { tracerTime, puffTime } from "./battle-shooting";
 export { bicycleCount, carCount, findVehicle, ride } from "./battle-vehicles";
@@ -30,6 +32,8 @@ export {
   type Puff,
   type GroundGun,
   type Loot,
+  type Supply,
+  type SupplyKind,
   type Vehicle,
   type VehicleKind,
   type BattleGame,
@@ -78,6 +82,7 @@ export function stepBattle(
     placeCamera(game);
     runGun(game, isOnFoot && orders.isFiring && !game.isWon, seconds, random);
     takeLoot(game, seconds);
+    takeSupplies(game);
   } else {
     leaveVehicle(game);
     game.player.fallenFor += seconds;
