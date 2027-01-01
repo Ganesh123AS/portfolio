@@ -1,5 +1,6 @@
 import { scopedFrom, gunRules } from "./battle-guns";
 import { fly, isStoppedByGlass } from "./battle-jump";
+import { readPace } from "./battle-land";
 import { castRay, floorAt, hitsStair, keepClear } from "./battle-map";
 import { reachPanes } from "./battle-openings";
 import {
@@ -104,7 +105,8 @@ export function movePlayer(game: BattleGame, { moveX, moveY }: Orders, seconds: 
   player.isMoving = length > 0.1 && player.life > 0;
   if (!player.isMoving) return;
   const speed = isAiming ? aimingSpeed : isSprinting ? sprintSpeed : playerSpeed;
-  const step = (speed * seconds) / Math.max(1, length);
+  const pace = readPace(player.x, player.z);
+  const step = (speed * pace * seconds) / Math.max(1, length);
   const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
   const { x, z } = player;
   const [awayX, awayZ] = [(cos * moveX - sin * ahead) * step, (-sin * moveX - cos * ahead) * step];

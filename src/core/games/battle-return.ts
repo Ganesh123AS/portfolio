@@ -64,6 +64,7 @@ function returnBot(game: BattleGame, bot: Bot, random: Random): void {
   const { x, z } = findFreeSpot(game, random);
   Object.assign(bot, { ...fresh, x, z, goalX: x, goalZ: z, lastX: x, lastZ: z });
   Object.assign(bot, { hasReturned: true, alertFor: 0, seenFor: 0, detourFor: 0, isSeeing: false });
+  bot.foe = undefined;
   game.left += 1;
 }
 

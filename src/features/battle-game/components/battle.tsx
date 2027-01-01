@@ -60,6 +60,7 @@ export const Battle = (): ReactElement => {
       gauge={<LifeBar life={status.life} hits={status.hits} damage={status.lastDamage} />}
       status={
         <>
+          <GameCounter label={t("battle.kills")} value={status.kills} />
           <GameCounter label={t("battle.left")} value={status.left} />
           <GameCounter label={t("level")} value={countBattleLevel(status.left)} />
         </>

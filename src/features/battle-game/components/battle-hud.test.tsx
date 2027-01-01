@@ -62,3 +62,9 @@ test("offers a vehicle, then shows its speed and how to get off", async () => {
   expect(screen.getByText("32 km/h")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Get off/ })).toBeInTheDocument();
 });
+
+test("shows the kills, who is left and when the circle shrinks", () => {
+  show({ kills: 3, left: 41, shrinkIn: 12 });
+  expect(screen.getByText("Killed 3 · Left 41")).toBeInTheDocument();
+  expect(screen.getByText("Circle shrinks in 12")).toBeInTheDocument();
+});

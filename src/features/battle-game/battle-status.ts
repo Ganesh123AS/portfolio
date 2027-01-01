@@ -1,4 +1,5 @@
 import { type BattleGame, findGroundGun, findVehicle, type VehicleKind } from "@/core/games/battle";
+import { countToShrink } from "@/core/games/battle-zone";
 import { type CarriedGun, type GunName, loadGun } from "@/core/games/battle-guns";
 import { botCount } from "@/core/games/battle-levels";
 import { fullLife } from "@/core/games/life";
@@ -23,6 +24,8 @@ export interface BattleStatus {
   readonly isSprinting: boolean;
   readonly bagLevel: number;
   readonly returnIn: number;
+  readonly kills: number;
+  readonly shrinkIn: number;
   readonly medkits: number;
   readonly drinks: number;
   readonly isWon: boolean;
@@ -48,6 +51,8 @@ export const newStatus: BattleStatus = {
   isSprinting: false,
   bagLevel: 1,
   returnIn: 0,
+  kills: 0,
+  shrinkIn: 0,
   medkits: 0,
   drinks: 0,
   isWon: false,
@@ -84,6 +89,8 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     shown.isWon === game.isWon &&
     shown.isSprinting === game.isSprinting &&
     shown.bagLevel === game.bagLevel &&
+    shown.kills === game.kills &&
+    shown.shrinkIn === countToShrink(game.zone) &&
     shown.returnIn === Math.ceil(game.returnIn) &&
     shown.medkits === game.medkits &&
     shown.drinks === game.drinks &&
@@ -109,6 +116,8 @@ export function updateStatus(shown: BattleStatus, game: BattleGame): BattleStatu
     isWon: game.isWon,
     isSprinting: game.isSprinting,
     bagLevel: game.bagLevel,
+    kills: game.kills,
+    shrinkIn: countToShrink(game.zone),
     returnIn: Math.ceil(game.returnIn),
     medkits: game.medkits,
     drinks: game.drinks,

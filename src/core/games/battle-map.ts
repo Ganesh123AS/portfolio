@@ -1,9 +1,11 @@
 import { type BlockGrid, createBlockGrid } from "./block-grid";
+import { bridges, cityHalf, isDesert, isRiver, readDepth, river } from "./battle-land";
 import { isOnRoad, pavementHalf, roadHalf, roads } from "./battle-roads";
 
 export { reachBlock } from "./block-grid";
 
-export type BlockKind = "wall" | "floor" | "crate" | "tree" | "pine" | "lamp";
+export type BlockKind =
+  "wall" | "floor" | "crate" | "tree" | "pine" | "cactus" | "rock" | "lamp" | "water";
 
 export interface Block {
   readonly kind: BlockKind;
@@ -24,7 +26,7 @@ export interface Point extends Spot {
   y: number;
 }
 
-export const mapSize = { halfX: 72, halfZ: 122 } as const;
+export const mapSize = { halfX: 200, halfZ: 122 } as const;
 export const houseSize = { halfWidth: 6, halfDepth: 4.5, height: 3 } as const;
 
 const wallHalf = 0.2;
@@ -79,6 +81,25 @@ export const houses: readonly Readonly<Spot>[] = [
   { x: 54, z: 84 },
   { x: 52, z: -102 },
   { x: -21, z: 92 },
+  { x: -124, z: -60 },
+  { x: -156, z: -52 },
+  { x: -124, z: 8 },
+  { x: -156, z: 14 },
+  { x: -98, z: 20 },
+  { x: -124, z: 72 },
+  { x: -156, z: 80 },
+  { x: -182, z: -4 },
+  { x: -98, z: -108 },
+  { x: -158, z: -106 },
+  { x: -96, z: 68 },
+  { x: 134, z: -60 },
+  { x: 168, z: -50 },
+  { x: 134, z: 8 },
+  { x: 168, z: 16 },
+  { x: 134, z: 72 },
+  { x: 168, z: 84 },
+  { x: 128, z: -106 },
+  { x: 184, z: -106 },
 ];
 
 const crates = [
@@ -110,6 +131,16 @@ const crates = [
   [-62, -76, 1.1, 2.3],
   [-28, 86, 0.8, 1.3],
   [4, 66, 0.8, 1.3],
+  [-110, -32, 1.1, 2.3],
+  [-172, 32, 1.1, 2.3],
+  [-112, 94, 1.1, 2.3],
+  [-174, -66, 1.1, 2.3],
+  [118, -34, 1.1, 2.3],
+  [119.9, -34.4, 0.7, 1.3],
+  [140, 30, 1.1, 2.3],
+  [182, 32, 1.1, 2.3],
+  [120, 92, 1.1, 2.3],
+  [186, -70, 1.1, 2.3],
 ] as const;
 
 export const countStoreys = (house: number): number => 1 + (house % mostStoreys);
@@ -143,7 +174,7 @@ const stairHeight = ({ level, side, z, run }: Stair, at: number): number =>
 
 export function floorAt(x: number, z: number, y: number): number {
   const house = findHouse(x, z);
-  let floor = 0;
+  let floor = 0 - readDepth(x, z);
   for (const stair of stairs[house] ?? []) {
     const onStair = isOnStair(stair, x, z);
     const top = (stair.level + 1) * houseSize.height;
@@ -231,7 +262,8 @@ export function isClear(blocks: readonly Block[], x: number, z: number, room: nu
 
 function listLamps(blocks: readonly Block[]): readonly Block[] {
   return roads.flatMap(({ along, at }) => {
-    const length = along === "x" ? mapSize.halfX : mapSize.halfZ;
+    const length = along === "x" ? cityHalf.x : cityHalf.z;
+    if (along === "z" && Math.abs(at) > cityHalf.x) return [];
     const count = Math.floor((length * 2) / lampGap);
     return Array.from({ length: count }, (_, index): Block => {
       const beside = at + (index % 2 === 0 ? 1 : -1) * (pavementHalf - 0.4);
@@ -240,6 +272,30 @@ function listLamps(blocks: readonly Block[]): readonly Block[] {
       return { kind: "lamp", x, z, halfWidth: lampHalf, halfDepth: lampHalf, bottom: 0, top: 5 };
     }).filter(({ x, z }) => !isOnRoad(x, z) && isClear(blocks, x, z, 0.5));
   });
+}
+
+const wildCount = 420;
+const wildRoom = 2.2;
+
+function growWild(blocks: readonly Block[], index: number): Block | undefined {
+  const x = (((index * 0.7548777) % 1) * 2 - 1) * (mapSize.halfX - 3);
+  const z = (((index * 0.5698403) % 1) * 2 - 1) * (mapSize.halfZ - 3);
+  if (Math.abs(x) < cityHalf.x + 2 || isRiver(x, 3)) return undefined;
+  if (isOnRoad(x, z, pavementHalf - roadHalf + treeRoom)) return undefined;
+  if (findHouse(x, z, 3.5) >= 0 || !isClear(blocks, x, z, wildRoom)) return undefined;
+  const grow = (kind: BlockKind, half: number, top: number): Block => ({
+    kind,
+    x,
+    z,
+    halfWidth: half,
+    halfDepth: half,
+    bottom: 0,
+    top,
+  });
+  if (!isDesert(x)) return grow(index % 4 === 0 ? "tree" : "pine", trunkHalf, 6);
+  if (index % 3 === 0) return undefined;
+  const size = 0.9 + (index % 7) * 0.12;
+  return index % 3 === 1 ? grow("rock", size, size * 1.5) : grow("cactus", 0.3, 2.8);
 }
 
 function buildMap(): readonly Block[] {
@@ -251,12 +307,16 @@ function buildMap(): readonly Block[] {
   ];
   blocks.push(...listLamps(blocks));
   for (let index = 0; index < treeCount; index += 1) {
-    const x = (((index * 0.754877) % 1) * 2 - 1) * (mapSize.halfX - 3);
-    const z = (((index * 0.569841) % 1) * 2 - 1) * (mapSize.halfZ - 3);
+    const x = (((index * 0.754877) % 1) * 2 - 1) * (cityHalf.x - 3);
+    const z = (((index * 0.569841) % 1) * 2 - 1) * (cityHalf.z - 3);
     if (isOnRoad(x, z, pavementHalf - roadHalf + treeRoom)) continue;
     if (findHouse(x, z, 3.5) >= 0 || !isClear(blocks, x, z, 2.2)) continue;
     const kind = index % 3 === 0 ? "pine" : "tree";
     blocks.push({ kind, x, z, halfWidth: trunkHalf, halfDepth: trunkHalf, bottom: 0, top: 6 });
+  }
+  for (let index = 1; index <= wildCount; index += 1) {
+    const wild = growWild(blocks, index);
+    if (wild !== undefined) blocks.push(wild);
   }
   return blocks;
 }
@@ -272,7 +332,7 @@ export const openSpots: readonly Readonly<Spot>[] = Array.from(
     x: ((index % columns) - (columns - 1) / 2) * spotGap,
     z: (Math.floor(index / columns) - (rows - 1) / 2) * spotGap,
   }),
-).filter(({ x, z }) => isClear(battleMap, x, z, 1));
+).filter(({ x, z }) => !isRiver(x, 2) && isClear(battleMap, x, z, 1));
 
 const sight = createBlockGrid(battleMap, { area: mapSize, cellSize, margin: edgeRoom });
 
@@ -298,8 +358,23 @@ const walkers = createBlockGrid(
   { area: mapSize, cellSize, margin: walkerRoom },
 );
 
+const waters = [...bridges, mapSize.halfZ + pavementHalf].map((at, index): Block => {
+  const from = index === 0 ? -mapSize.halfZ : (bridges[index - 1] ?? 0) + pavementHalf;
+  const to = at - pavementHalf;
+  return {
+    kind: "water",
+    x: (river.from + river.to) / 2,
+    z: (from + to) / 2,
+    halfWidth: (river.to - river.from) / 2,
+    halfDepth: (to - from) / 2,
+    bottom: 0,
+    top: 1,
+  };
+});
+
 const solids = createBlockGrid(
   [
+    ...waters,
     ...battleMap.filter(({ kind }) => kind !== "wall" && kind !== "floor"),
     ...houses.map(({ x, z }, house): Block => {
       const { halfWidth, halfDepth, height } = houseSize;

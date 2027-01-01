@@ -10,7 +10,7 @@ export const games: GamesContent = {
       name: "Last one standing 3D",
       level: "advanced",
       summary: "You and your gun against fifty bots. Stay inside the circle and beat them all.",
-      how: "W A S D: move. Mouse: aim. Left click or X: shoot. Right click or O: scope. Hold P: run. Space: jump. R: reload. 1, 2: change gun. F: take gun. E: ride. 3: medkit. 4: drink. Esc: pause. Die in the first 2 minutes and you come back once. Stay inside the circle and be the last one left.",
+      how: "W A S D: move. Mouse: aim. Left click or X: shoot. Right click or O: scope. Hold P or Shift: run. Space: jump. R: reload. 1, 2: change gun. F: take gun. E: ride. 3: medkit. 4: drink. Esc: pause. Die in the first 2 minutes and you come back once. Stay inside the circle and be the last one left.",
       search: {
         title: "Battle Royale 3D Game in Three.js | Ganesh Bhatt",
         description:

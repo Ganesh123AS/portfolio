@@ -50,7 +50,17 @@ const leaf: Shade = (x, y) => 0.5 + speckle(x, y, 16) * 0.28 + speckle(x, y, 64)
 const asphalt: Shade = (x, y) =>
   0.66 + speckle(x, y, 8) * 0.12 + speckle(x, y, 64) * 0.16 + hash(x, y, 7) * 0.1;
 
-const shades = { asphalt, brick, plank, shingle, grass, bark, leaf } as const;
+const sand: Shade = (x, y) => {
+  const wave = Math.sin(((y + speckle(x, y, 4) * 24) / size) * Math.PI * 16);
+  return 0.84 + wave * 0.05 + speckle(x, y, 32) * 0.1;
+};
+
+const water: Shade = (x, y) => {
+  const wave = speckle(x, y, 8) * 0.6 + speckle(x, y, 16) * 0.4;
+  return 0.66 + wave * 0.2 + (wave > 0.64 ? 0.14 : 0);
+};
+
+const shades = { asphalt, brick, plank, shingle, grass, bark, leaf, sand, water } as const;
 
 export type SurfaceName = keyof typeof shades;
 

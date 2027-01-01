@@ -1,7 +1,8 @@
 import type { BattleGame } from "@/core/games/battle";
 import { battleMap, houses, houseSize, mapSize } from "@/core/games/battle-map";
+import { river } from "@/core/games/battle-land";
 import { roadHalf, roads } from "@/core/games/battle-roads";
-import type { ThemeColors } from "@/shared/theme";
+import { fieldColors, type ThemeColors } from "@/shared/theme";
 
 const scale = 1.5;
 const edge = 4;
@@ -39,6 +40,16 @@ function drawBox(
 function drawField(context: CanvasRenderingContext2D, colors: ThemeColors): void {
   context.fillStyle = colors.surface;
   context.fillRect(0, 0, mapPixels.width, mapPixels.height);
+  context.fillStyle = fieldColors.sand;
+  drawBox(
+    context,
+    (river.to + mapSize.halfX) / 2,
+    0,
+    (mapSize.halfX - river.to) / 2,
+    mapSize.halfZ,
+  );
+  context.fillStyle = fieldColors.water;
+  drawBox(context, (river.from + river.to) / 2, 0, (river.to - river.from) / 2, mapSize.halfZ);
   context.fillStyle = colors.line;
   for (const { along, at } of roads) {
     if (along === "x") drawBox(context, 0, at, mapSize.halfX, roadHalf);
@@ -69,6 +80,11 @@ function drawMoving(
   context.lineWidth = 3;
   context.beginPath();
   context.arc(across(zone.x), down(zone.z), zone.radius * scale, 0, Math.PI * 2);
+  context.stroke();
+  context.strokeStyle = colors.ink;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(across(zone.toX), down(zone.toZ), zone.toRadius * scale, 0, Math.PI * 2);
   context.stroke();
   context.fillStyle = colors.stamp;
   for (const { x, z, life, shownFor } of bots) {

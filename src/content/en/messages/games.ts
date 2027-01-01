@@ -56,8 +56,11 @@ export const games = {
     power: "Power",
   },
   battle: {
-    board: "A small town with roads, houses, cars, bicycles and fifty armed bots",
+    board: "A city, a river with bridges, a desert, cars, bicycles and fifty armed bots",
     left: "Left",
+    kills: "Killed",
+    tally: "Killed {{kills}} · Left {{left}}",
+    shrink: "Circle shrinks in {{seconds}}",
     guns: "Your guns",
     take: "Take {{gun}}",
     ride: { car: "Drive the car", bicycle: "Ride the bicycle", leave: "Get off" },

@@ -12,14 +12,15 @@ export interface Zone {
   fromRadius: number;
   toX: number;
   toZ: number;
+  toRadius: number;
 }
 
-const firstRadius = 146;
+const firstRadius = 240;
 
 export const zoneStages = [
-  { wait: 45, shrink: 30, radius: 88 },
-  { wait: 35, shrink: 25, radius: 58 },
-  { wait: 30, shrink: 25, radius: 36 },
+  { wait: 50, shrink: 40, radius: 135 },
+  { wait: 35, shrink: 35, radius: 78 },
+  { wait: 30, shrink: 25, radius: 42 },
   { wait: 25, shrink: 20, radius: 22 },
 ] as const;
 
@@ -35,6 +36,7 @@ export function openZone(): Zone {
     fromRadius: firstRadius,
     toX: 0,
     toZ: 0,
+    toRadius: firstRadius,
   };
 }
 
@@ -43,6 +45,7 @@ function chooseNext(zone: Zone, radius: number, random: Random): void {
   const away = random() * (zone.radius - radius) * 0.8;
   const limitX = Math.max(0, mapSize.halfX - radius);
   const limitZ = Math.max(0, mapSize.halfZ - radius);
+  zone.toRadius = radius;
   zone.fromX = zone.x;
   zone.fromZ = zone.z;
   zone.fromRadius = zone.radius;
@@ -55,8 +58,8 @@ export function shrinkZone(zone: Zone, seconds: number, random: Random): void {
   if (stage === undefined) return;
   const before = zone.clock;
   zone.clock += seconds;
+  if (before === 0) chooseNext(zone, stage.radius, random);
   if (zone.clock < stage.wait) return;
-  if (before < stage.wait) chooseNext(zone, stage.radius, random);
   const share = Math.min(1, (zone.clock - stage.wait) / stage.shrink);
   zone.x = zone.fromX + (zone.toX - zone.fromX) * share;
   zone.z = zone.fromZ + (zone.toZ - zone.fromZ) * share;
@@ -68,4 +71,18 @@ export function shrinkZone(zone: Zone, seconds: number, random: Random): void {
 
 export function isInZone(zone: Zone, x: number, z: number, room = 0): boolean {
   return Math.hypot(x - zone.x, z - zone.z) <= zone.radius - room;
+}
+
+export function isInNextZone(
+  { toX, toZ, toRadius }: Zone,
+  x: number,
+  z: number,
+  room = 0,
+): boolean {
+  return Math.hypot(x - toX, z - toZ) <= toRadius - room;
+}
+
+export function countToShrink({ stage, clock }: Zone): number {
+  const next = zoneStages[stage];
+  return next === undefined ? 0 : Math.max(0, Math.ceil(next.wait - clock));
 }

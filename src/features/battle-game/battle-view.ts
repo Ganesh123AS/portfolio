@@ -1,7 +1,6 @@
 import { DirectionalLight, HemisphereLight, type PerspectiveCamera } from "three";
 
 import type { BattleGame } from "@/core/games/battle";
-import { mapSize } from "@/core/games/battle-map";
 import type { SceneView } from "@/shared/game";
 import { fieldColors, type ThemeColors } from "@/shared/theme";
 import { createStage } from "@/shared/three/stage";
@@ -14,6 +13,8 @@ import { createVehicles } from "./vehicle-model";
 
 const sharpest = 1.5;
 const zoomEase = 0.3;
+const shadowReach = 95;
+const shadowStep = 18;
 const runningZoom = 0.85;
 const effectCount = 32;
 
@@ -24,13 +25,12 @@ function frameBattle(camera: PerspectiveCamera, aspect: number): void {
 
 function createSun(color: string): DirectionalLight {
   const sun = new DirectionalLight(color, 2.2);
-  sun.position.set(90, 130, 45);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0008;
   sun.shadow.normalBias = 0.06;
   const { camera } = sun.shadow;
-  const reach = mapSize.halfZ * 1.08;
+  const reach = shadowReach;
   Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach });
   Object.assign(camera, { near: 1, far: 330 });
   return sun;
@@ -62,6 +62,7 @@ export function createBattleView(
   scene.add(
     new HemisphereLight(colors.onPanel, colors.plateSoft, 1.5),
     sun,
+    sun.target,
     ...field.parts,
     ...squad.parts,
     ...openings.parts,
@@ -70,6 +71,14 @@ export function createBattleView(
   );
 
   let zoom = 1;
+  let [sunX, sunZ] = [Infinity, Infinity];
+  const followSun = (x: number, z: number): void => {
+    if (Math.hypot(x - sunX, z - sunZ) < shadowStep) return;
+    [sunX, sunZ] = [x, z];
+    sun.position.set(x + 90, 130, z + 45);
+    sun.target.position.set(x, 0, z);
+    renderer.shadowMap.needsUpdate = true;
+  };
 
   return {
     draw: (game) => {
@@ -84,6 +93,7 @@ export function createBattleView(
       }
       camera.position.set(game.camera.x, game.camera.y, game.camera.z);
       camera.rotation.set(game.pitch, game.player.yaw, 0);
+      followSun(player.x, player.z);
       field.showZone(game.zone);
       squad.draw(game);
       openings.draw(game);

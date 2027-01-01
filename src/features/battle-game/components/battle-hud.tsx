@@ -71,7 +71,15 @@ const BattleHudView = ({ status, onAsk }: BattleHudProps): ReactElement => {
           {zoom}×
         </p>
       )}
+      <p className="absolute top-3 left-3 rounded-md bg-paper/80 px-3 py-1 font-display text-lg font-bold tabular-nums pointer-coarse:top-28">
+        {t("battle.tally", { kills: status.kills, left })}
+      </p>
       <div role="status" className="absolute inset-x-3 top-3 grid justify-items-center gap-2">
+        {status.shrinkIn > 0 && !isOutside && (
+          <p className="rounded-md bg-paper/80 px-2 font-semibold tabular-nums">
+            {t("battle.shrink", { seconds: status.shrinkIn })}
+          </p>
+        )}
         {isOutside && (
           <p className="rounded-full bg-stamp px-4 py-1 text-center font-semibold text-on-stamp">
             {t("battle.outside")}

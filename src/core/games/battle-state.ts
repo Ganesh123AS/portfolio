@@ -26,6 +26,7 @@ export interface Bot extends Soldier {
   alertFor: number;
   seenFor: number;
   isSeeing: boolean;
+  foe: Soldier | undefined;
   shootIn: number;
   shownFor: number;
   side: number;

@@ -1,5 +1,6 @@
 import { type BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute } from "three";
 
+import { isDesert } from "@/core/games/battle-land";
 import {
   battleMap,
   countStoreys,
@@ -16,7 +17,9 @@ const { halfWidth: wide, halfDepth: deep, height } = houseSize;
 const stepsPerFlight = 12;
 
 export const housePaint = (house: number): string =>
-  housePaints[house % housePaints.length] ?? housePaints[0];
+  isDesert(houses[house]?.x ?? 0)
+    ? fieldColors.desertWall
+    : (housePaints[house % housePaints.length] ?? housePaints[0]);
 
 export function tint(shape: BufferGeometry, color: Color): BufferGeometry {
   const { count } = shape.getAttribute("position");
@@ -24,7 +27,8 @@ export function tint(shape: BufferGeometry, color: Color): BufferGeometry {
   return shape.setAttribute("color", new Float32BufferAttribute(colors, 3));
 }
 
-const isBrick = (house: number): boolean => house % housePaints.length === 0;
+const isBrick = (house: number): boolean =>
+  house % housePaints.length === 0 && !isDesert(houses[house]?.x ?? 0);
 
 export function createWalls(finish: "brick" | "plaster"): BufferGeometry {
   return joinShapes(

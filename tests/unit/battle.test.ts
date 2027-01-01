@@ -19,6 +19,7 @@ import {
   readFallDamage,
   turnPlayer,
 } from "@/core/games/battle";
+import { bridges, isDesert, readDepth, readPace, river } from "@/core/games/battle-land";
 import { gunNames, gunRules, loadGun } from "@/core/games/battle-guns";
 import { battleLevels, botCount, countBattleLevel } from "@/core/games/battle-levels";
 import {
@@ -68,7 +69,8 @@ function takeBot(game: BattleGame, index: number): Bot {
 
 function clearField(game: BattleGame): void {
   const lane = openSpots.find(
-    ({ x, z }) => castRay({ x, y: 1, z }, { x: 0, y: 0, z: -1 }, 25) === 25,
+    ({ x, z }) =>
+      Math.abs(x) < 70 && z > -60 && castRay({ x, y: 1, z }, { x: 0, y: 0, z: -1 }, 25) === 25,
   );
   if (lane === undefined) throw new Error("The map has no clear lane");
   Object.assign(game.player, { ...lane, yaw: 0 });
@@ -451,7 +453,7 @@ describe("bots and the circle", () => {
     expect(game.zone.stage).toBe(zoneStages.length);
     expect(alive.filter(({ x, z }) => !isInZone(game.zone, x, z, -1))).toEqual([]);
     expect([game.kills, game.left]).toEqual([0, alive.length]);
-    expect(alive.length).toBeGreaterThan(botCount - 10);
+    expect(alive.length).toBeLessThan(botCount);
   });
 });
 
@@ -599,5 +601,33 @@ describe("a second life", () => {
       run(game, 4.2);
       expect(game.left).toBe(left);
     }
+  });
+});
+
+describe("the land", () => {
+  test("the river is deep and slow, and the bridges are dry", () => {
+    const middle = (river.from + river.to) / 2;
+    expect(bridges.map((at) => readDepth(middle, at))).toEqual(bridges.map(() => 0));
+    expect([readDepth(middle, 10), readDepth(0, 10)]).toEqual([1, 0]);
+    expect(readPace(middle, 10)).toBeLessThan(readPace(middle, bridges[0] ?? 0));
+    const kinds = new Set(battleMap.filter(({ x }) => isDesert(x)).map(({ kind }) => kind));
+    expect([kinds.has("cactus"), kinds.has("rock"), kinds.has("pine")]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  test("bots fight each other and the kills of the player stay apart", () => {
+    const game = startBattle(repeatable());
+    clearField(game);
+    Object.assign(game.player, { x: -190, z: 110 });
+    game.clock = 120;
+    const [first, second] = [takeBot(game, 0), takeBot(game, 1)];
+    Object.assign(first, { x: 0, z: 110, yaw: Math.PI / 2, thinkIn: 0 });
+    Object.assign(second, { x: -12, z: 110, yaw: -Math.PI / 2, thinkIn: 0 });
+    run(game, 40);
+    expect(Math.min(first.life, second.life)).toBeLessThan(fullLife);
+    expect([game.kills, game.hits]).toEqual([0, 0]);
   });
 });

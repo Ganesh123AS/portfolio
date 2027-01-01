@@ -45,6 +45,7 @@ const usedKeys = new Set([
   "KeyD",
   "KeyX",
   "KeyP",
+  "ShiftLeft",
   "ArrowUp",
   "ArrowDown",
   "ArrowLeft",

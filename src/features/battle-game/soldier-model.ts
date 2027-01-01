@@ -1,5 +1,4 @@
 import {
-  BoxGeometry,
   type BufferGeometry,
   CircleGeometry,
   Color,
@@ -14,6 +13,8 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 import { type BattleGame, headHeight, type Soldier } from "@/core/games/battle";
 import { type GunName, gunNames } from "@/core/games/battle-guns";
@@ -43,7 +44,8 @@ function box(
   y: number,
   z: number,
 ): BufferGeometry {
-  return new BoxGeometry(width, height, depth).translate(x, y, z);
+  const radius = Math.min(width, height, depth) * 0.3;
+  return mergeVertices(new RoundedBoxGeometry(width, height, depth, 2, radius)).translate(x, y, z);
 }
 
 type Place = readonly [number, number, number];

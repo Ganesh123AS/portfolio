@@ -62,6 +62,9 @@ export const games: TranslationOf<typeof english> = {
   battle: {
     board: "सडक, घर, गाडी, साइकल र पचास जना बन्दुकधारी बट भएको सानो सहर",
     left: "बाँकी",
+    kills: "मारिएका",
+    tally: "मारिएका {{kills}} · बाँकी {{left}}",
+    shrink: "{{seconds}} सेकेन्डमा घेरा सानो हुन्छ",
     guns: "तपाईंका बन्दुक",
     take: "{{gun}} लिनुहोस्",
     ride: { car: "गाडी चलाउनुहोस्", bicycle: "साइकल चढ्नुहोस्", leave: "ओर्लनुहोस्" },

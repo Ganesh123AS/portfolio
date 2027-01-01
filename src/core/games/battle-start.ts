@@ -73,6 +73,7 @@ export function startBattle(random: Random, difficulty: Difficulty = "medium"): 
       alertFor: 0,
       seenFor: 0,
       isSeeing: false,
+      foe: undefined,
       shootIn: 0,
       shownFor: 0,
       side: random() < 0.5 ? -1 : 1,

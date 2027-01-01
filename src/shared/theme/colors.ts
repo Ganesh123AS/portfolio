@@ -113,6 +113,11 @@ export const fieldColors = {
   lampLight: "#FFE7A6",
   tailLight: "#C22A22",
   trim: "#FBF6EA",
+  sand: "#DDBE86",
+  water: "#3F86B5",
+  cactus: "#4F8A4B",
+  rock: "#A98B69",
+  desertWall: "#E3C796",
   stone: "#8C867C",
 } as const;
 

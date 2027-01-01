@@ -8,7 +8,6 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   type Object3D,
-  PlaneGeometry,
   Vector3,
 } from "three";
 
@@ -28,6 +27,14 @@ import {
   createWalls,
 } from "./house-model";
 import {
+  createBridges,
+  createCacti,
+  createGrass,
+  createRocks,
+  createSand,
+  createWater,
+} from "./land-model";
+import {
   createAsphalt,
   createLampLights,
   createLampPosts,
@@ -41,7 +48,7 @@ import { createLeaves, createNeedles, createPineTrunk, createTrunk } from "./tre
 const zoneHeight = 16;
 const fenceRoom = 0.8;
 const fenceStep = 4;
-const groundRoom = 90;
+const waterDrift = 0.0012;
 
 function createFence(): BufferGeometry {
   const [endX, endZ] = [mapSize.halfX + fenceRoom, mapSize.halfZ + fenceRoom];
@@ -74,20 +81,30 @@ export function createField(colors: ThemeColors): Field {
     brick: createSurface("brick"),
     plank: createSurface("plank"),
     grass: createSurface("grass"),
+    sand: createSurface("sand"),
+    water: createSurface("water"),
     bark: createSurface("bark"),
     leaf: createSurface("leaf"),
     asphalt: createSurface("asphalt"),
   };
   surfaces.bark.repeat.set(2, 1);
   surfaces.leaf.repeat.set(3, 2);
-  surfaces.grass.repeat.set((mapSize.halfX + groundRoom) / 3, (mapSize.halfZ + groundRoom) / 3);
 
-  const ground = new Mesh(
-    new PlaneGeometry((mapSize.halfX + groundRoom) * 2, (mapSize.halfZ + groundRoom) * 2).rotateX(
-      -Math.PI / 2,
-    ),
-    new MeshLambertMaterial({ color: fieldColors.grass, map: surfaces.grass }),
+  const water = new Mesh(
+    createWater(),
+    new MeshLambertMaterial({ color: fieldColors.water, map: surfaces.water }),
   );
+  const ground = [
+    new Mesh(
+      createGrass(),
+      new MeshLambertMaterial({ color: fieldColors.grass, map: surfaces.grass }),
+    ),
+    new Mesh(
+      createSand(),
+      new MeshLambertMaterial({ color: fieldColors.sand, map: surfaces.sand }),
+    ),
+    water,
+  ];
   const timber = new MeshLambertMaterial({ color: fieldColors.timber, map: surfaces.plank });
   const bricks = new MeshLambertMaterial({ map: surfaces.brick, vertexColors: true });
   const bark = new MeshLambertMaterial({ color: fieldColors.bark, map: surfaces.bark });
@@ -102,7 +119,7 @@ export function createField(colors: ThemeColors): Field {
     ),
     new Mesh(createMarks(), new MeshLambertMaterial({ color: fieldColors.marks })),
   ];
-  const flat = [ground, ...roadParts];
+  const flat = [...ground, ...roadParts];
   const lights = new Mesh(
     createLampLights(),
     new MeshBasicMaterial({ color: fieldColors.lampLight }),
@@ -123,6 +140,12 @@ export function createField(colors: ThemeColors): Field {
     ),
     new Mesh(createFloors(), new MeshLambertMaterial({ map: surfaces.plank, vertexColors: true })),
     new Mesh(createStairs(), timber),
+    new Mesh(createBridges(), new MeshLambertMaterial({ color: fieldColors.stone })),
+    new Mesh(createCacti(), new MeshLambertMaterial({ color: fieldColors.cactus })),
+    new Mesh(
+      createRocks(),
+      new MeshLambertMaterial({ color: fieldColors.rock, flatShading: true }),
+    ),
   ];
 
   const plant = (
@@ -182,6 +205,7 @@ export function createField(colors: ThemeColors): Field {
     showZone: ({ x, z, radius }) => {
       wall.position.set(x, 0, z);
       wall.scale.set(radius, 1, radius);
+      surfaces.water.offset.y = (surfaces.water.offset.y + waterDrift) % 1;
     },
     dispose: () => {
       for (const mesh of trees) mesh.dispose();

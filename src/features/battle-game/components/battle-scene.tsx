@@ -99,7 +99,7 @@ const BattleScene = ({
           isFiring: orders.mouseFires || orders.touchFires || orders.held.has("KeyX"),
           isAiming: orders.mouseAims,
           isTouch: orders.isTouch,
-          isRunning: orders.held.has("KeyP") || orders.touchRuns,
+          isRunning: orders.held.has("KeyP") || orders.held.has("ShiftLeft") || orders.touchRuns,
         },
         seconds,
         Math.random,
@@ -123,7 +123,7 @@ const BattleScene = ({
         ref={map}
         width={mapPixels.width}
         height={mapPixels.height}
-        className="pointer-events-none absolute right-3 bottom-3 h-36 w-auto rounded-lg border-2 opacity-90 sm:h-48 pointer-coarse:right-auto pointer-coarse:bottom-34 pointer-coarse:left-3 pointer-coarse:h-28"
+        className="pointer-events-none absolute right-3 bottom-3 h-28 w-auto rounded-lg border-2 opacity-90 sm:h-40 pointer-coarse:right-auto pointer-coarse:bottom-34 pointer-coarse:left-3 pointer-coarse:h-22"
       />
     </>
   );

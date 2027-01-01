@@ -64,7 +64,7 @@ export function createEffects(
   const steel = new MeshLambertMaterial({ vertexColors: true });
   const guns = gunNames.map((name) => swarm(createGun(name), steel, botCount + houses.length));
   const paint = new MeshLambertMaterial({ vertexColors: true });
-  const supplies = supplyKinds.map((kind) => swarm(createSupplyShape(kind), paint, 96));
+  const supplies = supplyKinds.map((kind) => swarm(createSupplyShape(kind), paint, 200));
   const parts = [tracers, puffs, crosses, ammoBoxes, ...guns, ...supplies];
   const pen = new Object3D();
   const ownColor = new Color(colors.engrave);
